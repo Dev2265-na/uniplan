@@ -1,71 +1,124 @@
-<!-- _ClassModule.html — Module 3: Class Schedule -->
+<!-- _ClassModule.html — Module 3: Class Schedule (Monthly by Period + Weekly View) -->
 
 <!-- ── CONTROLS ──────────────────────────────────────── -->
 <div class="card section-gap toolbar-card" id="classControls">
   <div class="toolbar-row">
     <div class="toolbar-title">
-      <h2><i class="fi fi-rr-calendar-lines"></i> Class schedule</h2>
-      <button class="btn btn-sm btn-secondary" onclick="toggleTimetableEditMode()" id="editTimetableToggleBtn">
-        <i class="fi fi-rr-pencil"></i> Edit timetable
-      </button>
-      <a class="btn btn-sm btn-secondary" id="classOpenSheetBtn" href="#" target="_blank" rel="noopener noreferrer" title="Open Google Sheet in new tab">
-        <i class="fi fi-rr-file-spreadsheet"></i> Google Sheet
-      </a>
-      <button class="btn btn-sm btn-secondary" onclick="seedSampleDataPrompt()" title="Load Sample Template">
-        <i class="fi fi-rr-sparkles"></i> Load Template
-      </button>
-      <button class="btn btn-sm btn-secondary" onclick="exportClassImage()" id="classExportBtn" title="Export timetable as PNG image">
-        <i class="fi fi-rr-download"></i> Export as Image
-      </button>
-      <button class="btn btn-sm btn-secondary" onclick="copyClassToClipboard()" id="classCopyBtn" title="Copy timetable image to clipboard">
-        <i class="fi fi-rr-copy"></i> Copy to Clipboard
-      </button>
-      <button class="btn btn-sm btn-secondary" onclick="syncClassesToCalendarPrompt()" id="classSyncCalBtn" title="Sync classes to Google Calendar">
-        <i class="fi fi-rr-calendar-plus"></i> Sync Calendar
-      </button>
-      <button class="btn btn-sm btn-secondary" onclick="sendClassesToDiscordPrompt()" id="classDiscordBtn" title="Send weekly class timetable to Discord">
-        <i class="fi fi-rr-paper-plane"></i> Send to Discord
-      </button>
+      <h2><i class="fi fi-rr-calendar-lines"></i> ตารางเรียน</h2>
+      <div class="view-toggle" id="classViewToggle">
+        <button type="button" class="active" id="classViewMonthBtn" onclick="setClassViewMode('month')">
+          <i class="fi fi-rr-calendar"></i> เดือน
+        </button>
+        <button type="button" id="classViewWeekBtn" onclick="setClassViewMode('week')">
+          <i class="fi fi-rr-table-columns"></i> สัปดาห์
+        </button>
+      </div>
     </div>
-    <div class="toolbar-actions edit-only" id="classEditActionButtons">
-      <span class="dirty-note hidden" id="classDirtyNote"><i class="fi fi-rr-exclamation"></i> Unsaved changes</span>
-      <button class="btn btn-secondary" onclick="openAddSubjectModal()" id="addSubjectBtn">
-        <i class="fi fi-rr-plus"></i> Add subject
+
+    <div class="toolbar-actions">
+      <span class="dirty-note hidden" id="classDirtyNote"><i class="fi fi-rr-exclamation"></i> ยังไม่ได้บันทึก</span>
+      <button type="button" class="btn btn-sm btn-primary edit-only" onclick="saveTimetable()" id="saveNowBtn">
+        <i class="fi fi-rr-disk"></i> บันทึกตาราง
       </button>
-      <button class="btn btn-primary" onclick="saveTimetable()" id="saveNowBtn">
-        <i class="fi fi-rr-disk"></i> Save Timetable
+      <button type="button" class="btn btn-sm btn-secondary edit-only" onclick="toggleTimetableEditMode()" id="doneEditTimetableBtn">
+        <i class="fi fi-rr-check"></i> เสร็จสิ้น
       </button>
+      <button type="button" class="btn btn-sm btn-primary" onclick="openAddClassBlockModal()" id="addClassQuickBtn">
+        <i class="fi fi-rr-plus"></i> เพิ่มคาบเรียน
+      </button>
+
+      <!-- Clean Dropdown Menu for Add/Edit/Delete & Tools -->
+      <div class="action-dropdown" id="classToolsDropdown">
+        <button type="button" class="btn btn-sm btn-secondary" onclick="toggleActionMenu(this, event)" aria-haspopup="true" aria-expanded="false">
+          <i class="fi fi-rr-settings-sliders"></i> จัดการ <i class="fi fi-rr-angle-small-down"></i>
+        </button>
+        <div class="action-menu align-right">
+          <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); openAddClassBlockModal()">
+            <i class="fi fi-rr-plus"></i> เพิ่มคาบเรียน / วันสอบ
+          </button>
+          <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); openManageSubjectsModal()">
+            <i class="fi fi-rr-books"></i> จัดการรายวิชา (เพิ่ม / แก้ไข / ลบ)
+          </button>
+          <button type="button" class="action-menu-item" id="editTimetableToggleBtn" onclick="closeAllActionMenus(); toggleTimetableEditMode()">
+            <i class="fi fi-rr-pencil"></i> โหมดแก้ไขตารางสัปดาห์ (ลากวาง)
+          </button>
+          <button type="button" class="action-menu-item" id="classCopyPrevBtn" onclick="closeAllActionMenus(); copyFromPrevClassWeek()">
+            <i class="fi fi-rr-copy-alt"></i> คัดลอกตารางจากสัปดาห์ก่อน
+          </button>
+          <div class="action-menu-divider"></div>
+          <button type="button" class="action-menu-item" id="classSyncCalBtn" onclick="closeAllActionMenus(); syncClassesToCalendarPrompt()">
+            <i class="fi fi-rr-calendar-plus"></i> ซิงค์เข้า Google Calendar
+          </button>
+          <button type="button" class="action-menu-item" id="classDiscordBtn" onclick="closeAllActionMenus(); sendClassesToDiscordPrompt()">
+            <i class="fi fi-rr-paper-plane"></i> ส่งตารางเข้า Discord
+          </button>
+          <button type="button" class="action-menu-item" id="classExportBtn" onclick="closeAllActionMenus(); exportClassImage()">
+            <i class="fi fi-rr-download"></i> บันทึกตารางเป็นรูปภาพ (PNG)
+          </button>
+          <button type="button" class="action-menu-item" id="classCopyBtn" onclick="closeAllActionMenus(); copyClassToClipboard()">
+            <i class="fi fi-rr-copy"></i> คัดลอกตาราง
+          </button>
+          <div class="action-menu-divider"></div>
+          <a class="action-menu-item" id="classOpenSheetBtn" href="#" target="_blank" rel="noopener noreferrer" onclick="closeAllActionMenus()">
+            <i class="fi fi-rr-file-spreadsheet"></i> เปิด Google Sheet
+          </a>
+          <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); seedSampleDataPrompt()">
+            <i class="fi fi-rr-sparkles"></i> โหลดข้อมูลเทมเพลตเริ่มต้น
+          </button>
+        </div>
+      </div>
     </div>
   </div>
+
+  <!-- Navigation & Period Filter Row -->
   <div class="toolbar-row week-nav-row" id="classWeekNav">
     <div class="toolbar-actions" style="align-items: center;">
-      <button class="btn btn-secondary btn-icon" onclick="prevClassWeek()" title="Previous week" aria-label="Previous week">
+      <button type="button" class="btn btn-secondary btn-icon" onclick="prevClassPeriod()" title="ก่อนหน้า" aria-label="Previous">
         <i class="fi fi-rr-angle-small-left"></i>
       </button>
-      <button class="btn btn-secondary btn-sm" onclick="todayClassWeek()" id="classTodayBtn">
-        Today
+      <button type="button" class="btn btn-secondary btn-sm" onclick="todayClassPeriod()" id="classTodayBtn">
+        วันนี้
       </button>
-      <button class="btn btn-secondary btn-icon" onclick="nextClassWeek()" title="Next week" aria-label="Next week">
+      <button type="button" class="btn btn-secondary btn-icon" onclick="nextClassPeriod()" title="ถัดไป" aria-label="Next">
         <i class="fi fi-rr-angle-small-right"></i>
       </button>
-      <span class="week-label" id="classWeekRangeLabel">Loading week...</span>
+      <span class="week-label" id="classWeekRangeLabel">กำลังโหลด...</span>
     </div>
-    <div class="toolbar-actions">
-      <button class="btn btn-secondary btn-sm" onclick="copyFromPrevClassWeek()" id="classCopyPrevBtn" title="Copy schedule from previous week">
-        <i class="fi fi-rr-copy-alt"></i> Copy from last week
-      </button>
+
+    <!-- Period filter pills (shown in Month view) -->
+    <div class="class-period-filters" id="classPeriodFilters">
+      <button type="button" class="period-filter-pill active" data-period="all" onclick="setClassPeriodFilter('all')">ทั้งหมด</button>
+      <button type="button" class="period-filter-pill pf-morning" data-period="morning" onclick="setClassPeriodFilter('morning')"><i class="fi fi-rr-sun"></i> ตอนเช้า</button>
+      <button type="button" class="period-filter-pill pf-afternoon" data-period="afternoon" onclick="setClassPeriodFilter('afternoon')"><i class="fi fi-rr-cloud-sun"></i> ตอนบ่าย</button>
+      <button type="button" class="period-filter-pill pf-evening" data-period="evening" onclick="setClassPeriodFilter('evening')"><i class="fi fi-rr-moon-stars"></i> ตอนเย็น</button>
+      <button type="button" class="period-filter-pill pf-exam" data-period="exam" onclick="setClassPeriodFilter('exam')"><i class="fi fi-rr-flame"></i> วันสอบ</button>
     </div>
   </div>
 </div>
 
-<!-- ── LAYOUT: POOL + TIMETABLE ─────────────────────── -->
-<div class="pool-layout" id="classLayout">
+<!-- ── VIEW 1 (DEFAULT): MONTHLY CLASS TIMETABLE BY PERIOD ── -->
+<div class="class-month-view" id="classMonthView">
+  <div class="class-month-legend">
+    <span class="cml-item"><span class="cm-period-dot morning"></span> ตอนเช้า (08:00–12:00)</span>
+    <span class="cml-item"><span class="cm-period-dot afternoon"></span> ตอนบ่าย (12:00–17:00)</span>
+    <span class="cml-item"><span class="cm-period-dot evening"></span> ตอนเย็น (17:00+)</span>
+    <span class="cml-item"><span class="cm-period-dot exam"></span> วันสอบ / สัปดาห์สอบ</span>
+    <span class="cml-hint">คลิกที่วันใดก็ได้เพื่อดูรายละเอียด เพิ่ม แก้ไข หรือลบคาบเรียน</span>
+  </div>
+  <div id="classMonthGridWrap"></div>
+</div>
 
-  <!-- Subject Pool -->
+<!-- ── VIEW 2: WEEKLY TIMETABLE + POOL ──────────────────── -->
+<div class="pool-layout hidden" id="classLayout">
+
+  <!-- Subject Pool (only shown in Week Edit Mode) -->
   <aside class="card pool-card" id="subjectPool">
     <div class="pool-head">
-      <div class="card-title"><i class="fi fi-rr-box-open"></i> Subject pool</div>
-      <span class="count-pill" id="poolCount">0 subjects</span>
+      <div class="card-title"><i class="fi fi-rr-box-open"></i> รายวิชา</div>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <span class="count-pill" id="poolCount">0 วิชา</span>
+        <button type="button" class="btn btn-primary btn-icon btn-sm" style="width:26px;height:26px;" onclick="openAddSubjectModal()" title="เพิ่มรายวิชา"><i class="fi fi-rr-plus"></i></button>
+      </div>
     </div>
     <div class="pool-body" id="poolBody"></div>
   </aside>
@@ -76,12 +129,57 @@
   </div>
 </div>
 
+<!-- ── DAY CLASSES POPUP MODAL (แสดงรายละเอียดเป็นตอน: เช้า / บ่าย / เย็น) ── -->
+<div class="modal-overlay hidden" id="classDayModal" onclick="if(event.target===this) closeClassDayModal()" role="dialog" aria-modal="true" aria-labelledby="classDayModalTitle">
+  <div class="modal-content" style="max-width: 620px;">
+    <div class="modal-head" style="margin-bottom: 14px;">
+      <div>
+        <div class="cdm-subtitle" id="classDayModalSub">ตารางเรียนรายวัน</div>
+        <h2 class="card-title" id="classDayModalTitle" style="margin: 2px 0 0;">วันจันทร์ที่ 30 พฤศจิกายน 2569</h2>
+      </div>
+      <div class="modal-head-actions">
+        <button type="button" class="btn btn-sm btn-primary" onclick="openAddClassBlockFromDay()" title="เพิ่มคาบเรียนในวันนี้">
+          <i class="fi fi-rr-plus"></i> เพิ่มคาบ
+        </button>
+        <button type="button" class="btn btn-secondary btn-icon" onclick="closeClassDayModal()" aria-label="Close">
+          <i class="fi fi-rr-cross-small"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="classDayModalExamBanner" class="cdm-exam-banner hidden"></div>
+    <div id="classDayModalContent" class="modal-scroll" style="max-height: 65vh;"></div>
+  </div>
+</div>
+
+<!-- ── MANAGE SUBJECTS POPUP MODAL (เพิ่ม / แก้ไข / ลบ รายวิชา) ── -->
+<div class="modal-overlay hidden" id="manageSubjectsModal" onclick="if(event.target===this) closeManageSubjectsModal()" role="dialog" aria-modal="true" aria-labelledby="manageSubjectsModalTitle">
+  <div class="modal-content" style="max-width: 560px;">
+    <div class="modal-head" style="margin-bottom: 14px;">
+      <div>
+        <h2 class="card-title" id="manageSubjectsModalTitle"><i class="fi fi-rr-books"></i> จัดการรายวิชา (Subject Pool)</h2>
+        <p class="study-sub" style="margin: 2px 0 0;">เพิ่ม แก้ไข หรือลบรายวิชาสำหรับใช้ในตารางเรียนและหน้า Study</p>
+      </div>
+      <div class="modal-head-actions">
+        <button type="button" class="btn btn-sm btn-primary" onclick="openAddSubjectModal()">
+          <i class="fi fi-rr-plus"></i> เพิ่มวิชา
+        </button>
+        <button type="button" class="btn btn-secondary btn-icon" onclick="closeManageSubjectsModal()" aria-label="Close">
+          <i class="fi fi-rr-cross-small"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="manageSubjectsList" class="modal-scroll" style="max-height: 62vh;"></div>
+  </div>
+</div>
+
 <!-- ── ADD/EDIT SUBJECT MODAL ────────────────────────── -->
 <div class="modal-overlay hidden" id="subjectModal" role="dialog" aria-modal="true" aria-labelledby="subjectModalTitle">
   <div class="modal-content">
     <div class="modal-head">
-      <h2 class="card-title" id="subjectModalTitle">New subject</h2>
-      <button class="btn btn-secondary btn-icon" onclick="closeSubjectModal()" aria-label="Close"><i class="fi fi-rr-cross-small"></i></button>
+      <h2 class="card-title" id="subjectModalTitle">เพิ่มรายวิชาใหม่</h2>
+      <button type="button" class="btn btn-secondary btn-icon" onclick="closeSubjectModal()" aria-label="Close"><i class="fi fi-rr-cross-small"></i></button>
     </div>
 
     <form id="subjectForm" onsubmit="event.preventDefault(); submitSubject();">
@@ -89,100 +187,135 @@
 
       <div class="form-grid-2">
         <div class="form-group">
-          <label class="form-label" for="subjectCode">Subject code *</label>
-          <input type="text" class="form-input" id="subjectCode" placeholder="e.g. RAPM102" maxlength="20" required />
+          <label class="form-label" for="subjectCode">รหัสวิชา (Subject code) *</label>
+          <input type="text" class="form-input" id="subjectCode" placeholder="e.g. RAPM201" maxlength="20" required />
         </div>
         <div class="form-group">
-          <label class="form-label" for="subjectRoom">Room</label>
-          <input type="text" class="form-input" id="subjectRoom" placeholder="e.g. A301" maxlength="30" />
+          <label class="form-label" for="subjectRoom">ห้องเรียนเริ่มต้น (Room)</label>
+          <input type="text" class="form-input" id="subjectRoom" placeholder="e.g. 1C05" maxlength="30" />
         </div>
       </div>
 
       <div class="form-group">
-        <label class="form-label" for="subjectName">Subject name *</label>
-        <input type="text" class="form-input" id="subjectName" placeholder="Subject name..." maxlength="100" required />
+        <label class="form-label" for="subjectName">ชื่อรายวิชา (Subject name) *</label>
+        <input type="text" class="form-input" id="subjectName" placeholder="ชื่อรายวิชา..." maxlength="100" required />
       </div>
 
       <div class="form-group">
-        <label class="form-label">Block color</label>
+        <label class="form-label">สีประจำวิชา (Block color)</label>
         <div class="color-swatches" id="subjectColorSwatches"></div>
         <input type="hidden" id="subjectColor" value="#6366f1" />
       </div>
 
       <div class="modal-actions">
-        <button type="button" class="btn btn-secondary" onclick="closeSubjectModal()">Cancel</button>
-        <button type="submit" class="btn btn-primary" id="subjectSubmitBtn"><i class="fi fi-rr-disk"></i> Save subject</button>
+        <button type="button" class="btn btn-secondary" onclick="closeSubjectModal()">ยกเลิก</button>
+        <button type="submit" class="btn btn-primary" id="subjectSubmitBtn"><i class="fi fi-rr-disk"></i> บันทึกรายวิชา</button>
       </div>
     </form>
   </div>
 </div>
 
-<!-- ── CLASS SESSION & MATERIALS MODAL ───────────────── -->
+<!-- ── ADD / EDIT / DELETE CLASS SESSION & MATERIALS MODAL ── -->
 <div class="modal-overlay hidden" id="classBlockModal" role="dialog" aria-modal="true" aria-labelledby="classBlockModalTitle">
-  <div class="modal-content">
-    <div class="modal-head">
-      <h2 class="card-title" id="classBlockModalTitle"><i class="fi fi-rr-book-open-cover"></i> Class Session &amp; Materials</h2>
-      <button class="btn btn-secondary btn-icon" onclick="closeClassBlockModal()" aria-label="Close"><i class="fi fi-rr-cross-small"></i></button>
+  <div class="modal-content" style="max-width: 580px;">
+    <div class="modal-head" style="margin-bottom: 14px;">
+      <h2 class="card-title" id="classBlockModalTitle"><i class="fi fi-rr-book-open-cover"></i> รายละเอียดคาบเรียน &amp; เอกสาร</h2>
+      <button type="button" class="btn btn-secondary btn-icon" onclick="closeClassBlockModal()" aria-label="Close"><i class="fi fi-rr-cross-small"></i></button>
     </div>
 
-    <div class="session-quick-links hidden" id="blockQuickLinks">
-      <a class="btn btn-sm btn-primary hidden" id="blockOpenSlideBtn" href="#" target="_blank" rel="noopener noreferrer">
-        <i class="fi fi-rr-file-pdf"></i> Open Slides / Handout
-      </a>
-      <a class="btn btn-sm btn-secondary hidden" id="blockOpenMeetBtn" href="#" target="_blank" rel="noopener noreferrer">
-        <i class="fi fi-rr-video-camera-alt"></i> Join Online Class
-      </a>
+    <div class="modal-scroll" style="max-height: 70vh; padding-right: 4px;">
+      <div class="session-quick-links hidden" id="blockQuickLinks">
+        <a class="btn btn-sm btn-primary hidden" id="blockOpenSlideBtn" href="#" target="_blank" rel="noopener noreferrer">
+          <i class="fi fi-rr-file-pdf"></i> เปิดสไลด์ / เอกสารเรียน
+        </a>
+        <a class="btn btn-sm btn-secondary hidden" id="blockOpenMeetBtn" href="#" target="_blank" rel="noopener noreferrer">
+          <i class="fi fi-rr-video-camera-alt"></i> เข้าห้องเรียนออนไลน์
+        </a>
+      </div>
+
+      <form id="classBlockForm" onsubmit="event.preventDefault(); submitClassBlockEdit();">
+        <input type="hidden" id="editClassBlockId" />
+        <input type="hidden" id="blockColor" value="#6366f1" />
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="blockDate">วันที่เรียน / วันที่สอบ *</label>
+            <input type="date" class="form-input" id="blockDate" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="blockSubjectSelect">เลือกวิชา (จากรายวิชา)</label>
+            <select class="form-input" id="blockSubjectSelect" onchange="onBlockSubjectSelectChange(this.value)"></select>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="blockSubjectCode">รหัสวิชา *</label>
+            <input type="text" class="form-input" id="blockSubjectCode" placeholder="e.g. RAPM201" maxlength="30" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="blockRoom">ห้องเรียน / ห้องสอบ</label>
+            <input type="text" class="form-input" id="blockRoom" placeholder="e.g. ห้องคอมชั้น 5 / sim CNMI" maxlength="60" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="blockSubjectName">หัวข้อเรียน / ประเภทการสอบ *</label>
+          <input type="text" class="form-input" id="blockSubjectName" placeholder="เช่น สอบปลายภาค, OSCE, บรรยาย..." required />
+          <label class="exam-flag-toggle">
+            <input type="checkbox" id="blockIsExamCheck" onchange="onBlockExamToggle(this.checked)" />
+            <span><i class="fi fi-rr-flame"></i> ทำเครื่องหมายเป็นรายการสอบ (แสดงในสัปดาห์สอบ &amp; Countdown)</span>
+          </label>
+        </div>
+
+        <!-- Quick Period Presets -->
+        <div class="form-group">
+          <label class="form-label">เลือกตอนเรียนด่วน (Period)</label>
+          <div class="period-preset-row">
+            <button type="button" class="btn btn-sm btn-secondary" onclick="applyBlockPeriodPreset('09:00','12:00')"><i class="fi fi-rr-sun"></i> ตอนเช้า (09:00–12:00)</button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="applyBlockPeriodPreset('13:00','16:00')"><i class="fi fi-rr-cloud-sun"></i> ตอนบ่าย (13:00–16:00)</button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="applyBlockPeriodPreset('17:00','19:00')"><i class="fi fi-rr-moon-stars"></i> ตอนเย็น (17:00–19:00)</button>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="blockStartTime">เวลาเริ่ม *</label>
+            <input type="time" class="form-input" id="blockStartTime" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="blockEndTime">เวลาสิ้นสุด *</label>
+            <input type="time" class="form-input" id="blockEndTime" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="blockSlideUrl"><i class="fi fi-rr-document"></i> ลิงก์สไลด์ / เอกสาร (Slides / Handout URL)</label>
+          <input type="url" class="form-input" id="blockSlideUrl" placeholder="https://drive.google.com/..." />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="blockMeetingUrl"><i class="fi fi-rr-video-camera-alt"></i> ลิงก์เรียนออนไลน์ (Zoom / Meet URL)</label>
+          <input type="url" class="form-input" id="blockMeetingUrl" placeholder="https://zoom.us/j/..." />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="blockSessionNotes"><i class="fi fi-rr-notebook"></i> บันทึกเพิ่มเติม / อาจารย์ / ขอบเขตข้อสอบ</label>
+          <textarea class="form-textarea" id="blockSessionNotes" rows="2" placeholder="เช่น อ.สมชาย, ออกสอบ MCQ 50 ข้อ, เตรียมเครื่องมือ..."></textarea>
+        </div>
+
+        <div class="modal-actions split" style="margin-top: 18px;">
+          <div>
+            <button type="button" class="btn btn-danger hidden" id="blockDeleteBtn" onclick="deleteClassBlockFromModal()">
+              <i class="fi fi-rr-trash"></i> ลบคาบนี้
+            </button>
+          </div>
+          <div class="modal-actions-right">
+            <button type="button" class="btn btn-secondary" onclick="closeClassBlockModal()">ยกเลิก</button>
+            <button type="submit" class="btn btn-primary" id="blockSaveBtn"><i class="fi fi-rr-disk"></i> บันทึกคาบเรียน</button>
+          </div>
+        </div>
+      </form>
     </div>
-
-    <form id="classBlockForm" onsubmit="event.preventDefault(); submitClassBlockEdit();">
-      <input type="hidden" id="editClassBlockId" />
-
-      <div class="form-grid-2">
-        <div class="form-group">
-          <label class="form-label" for="blockSubjectCode">Subject code</label>
-          <input type="text" class="form-input" id="blockSubjectCode" disabled />
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="blockRoom">Room / Location</label>
-          <input type="text" class="form-input" id="blockRoom" placeholder="e.g. ห้องบรรยาย 1 / Lab" maxlength="40" />
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label" for="blockSubjectName">Topic / Session name *</label>
-        <input type="text" class="form-input" id="blockSubjectName" placeholder="Session topic or subject name..." required />
-      </div>
-
-      <div class="form-grid-2">
-        <div class="form-group">
-          <label class="form-label" for="blockStartTime">Start time *</label>
-          <input type="time" class="form-input" id="blockStartTime" required />
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="blockEndTime">End time *</label>
-          <input type="time" class="form-input" id="blockEndTime" required />
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label" for="blockSlideUrl"><i class="fi fi-rr-document"></i> Slides / Handout URL (Google Drive, PDF, GoodNotes, Notion)</label>
-        <input type="url" class="form-input" id="blockSlideUrl" placeholder="https://drive.google.com/..." />
-      </div>
-
-      <div class="form-group">
-        <label class="form-label" for="blockMeetingUrl"><i class="fi fi-rr-video-camera-alt"></i> Online Meeting URL (Zoom, Meet, Webex)</label>
-        <input type="url" class="form-input" id="blockMeetingUrl" placeholder="https://zoom.us/j/..." />
-      </div>
-
-      <div class="form-group">
-        <label class="form-label" for="blockSessionNotes"><i class="fi fi-rr-notebook"></i> Session Notes / Instructor / Exam Scope</label>
-        <textarea class="form-textarea" id="blockSessionNotes" rows="2" placeholder="e.g. อ.สมชาย, ออกสอบ Quiz 10 ข้อ, อ่านสไลด์หน้า 15-40..."></textarea>
-      </div>
-
-      <div class="modal-actions">
-        <button type="button" class="btn btn-secondary" onclick="closeClassBlockModal()">Cancel</button>
-        <button type="submit" class="btn btn-primary" id="blockSaveBtn"><i class="fi fi-rr-disk"></i> Save session</button>
-      </div>
-    </form>
   </div>
 </div>

@@ -106,12 +106,20 @@
         <span class="overview-date" id="overviewTodayDate"></span>
       </div>
       <div class="overview-header-right">
-        <div class="exam-countdown-strip" id="examCountdownStrip"></div>
+        <button type="button" class="exam-quick-pill hidden" id="examHeaderPill" onclick="toggleExamPanel()" title="แสดง/ซ่อนตารางสัปดาห์สอบและนับถอยหลัง">
+          <i class="fi fi-rr-flame"></i>
+          <span id="examHeaderPillText">สัปดาห์สอบ</span>
+          <i class="fi fi-rr-angle-small-down" id="examHeaderPillArrow"></i>
+        </button>
         <button class="btn btn-secondary btn-icon btn-sm" id="overviewToggleBtn" onclick="toggleOverviewHub()" title="Collapse / Expand overview" aria-label="Toggle overview">
           <i class="fi fi-rr-angle-small-up"></i>
         </button>
       </div>
     </div>
+
+    <!-- Dedicated Exam Week & Live Countdown Panel -->
+    <div class="exam-panel hidden" id="examCountdownPanel"></div>
+
     <div class="overview-body" id="overviewBody">
       <div class="glance-card" onclick="switchModule('class')" title="Go to Class schedule">
         <div class="glance-card-head">
@@ -194,15 +202,29 @@
           <button type="button" class="btn btn-sm btn-primary" onclick="addCustomStudySubjectPrompt()" title="เพิ่มรายวิชาใหม่">
             <i class="fi fi-rr-plus"></i> เพิ่มวิชา
           </button>
-          <button type="button" class="btn btn-sm btn-secondary" onclick="toggleRefCutoffs()" title="ดูเกณฑ์การตัดเกรดอ้างอิง">
-            <i class="fi fi-rr-info"></i> เกณฑ์ตัดเกรด
-          </button>
-          <button type="button" class="btn btn-sm btn-secondary" onclick="syncStudyWithGoogleSheet(true)" title="ดึงข้อมูลล่าสุดจาก Google Sheet">
-            <i class="fi fi-rr-refresh"></i> Sync
-          </button>
-          <a class="btn btn-sm btn-secondary" id="studyOpenSheetBtn" href="#" target="_blank" rel="noopener noreferrer" title="เปิด Google Sheet">
-            <i class="fi fi-rr-file-spreadsheet"></i> Sheet
-          </a>
+          <div class="action-dropdown" id="studyToolsDropdown">
+            <button type="button" class="btn btn-sm btn-secondary" onclick="toggleActionMenu(this, event)" aria-haspopup="true" aria-expanded="false">
+              <i class="fi fi-rr-settings-sliders"></i> จัดการ <i class="fi fi-rr-angle-small-down"></i>
+            </button>
+            <div class="action-menu align-right">
+              <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); toggleRefCutoffs()">
+                <i class="fi fi-rr-info"></i> ดูเกณฑ์การตัดเกรดอ้างอิง
+              </button>
+              <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); openGradeCutoffsModal()">
+                <i class="fi fi-rr-settings-sliders"></i> ปรับแก้เกณฑ์เกรด (Cutoffs)
+              </button>
+              <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); loadOfficialParamedicScoreTemplatePrompt()">
+                <i class="fi fi-rr-magic-wand"></i> โหลดโครงสร้างคะแนน RAPM
+              </button>
+              <div class="action-menu-divider"></div>
+              <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); syncStudyWithGoogleSheet(true)">
+                <i class="fi fi-rr-refresh"></i> ซิงค์ข้อมูลจาก Google Sheet
+              </button>
+              <a class="action-menu-item" id="studyOpenSheetBtn" href="#" target="_blank" rel="noopener noreferrer" onclick="closeAllActionMenus()">
+                <i class="fi fi-rr-file-spreadsheet"></i> เปิด Google Sheet
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </div>

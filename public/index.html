@@ -987,7 +987,7 @@ select option, select optgroup,
   flex-direction: column;
   gap: 14px;
   position: relative;
-  overflow: hidden;
+  overflow: visible;
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
@@ -1002,6 +1002,7 @@ select option, select optgroup,
   position: absolute;
   top: 0; left: 0; right: 0;
   height: 4px;
+  border-radius: var(--radius) var(--radius) 0 0;
   background: var(--subject-accent, var(--accent));
   opacity: 0.85;
 }
@@ -2030,6 +2031,630 @@ button:disabled, .btn:disabled { opacity: .5; cursor: not-allowed !important; po
   animation: uniplanSpin 0.8s linear infinite;
 }
 
+/* ── MODAL SCROLL LOCK & CONTAINMENT ─────────────── */
+html.modal-open, body.modal-open {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+.modal-overlay {
+  overscroll-behavior: contain;
+  touch-action: none;
+}
+.modal-content, .modal-scroll, .swal2-html-container {
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+#classBlockModal { z-index: 1015; }
+#subjectModal    { z-index: 1025; }
+.menu-host-open  { z-index: 90 !important; position: relative !important; }
+
+/* ── REUSABLE ACTION DROPDOWN MENUS ──────────────── */
+.action-dropdown {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.action-dropdown.open { z-index: 120; }
+.action-btn.menu-trigger {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  transition: all var(--transition-fast);
+}
+.action-btn.menu-trigger:hover {
+  color: var(--text-primary);
+  border-color: var(--accent);
+  background: var(--accent-light);
+}
+.action-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 220px;
+  max-width: calc(100vw - 24px);
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-solid);
+  border: 1px solid var(--border-hover);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+  z-index: 250;
+  flex-direction: column;
+  gap: 2px;
+  animation: ddFadeIn 0.14s ease-out;
+}
+.action-menu.align-right { left: auto; right: 0; }
+.action-dropdown.open > .action-menu { display: flex; }
+.action-dropdown.drop-up > .action-menu { top: auto; bottom: calc(100% + 6px); }
+@keyframes ddFadeIn {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.action-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: transparent;
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.action-menu-item i { font-size: 14px; color: var(--text-muted); width: 16px; }
+.action-menu-item:hover { background: var(--accent-light); color: var(--accent-hover); }
+.action-menu-item:hover i { color: var(--accent-hover); }
+.action-menu-item.danger { color: var(--danger); }
+.action-menu-item.danger i { color: var(--danger); }
+.action-menu-item.danger:hover { background: var(--danger-light); color: var(--danger); }
+.action-menu-divider { height: 1px; background: var(--border); margin: 4px 6px; }
+[data-theme="light"] .action-menu {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.14);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+}
+[data-theme="light"] .action-menu-item:hover { color: var(--accent); }
+[data-theme="light"] .action-menu-item:hover i { color: var(--accent); }
+
+/* ── EXAM WEEK & LIVE COUNTDOWN PANEL ────────────── */
+.exam-quick-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--warning-light);
+  color: var(--warning);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.exam-quick-pill.urgent {
+  background: var(--danger-light);
+  color: var(--danger);
+  border-color: rgba(239, 68, 68, 0.5);
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.12);
+}
+.exam-quick-pill:hover { transform: translateY(-1px); }
+
+.exam-panel {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.exam-panel-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 18px;
+  border-radius: var(--radius);
+  border: 1px solid rgba(239, 68, 68, 0.42);
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.14), rgba(249, 115, 22, 0.10), rgba(99, 102, 241, 0.10));
+}
+.exam-panel-hero.urg-week {
+  border-color: rgba(245, 158, 11, 0.42);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(99, 102, 241, 0.10));
+}
+.exam-panel-hero.urg-later {
+  border-color: rgba(99, 102, 241, 0.4);
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(6, 182, 212, 0.10));
+}
+.exam-panel-hero.urg-now {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18);
+}
+.eph-left { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 5px; }
+.eph-top-tags { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.eph-week-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  background: rgba(239, 68, 68, 0.22);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+}
+[data-theme="light"] .eph-week-badge { color: #b91c1c; background: rgba(239, 68, 68, 0.14); }
+.eph-count-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+.eph-next-title { font-size: 15px; color: var(--text-primary); line-height: 1.35; }
+.eph-next-lbl { font-size: 12px; font-weight: 700; color: var(--warning); }
+.eph-next-course { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+.eph-next-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+.eph-next-meta span { display: inline-flex; align-items: center; gap: 5px; }
+
+.eph-countdown { flex-shrink: 0; }
+.eph-cd-boxes { display: flex; align-items: center; gap: 5px; }
+.eph-cd-unit {
+  min-width: 50px;
+  padding: 7px 6px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.1;
+}
+[data-theme="light"] .eph-cd-unit {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+.eph-cd-num { font-size: 20px; font-weight: 900; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.eph-cd-unit span { font-size: 10px; font-weight: 700; color: var(--text-muted); margin-top: 2px; }
+.eph-cd-sep { font-size: 18px; font-weight: 800; color: var(--text-muted); }
+.eph-live-now {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+  animation: pulseWarn 1s infinite alternate;
+}
+
+.exam-week-group-hdr {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-secondary);
+  margin: 4px 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.exam-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+.exam-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--exam-color, #ef4444);
+  border-radius: 12px;
+  padding: 11px 13px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+  min-width: 0;
+}
+.exam-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--exam-color, var(--accent));
+  background: var(--bg-card-hover);
+}
+.exam-card.urg-soon, .exam-card.urg-now {
+  border-color: rgba(239, 68, 68, 0.35);
+  border-left-color: var(--exam-color, #ef4444);
+}
+[data-theme="light"] .exam-card { background: #ffffff; border-color: rgba(15, 23, 42, 0.09); border-left-color: var(--exam-color, #ef4444); }
+.exam-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.exam-card-subject { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+.exam-code-badge {
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffffff;
+  padding: 2px 7px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.exam-type-name { font-size: 13px; font-weight: 800; color: var(--text-primary); }
+.exam-cd-badge {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: var(--accent-light);
+  color: var(--accent-hover);
+}
+.exam-cd-badge.urg-now  { background: #ef4444; color: #fff; }
+.exam-cd-badge.urg-soon { background: rgba(239, 68, 68, 0.18); color: var(--danger); }
+.exam-cd-badge.urg-week { background: rgba(245, 158, 11, 0.18); color: var(--warning); }
+[data-theme="light"] .exam-cd-badge { color: var(--accent); }
+[data-theme="light"] .exam-cd-badge.urg-soon { color: #dc2626; }
+[data-theme="light"] .exam-cd-badge.urg-week { color: #b45309; }
+.exam-card-fullname {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.exam-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+.ecm-item { display: inline-flex; align-items: center; gap: 4px; }
+.ecm-period.morning   { color: #f59e0b; }
+.ecm-period.afternoon { color: #0ea5e9; }
+.ecm-period.evening   { color: #a78bfa; }
+
+/* ── MONTHLY CLASS TIMETABLE BY PERIOD ───────────── */
+.class-period-filters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.period-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.period-filter-pill:hover { border-color: var(--accent); color: var(--text-primary); }
+.period-filter-pill.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+.period-filter-pill.pf-morning.active   { background: #d97706; border-color: #d97706; }
+.period-filter-pill.pf-afternoon.active { background: #0284c7; border-color: #0284c7; }
+.period-filter-pill.pf-evening.active   { background: #7c3aed; border-color: #7c3aed; }
+.period-filter-pill.pf-exam.active      { background: #dc2626; border-color: #dc2626; }
+
+.class-month-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+  padding: 0 4px;
+}
+.cml-item { display: inline-flex; align-items: center; gap: 6px; }
+.cm-period-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.cm-period-dot.morning   { background: #f59e0b; }
+.cm-period-dot.afternoon { background: #0ea5e9; }
+.cm-period-dot.evening   { background: #8b5cf6; }
+.cm-period-dot.exam      { background: #ef4444; }
+.cml-hint { margin-left: auto; font-size: 11px; color: var(--text-muted); }
+
+.cm-calendar-card {
+  background: var(--bg-card);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-glass);
+}
+.cm-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+}
+.cm-weekday {
+  padding: 10px 4px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-secondary);
+}
+.cm-weekday.weekend { color: var(--danger); }
+
+.cm-week-block.is-exam-week {
+  background: rgba(239, 68, 68, 0.05);
+}
+.cm-exam-week-banner {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  background: linear-gradient(90deg, rgba(239, 68, 68, 0.22), rgba(249, 115, 22, 0.14));
+  border-top: 1px solid rgba(239, 68, 68, 0.35);
+  border-bottom: 1px solid rgba(239, 68, 68, 0.28);
+  color: #fca5a5;
+  font-size: 12px;
+  font-weight: 700;
+}
+[data-theme="light"] .cm-exam-week-banner {
+  color: #b91c1c;
+  background: linear-gradient(90deg, rgba(239, 68, 68, 0.14), rgba(249, 115, 22, 0.09));
+}
+.cm-week-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.cm-cell {
+  min-height: 112px;
+  padding: 7px 6px;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  transition: background 0.15s ease;
+}
+.cm-cell:nth-child(7n) { border-right: none; }
+.cm-cell:hover { background: var(--bg-secondary); }
+.cm-cell.other-month { opacity: 0.62; }
+.cm-cell.other-month.is-exam-day { opacity: 0.92; }
+.cm-cell.is-today { background: var(--accent-light); }
+.cm-cell.is-exam-day {
+  background: rgba(239, 68, 68, 0.09);
+  box-shadow: inset 0 0 0 1.5px rgba(239, 68, 68, 0.38);
+}
+.cm-cell-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+}
+.cm-day-num {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-secondary);
+  padding: 2px 6px;
+  border-radius: 999px;
+  line-height: 1.2;
+}
+.cm-day-num.today { background: var(--accent); color: #ffffff; }
+.cm-day-num.weekend { color: var(--danger); }
+.cm-day-num.today.weekend { color: #ffffff; }
+.cm-exam-tag {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+.cm-periods-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.cm-period-chip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 5px;
+  border-radius: 6px;
+  background: var(--bg-secondary);
+  border-left: 3px solid var(--chip-color, var(--accent));
+  font-size: 11px;
+  min-width: 0;
+  overflow: hidden;
+}
+[data-theme="light"] .cm-period-chip {
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+.cm-period-chip.is-exam {
+  background: rgba(239, 68, 68, 0.16);
+  border-left-color: #ef4444;
+}
+.cm-p-tag {
+  font-size: 9px;
+  font-weight: 800;
+  padding: 1px 4px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  color: #ffffff;
+  line-height: 1.25;
+}
+.cm-p-tag.morning   { background: #d97706; }
+.cm-p-tag.afternoon { background: #0284c7; }
+.cm-p-tag.evening   { background: #7c3aed; }
+.cm-period-chip.is-exam .cm-p-tag { background: #dc2626; }
+.cm-p-code {
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+  min-width: 0;
+}
+.cm-p-time {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+/* ── DAY CLASSES POPUP & PERIOD GROUPS ───────────── */
+.cdm-subtitle { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+.cdm-exam-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+  font-size: 12.5px;
+  margin-bottom: 14px;
+}
+[data-theme="light"] .cdm-exam-banner { color: #b91c1c; background: rgba(239, 68, 68, 0.10); }
+.class-day-period-group { margin-bottom: 16px; }
+.class-day-period-group:last-child { margin-bottom: 0; }
+.cdpg-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.cdpg-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+.cdpg-title small { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+.class-day-period-group.period-morning .cdpg-title i   { color: #f59e0b; }
+.class-day-period-group.period-afternoon .cdpg-title i { color: #0ea5e9; }
+.class-day-period-group.period-evening .cdpg-title i   { color: #a78bfa; }
+.cdpg-add-btn { padding: 4px 10px !important; font-size: 11px !important; }
+.cdpg-list { display: flex; flex-direction: column; gap: 10px; }
+
+.class-day-card {
+  position: relative;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.class-day-card:hover { background: var(--bg-card-hover); border-color: var(--border-hover); }
+.class-day-card.is-exam {
+  background: rgba(239, 68, 68, 0.08);
+  border-color: rgba(239, 68, 68, 0.32);
+}
+.cdc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.cdc-badges { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.cdc-code {
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffffff;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+.cdc-time { font-size: 12px; font-weight: 700; color: var(--text-secondary); display: inline-flex; align-items: center; gap: 4px; }
+.cdc-exam-pill {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.cdc-topic { font-size: 15px; font-weight: 800; color: var(--text-primary); }
+.cdc-fullname { font-size: 12px; color: var(--text-muted); }
+.cdc-meta, .cdc-notes { font-size: 12px; color: var(--text-secondary); display: flex; align-items: center; gap: 6px; }
+.cdc-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+
+/* ── MANAGE SUBJECTS MODAL & PERIOD PRESETS ──────── */
+.manage-subj-list { display: flex; flex-direction: column; gap: 8px; }
+.manage-subj-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+}
+.msr-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+.msr-info { flex: 1; min-width: 0; }
+.msr-code { font-size: 13px; font-weight: 800; color: var(--text-primary); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.msr-room { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+.msr-name { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+.period-preset-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.exam-flag-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--danger);
+  cursor: pointer;
+  user-select: none;
+}
+.exam-flag-toggle input { width: 16px; height: 16px; accent-color: #ef4444; cursor: pointer; }
+
 /* ── MOBILE: bottom dock ──────────────────────────── */
 @media (max-width: 900px) {
   .sidebar {
@@ -2056,8 +2681,55 @@ button:disabled, .btn:disabled { opacity: .5; cursor: not-allowed !important; po
   }
   .main-content, .module-view {
     max-width: 100%;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
+
+  /* Exam Countdown Panel Mobile */
+  .exam-panel-hero {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px 14px;
+    gap: 12px;
+  }
+  .eph-left { min-width: 0; }
+  .eph-countdown { width: 100%; }
+  .eph-cd-boxes { justify-content: center; }
+  .eph-cd-unit { flex: 1; min-width: 0; padding: 6px 4px; }
+  .eph-cd-num { font-size: 18px; }
+  .exam-cards-grid { grid-template-columns: 1fr; gap: 8px; }
+
+  /* Monthly Class Schedule Mobile (0% Horizontal Overflow) */
+  .class-month-legend { font-size: 11px; gap: 6px 10px; }
+  .cml-hint { width: 100%; margin-left: 0; }
+  .class-period-filters { width: 100%; }
+  .period-filter-pill { font-size: 11px; padding: 4px 8px; }
+  .cm-weekday { font-size: 11px; padding: 7px 2px; }
+  .cm-exam-week-banner { font-size: 11px; padding: 5px 8px; flex-wrap: wrap; }
+  .cm-cell {
+    min-height: 76px;
+    padding: 4px 2px;
+    gap: 3px;
+  }
+  .cm-day-num { font-size: 10px; padding: 1px 4px; }
+  .cm-exam-tag { font-size: 8px; padding: 1px 4px; }
+  .cm-exam-tag i { display: none; }
+  .cm-period-chip {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    padding: 2px 3px;
+    border-left-width: 2px;
+    font-size: 9px;
+  }
+  .cm-p-tag { font-size: 8px; padding: 0 3px; }
+  .cm-p-code { width: 100%; font-size: 9px; }
+  .cm-p-time { display: none; }
+
+  /* Compact Toolbar & Action Dropdowns on Mobile */
+  .toolbar-card { padding: 12px 14px; gap: 10px; }
+  .toolbar-title h2 { font-size: 16px; }
+  .study-top-actions .action-dropdown { flex: 1 1 auto; }
+  .study-top-actions .action-dropdown > .btn { width: 100%; }
 
   /* Study Hub Mobile Layout */
   .study-top-header {
@@ -2315,12 +2987,20 @@ button:disabled, .btn:disabled { opacity: .5; cursor: not-allowed !important; po
         <span class="overview-date" id="overviewTodayDate"></span>
       </div>
       <div class="overview-header-right">
-        <div class="exam-countdown-strip" id="examCountdownStrip"></div>
+        <button type="button" class="exam-quick-pill hidden" id="examHeaderPill" onclick="toggleExamPanel()" title="แสดง/ซ่อนตารางสัปดาห์สอบและนับถอยหลัง">
+          <i class="fi fi-rr-flame"></i>
+          <span id="examHeaderPillText">สัปดาห์สอบ</span>
+          <i class="fi fi-rr-angle-small-down" id="examHeaderPillArrow"></i>
+        </button>
         <button class="btn btn-secondary btn-icon btn-sm" id="overviewToggleBtn" onclick="toggleOverviewHub()" title="Collapse / Expand overview" aria-label="Toggle overview">
           <i class="fi fi-rr-angle-small-up"></i>
         </button>
       </div>
     </div>
+
+    <!-- Dedicated Exam Week & Live Countdown Panel -->
+    <div class="exam-panel hidden" id="examCountdownPanel"></div>
+
     <div class="overview-body" id="overviewBody">
       <div class="glance-card" onclick="switchModule('class')" title="Go to Class schedule">
         <div class="glance-card-head">
@@ -2562,24 +3242,32 @@ button:disabled, .btn:disabled { opacity: .5; cursor: not-allowed !important; po
       </button>
     </div>
     <div class="toolbar-actions">
-      <a class="btn btn-secondary" id="dutyOpenSheetBtn" href="#" target="_blank" rel="noopener noreferrer" title="Open Google Sheet in new tab">
-        <i class="fi fi-rr-file-spreadsheet"></i> Google Sheet
-      </a>
-      <button class="btn btn-secondary" onclick="seedSampleDataPrompt()" title="Load Sample Template">
-        <i class="fi fi-rr-sparkles"></i> Load Template
-      </button>
-      <button class="btn btn-secondary" onclick="syncDutyToCalendarPrompt()" id="dutySyncCalBtn" title="Sync shifts to Google Calendar">
-        <i class="fi fi-rr-calendar-check"></i> Sync Calendar
-      </button>
-      <button class="btn btn-secondary" onclick="sendDutyToDiscordPrompt()" id="dutyDiscordBtn" title="Send weekly rota to Discord">
-        <i class="fi fi-rr-paper-plane"></i> Send to Discord
-      </button>
-      <button class="btn btn-secondary" onclick="exportDutyImage()" id="dutyExportBtn">
-        <i class="fi fi-rr-download"></i> Export as Image
-      </button>
-      <button class="btn btn-secondary" onclick="copyDutyToClipboard()" id="dutyCopyBtn">
-        <i class="fi fi-rr-copy"></i> Copy to Clipboard
-      </button>
+      <div class="action-dropdown" id="dutyToolsDropdown">
+        <button type="button" class="btn btn-sm btn-secondary" onclick="toggleActionMenu(this, event)" aria-haspopup="true" aria-expanded="false">
+          <i class="fi fi-rr-settings-sliders"></i> เครื่องมือ <i class="fi fi-rr-angle-small-down"></i>
+        </button>
+        <div class="action-menu align-right">
+          <button type="button" class="action-menu-item" id="dutySyncCalBtn" onclick="closeAllActionMenus(); syncDutyToCalendarPrompt()">
+            <i class="fi fi-rr-calendar-check"></i> ซิงค์เข้า Google Calendar
+          </button>
+          <button type="button" class="action-menu-item" id="dutyDiscordBtn" onclick="closeAllActionMenus(); sendDutyToDiscordPrompt()">
+            <i class="fi fi-rr-paper-plane"></i> ส่งเวรเข้า Discord
+          </button>
+          <button type="button" class="action-menu-item" id="dutyExportBtn" onclick="closeAllActionMenus(); exportDutyImage()">
+            <i class="fi fi-rr-download"></i> บันทึกเป็นรูปภาพ (PNG)
+          </button>
+          <button type="button" class="action-menu-item" id="dutyCopyBtn" onclick="closeAllActionMenus(); copyDutyToClipboard()">
+            <i class="fi fi-rr-copy"></i> คัดลอกตารางเวร
+          </button>
+          <div class="action-menu-divider"></div>
+          <a class="action-menu-item" id="dutyOpenSheetBtn" href="#" target="_blank" rel="noopener noreferrer" onclick="closeAllActionMenus()">
+            <i class="fi fi-rr-file-spreadsheet"></i> เปิด Google Sheet
+          </a>
+          <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); seedSampleDataPrompt()">
+            <i class="fi fi-rr-sparkles"></i> โหลดข้อมูลเทมเพลต
+          </button>
+        </div>
+      </div>
     </div>
   </div>
   <div class="toolbar-row edit-only" id="dutyEditActions">
@@ -2687,74 +3375,127 @@ button:disabled, .btn:disabled { opacity: .5; cursor: not-allowed !important; po
 
   <!-- ── MODULE 3: CLASS SCHEDULE ───────────────────── -->
   <div class="module-view hidden" id="moduleClass">
-    <!-- _ClassModule.html — Module 3: Class Schedule -->
+    <!-- _ClassModule.html — Module 3: Class Schedule (Monthly by Period + Weekly View) -->
 
 <!-- ── CONTROLS ──────────────────────────────────────── -->
 <div class="card section-gap toolbar-card" id="classControls">
   <div class="toolbar-row">
     <div class="toolbar-title">
-      <h2><i class="fi fi-rr-calendar-lines"></i> Class schedule</h2>
-      <button class="btn btn-sm btn-secondary" onclick="toggleTimetableEditMode()" id="editTimetableToggleBtn">
-        <i class="fi fi-rr-pencil"></i> Edit timetable
-      </button>
-      <a class="btn btn-sm btn-secondary" id="classOpenSheetBtn" href="#" target="_blank" rel="noopener noreferrer" title="Open Google Sheet in new tab">
-        <i class="fi fi-rr-file-spreadsheet"></i> Google Sheet
-      </a>
-      <button class="btn btn-sm btn-secondary" onclick="seedSampleDataPrompt()" title="Load Sample Template">
-        <i class="fi fi-rr-sparkles"></i> Load Template
-      </button>
-      <button class="btn btn-sm btn-secondary" onclick="exportClassImage()" id="classExportBtn" title="Export timetable as PNG image">
-        <i class="fi fi-rr-download"></i> Export as Image
-      </button>
-      <button class="btn btn-sm btn-secondary" onclick="copyClassToClipboard()" id="classCopyBtn" title="Copy timetable image to clipboard">
-        <i class="fi fi-rr-copy"></i> Copy to Clipboard
-      </button>
-      <button class="btn btn-sm btn-secondary" onclick="syncClassesToCalendarPrompt()" id="classSyncCalBtn" title="Sync classes to Google Calendar">
-        <i class="fi fi-rr-calendar-plus"></i> Sync Calendar
-      </button>
-      <button class="btn btn-sm btn-secondary" onclick="sendClassesToDiscordPrompt()" id="classDiscordBtn" title="Send weekly class timetable to Discord">
-        <i class="fi fi-rr-paper-plane"></i> Send to Discord
-      </button>
+      <h2><i class="fi fi-rr-calendar-lines"></i> ตารางเรียน</h2>
+      <div class="view-toggle" id="classViewToggle">
+        <button type="button" class="active" id="classViewMonthBtn" onclick="setClassViewMode('month')">
+          <i class="fi fi-rr-calendar"></i> เดือน
+        </button>
+        <button type="button" id="classViewWeekBtn" onclick="setClassViewMode('week')">
+          <i class="fi fi-rr-table-columns"></i> สัปดาห์
+        </button>
+      </div>
     </div>
-    <div class="toolbar-actions edit-only" id="classEditActionButtons">
-      <span class="dirty-note hidden" id="classDirtyNote"><i class="fi fi-rr-exclamation"></i> Unsaved changes</span>
-      <button class="btn btn-secondary" onclick="openAddSubjectModal()" id="addSubjectBtn">
-        <i class="fi fi-rr-plus"></i> Add subject
+
+    <div class="toolbar-actions">
+      <span class="dirty-note hidden" id="classDirtyNote"><i class="fi fi-rr-exclamation"></i> ยังไม่ได้บันทึก</span>
+      <button type="button" class="btn btn-sm btn-primary edit-only" onclick="saveTimetable()" id="saveNowBtn">
+        <i class="fi fi-rr-disk"></i> บันทึกตาราง
       </button>
-      <button class="btn btn-primary" onclick="saveTimetable()" id="saveNowBtn">
-        <i class="fi fi-rr-disk"></i> Save Timetable
+      <button type="button" class="btn btn-sm btn-secondary edit-only" onclick="toggleTimetableEditMode()" id="doneEditTimetableBtn">
+        <i class="fi fi-rr-check"></i> เสร็จสิ้น
       </button>
+      <button type="button" class="btn btn-sm btn-primary" onclick="openAddClassBlockModal()" id="addClassQuickBtn">
+        <i class="fi fi-rr-plus"></i> เพิ่มคาบเรียน
+      </button>
+
+      <!-- Clean Dropdown Menu for Add/Edit/Delete & Tools -->
+      <div class="action-dropdown" id="classToolsDropdown">
+        <button type="button" class="btn btn-sm btn-secondary" onclick="toggleActionMenu(this, event)" aria-haspopup="true" aria-expanded="false">
+          <i class="fi fi-rr-settings-sliders"></i> จัดการ <i class="fi fi-rr-angle-small-down"></i>
+        </button>
+        <div class="action-menu align-right">
+          <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); openAddClassBlockModal()">
+            <i class="fi fi-rr-plus"></i> เพิ่มคาบเรียน / วันสอบ
+          </button>
+          <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); openManageSubjectsModal()">
+            <i class="fi fi-rr-books"></i> จัดการรายวิชา (เพิ่ม / แก้ไข / ลบ)
+          </button>
+          <button type="button" class="action-menu-item" id="editTimetableToggleBtn" onclick="closeAllActionMenus(); toggleTimetableEditMode()">
+            <i class="fi fi-rr-pencil"></i> โหมดแก้ไขตารางสัปดาห์ (ลากวาง)
+          </button>
+          <button type="button" class="action-menu-item" id="classCopyPrevBtn" onclick="closeAllActionMenus(); copyFromPrevClassWeek()">
+            <i class="fi fi-rr-copy-alt"></i> คัดลอกตารางจากสัปดาห์ก่อน
+          </button>
+          <div class="action-menu-divider"></div>
+          <button type="button" class="action-menu-item" id="classSyncCalBtn" onclick="closeAllActionMenus(); syncClassesToCalendarPrompt()">
+            <i class="fi fi-rr-calendar-plus"></i> ซิงค์เข้า Google Calendar
+          </button>
+          <button type="button" class="action-menu-item" id="classDiscordBtn" onclick="closeAllActionMenus(); sendClassesToDiscordPrompt()">
+            <i class="fi fi-rr-paper-plane"></i> ส่งตารางเข้า Discord
+          </button>
+          <button type="button" class="action-menu-item" id="classExportBtn" onclick="closeAllActionMenus(); exportClassImage()">
+            <i class="fi fi-rr-download"></i> บันทึกตารางเป็นรูปภาพ (PNG)
+          </button>
+          <button type="button" class="action-menu-item" id="classCopyBtn" onclick="closeAllActionMenus(); copyClassToClipboard()">
+            <i class="fi fi-rr-copy"></i> คัดลอกตาราง
+          </button>
+          <div class="action-menu-divider"></div>
+          <a class="action-menu-item" id="classOpenSheetBtn" href="#" target="_blank" rel="noopener noreferrer" onclick="closeAllActionMenus()">
+            <i class="fi fi-rr-file-spreadsheet"></i> เปิด Google Sheet
+          </a>
+          <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); seedSampleDataPrompt()">
+            <i class="fi fi-rr-sparkles"></i> โหลดข้อมูลเทมเพลตเริ่มต้น
+          </button>
+        </div>
+      </div>
     </div>
   </div>
+
+  <!-- Navigation & Period Filter Row -->
   <div class="toolbar-row week-nav-row" id="classWeekNav">
     <div class="toolbar-actions" style="align-items: center;">
-      <button class="btn btn-secondary btn-icon" onclick="prevClassWeek()" title="Previous week" aria-label="Previous week">
+      <button type="button" class="btn btn-secondary btn-icon" onclick="prevClassPeriod()" title="ก่อนหน้า" aria-label="Previous">
         <i class="fi fi-rr-angle-small-left"></i>
       </button>
-      <button class="btn btn-secondary btn-sm" onclick="todayClassWeek()" id="classTodayBtn">
-        Today
+      <button type="button" class="btn btn-secondary btn-sm" onclick="todayClassPeriod()" id="classTodayBtn">
+        วันนี้
       </button>
-      <button class="btn btn-secondary btn-icon" onclick="nextClassWeek()" title="Next week" aria-label="Next week">
+      <button type="button" class="btn btn-secondary btn-icon" onclick="nextClassPeriod()" title="ถัดไป" aria-label="Next">
         <i class="fi fi-rr-angle-small-right"></i>
       </button>
-      <span class="week-label" id="classWeekRangeLabel">Loading week...</span>
+      <span class="week-label" id="classWeekRangeLabel">กำลังโหลด...</span>
     </div>
-    <div class="toolbar-actions">
-      <button class="btn btn-secondary btn-sm" onclick="copyFromPrevClassWeek()" id="classCopyPrevBtn" title="Copy schedule from previous week">
-        <i class="fi fi-rr-copy-alt"></i> Copy from last week
-      </button>
+
+    <!-- Period filter pills (shown in Month view) -->
+    <div class="class-period-filters" id="classPeriodFilters">
+      <button type="button" class="period-filter-pill active" data-period="all" onclick="setClassPeriodFilter('all')">ทั้งหมด</button>
+      <button type="button" class="period-filter-pill pf-morning" data-period="morning" onclick="setClassPeriodFilter('morning')"><i class="fi fi-rr-sun"></i> ตอนเช้า</button>
+      <button type="button" class="period-filter-pill pf-afternoon" data-period="afternoon" onclick="setClassPeriodFilter('afternoon')"><i class="fi fi-rr-cloud-sun"></i> ตอนบ่าย</button>
+      <button type="button" class="period-filter-pill pf-evening" data-period="evening" onclick="setClassPeriodFilter('evening')"><i class="fi fi-rr-moon-stars"></i> ตอนเย็น</button>
+      <button type="button" class="period-filter-pill pf-exam" data-period="exam" onclick="setClassPeriodFilter('exam')"><i class="fi fi-rr-flame"></i> วันสอบ</button>
     </div>
   </div>
 </div>
 
-<!-- ── LAYOUT: POOL + TIMETABLE ─────────────────────── -->
-<div class="pool-layout" id="classLayout">
+<!-- ── VIEW 1 (DEFAULT): MONTHLY CLASS TIMETABLE BY PERIOD ── -->
+<div class="class-month-view" id="classMonthView">
+  <div class="class-month-legend">
+    <span class="cml-item"><span class="cm-period-dot morning"></span> ตอนเช้า (08:00–12:00)</span>
+    <span class="cml-item"><span class="cm-period-dot afternoon"></span> ตอนบ่าย (12:00–17:00)</span>
+    <span class="cml-item"><span class="cm-period-dot evening"></span> ตอนเย็น (17:00+)</span>
+    <span class="cml-item"><span class="cm-period-dot exam"></span> วันสอบ / สัปดาห์สอบ</span>
+    <span class="cml-hint">คลิกที่วันใดก็ได้เพื่อดูรายละเอียด เพิ่ม แก้ไข หรือลบคาบเรียน</span>
+  </div>
+  <div id="classMonthGridWrap"></div>
+</div>
 
-  <!-- Subject Pool -->
+<!-- ── VIEW 2: WEEKLY TIMETABLE + POOL ──────────────────── -->
+<div class="pool-layout hidden" id="classLayout">
+
+  <!-- Subject Pool (only shown in Week Edit Mode) -->
   <aside class="card pool-card" id="subjectPool">
     <div class="pool-head">
-      <div class="card-title"><i class="fi fi-rr-box-open"></i> Subject pool</div>
-      <span class="count-pill" id="poolCount">0 subjects</span>
+      <div class="card-title"><i class="fi fi-rr-box-open"></i> รายวิชา</div>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <span class="count-pill" id="poolCount">0 วิชา</span>
+        <button type="button" class="btn btn-primary btn-icon btn-sm" style="width:26px;height:26px;" onclick="openAddSubjectModal()" title="เพิ่มรายวิชา"><i class="fi fi-rr-plus"></i></button>
+      </div>
     </div>
     <div class="pool-body" id="poolBody"></div>
   </aside>
@@ -2765,12 +3506,57 @@ button:disabled, .btn:disabled { opacity: .5; cursor: not-allowed !important; po
   </div>
 </div>
 
+<!-- ── DAY CLASSES POPUP MODAL (แสดงรายละเอียดเป็นตอน: เช้า / บ่าย / เย็น) ── -->
+<div class="modal-overlay hidden" id="classDayModal" onclick="if(event.target===this) closeClassDayModal()" role="dialog" aria-modal="true" aria-labelledby="classDayModalTitle">
+  <div class="modal-content" style="max-width: 620px;">
+    <div class="modal-head" style="margin-bottom: 14px;">
+      <div>
+        <div class="cdm-subtitle" id="classDayModalSub">ตารางเรียนรายวัน</div>
+        <h2 class="card-title" id="classDayModalTitle" style="margin: 2px 0 0;">วันจันทร์ที่ 30 พฤศจิกายน 2569</h2>
+      </div>
+      <div class="modal-head-actions">
+        <button type="button" class="btn btn-sm btn-primary" onclick="openAddClassBlockFromDay()" title="เพิ่มคาบเรียนในวันนี้">
+          <i class="fi fi-rr-plus"></i> เพิ่มคาบ
+        </button>
+        <button type="button" class="btn btn-secondary btn-icon" onclick="closeClassDayModal()" aria-label="Close">
+          <i class="fi fi-rr-cross-small"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="classDayModalExamBanner" class="cdm-exam-banner hidden"></div>
+    <div id="classDayModalContent" class="modal-scroll" style="max-height: 65vh;"></div>
+  </div>
+</div>
+
+<!-- ── MANAGE SUBJECTS POPUP MODAL (เพิ่ม / แก้ไข / ลบ รายวิชา) ── -->
+<div class="modal-overlay hidden" id="manageSubjectsModal" onclick="if(event.target===this) closeManageSubjectsModal()" role="dialog" aria-modal="true" aria-labelledby="manageSubjectsModalTitle">
+  <div class="modal-content" style="max-width: 560px;">
+    <div class="modal-head" style="margin-bottom: 14px;">
+      <div>
+        <h2 class="card-title" id="manageSubjectsModalTitle"><i class="fi fi-rr-books"></i> จัดการรายวิชา (Subject Pool)</h2>
+        <p class="study-sub" style="margin: 2px 0 0;">เพิ่ม แก้ไข หรือลบรายวิชาสำหรับใช้ในตารางเรียนและหน้า Study</p>
+      </div>
+      <div class="modal-head-actions">
+        <button type="button" class="btn btn-sm btn-primary" onclick="openAddSubjectModal()">
+          <i class="fi fi-rr-plus"></i> เพิ่มวิชา
+        </button>
+        <button type="button" class="btn btn-secondary btn-icon" onclick="closeManageSubjectsModal()" aria-label="Close">
+          <i class="fi fi-rr-cross-small"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="manageSubjectsList" class="modal-scroll" style="max-height: 62vh;"></div>
+  </div>
+</div>
+
 <!-- ── ADD/EDIT SUBJECT MODAL ────────────────────────── -->
 <div class="modal-overlay hidden" id="subjectModal" role="dialog" aria-modal="true" aria-labelledby="subjectModalTitle">
   <div class="modal-content">
     <div class="modal-head">
-      <h2 class="card-title" id="subjectModalTitle">New subject</h2>
-      <button class="btn btn-secondary btn-icon" onclick="closeSubjectModal()" aria-label="Close"><i class="fi fi-rr-cross-small"></i></button>
+      <h2 class="card-title" id="subjectModalTitle">เพิ่มรายวิชาใหม่</h2>
+      <button type="button" class="btn btn-secondary btn-icon" onclick="closeSubjectModal()" aria-label="Close"><i class="fi fi-rr-cross-small"></i></button>
     </div>
 
     <form id="subjectForm" onsubmit="event.preventDefault(); submitSubject();">
@@ -2778,101 +3564,136 @@ button:disabled, .btn:disabled { opacity: .5; cursor: not-allowed !important; po
 
       <div class="form-grid-2">
         <div class="form-group">
-          <label class="form-label" for="subjectCode">Subject code *</label>
-          <input type="text" class="form-input" id="subjectCode" placeholder="e.g. RAPM102" maxlength="20" required />
+          <label class="form-label" for="subjectCode">รหัสวิชา (Subject code) *</label>
+          <input type="text" class="form-input" id="subjectCode" placeholder="e.g. RAPM201" maxlength="20" required />
         </div>
         <div class="form-group">
-          <label class="form-label" for="subjectRoom">Room</label>
-          <input type="text" class="form-input" id="subjectRoom" placeholder="e.g. A301" maxlength="30" />
+          <label class="form-label" for="subjectRoom">ห้องเรียนเริ่มต้น (Room)</label>
+          <input type="text" class="form-input" id="subjectRoom" placeholder="e.g. 1C05" maxlength="30" />
         </div>
       </div>
 
       <div class="form-group">
-        <label class="form-label" for="subjectName">Subject name *</label>
-        <input type="text" class="form-input" id="subjectName" placeholder="Subject name..." maxlength="100" required />
+        <label class="form-label" for="subjectName">ชื่อรายวิชา (Subject name) *</label>
+        <input type="text" class="form-input" id="subjectName" placeholder="ชื่อรายวิชา..." maxlength="100" required />
       </div>
 
       <div class="form-group">
-        <label class="form-label">Block color</label>
+        <label class="form-label">สีประจำวิชา (Block color)</label>
         <div class="color-swatches" id="subjectColorSwatches"></div>
         <input type="hidden" id="subjectColor" value="#6366f1" />
       </div>
 
       <div class="modal-actions">
-        <button type="button" class="btn btn-secondary" onclick="closeSubjectModal()">Cancel</button>
-        <button type="submit" class="btn btn-primary" id="subjectSubmitBtn"><i class="fi fi-rr-disk"></i> Save subject</button>
+        <button type="button" class="btn btn-secondary" onclick="closeSubjectModal()">ยกเลิก</button>
+        <button type="submit" class="btn btn-primary" id="subjectSubmitBtn"><i class="fi fi-rr-disk"></i> บันทึกรายวิชา</button>
       </div>
     </form>
   </div>
 </div>
 
-<!-- ── CLASS SESSION & MATERIALS MODAL ───────────────── -->
+<!-- ── ADD / EDIT / DELETE CLASS SESSION & MATERIALS MODAL ── -->
 <div class="modal-overlay hidden" id="classBlockModal" role="dialog" aria-modal="true" aria-labelledby="classBlockModalTitle">
-  <div class="modal-content">
-    <div class="modal-head">
-      <h2 class="card-title" id="classBlockModalTitle"><i class="fi fi-rr-book-open-cover"></i> Class Session &amp; Materials</h2>
-      <button class="btn btn-secondary btn-icon" onclick="closeClassBlockModal()" aria-label="Close"><i class="fi fi-rr-cross-small"></i></button>
+  <div class="modal-content" style="max-width: 580px;">
+    <div class="modal-head" style="margin-bottom: 14px;">
+      <h2 class="card-title" id="classBlockModalTitle"><i class="fi fi-rr-book-open-cover"></i> รายละเอียดคาบเรียน &amp; เอกสาร</h2>
+      <button type="button" class="btn btn-secondary btn-icon" onclick="closeClassBlockModal()" aria-label="Close"><i class="fi fi-rr-cross-small"></i></button>
     </div>
 
-    <div class="session-quick-links hidden" id="blockQuickLinks">
-      <a class="btn btn-sm btn-primary hidden" id="blockOpenSlideBtn" href="#" target="_blank" rel="noopener noreferrer">
-        <i class="fi fi-rr-file-pdf"></i> Open Slides / Handout
-      </a>
-      <a class="btn btn-sm btn-secondary hidden" id="blockOpenMeetBtn" href="#" target="_blank" rel="noopener noreferrer">
-        <i class="fi fi-rr-video-camera-alt"></i> Join Online Class
-      </a>
+    <div class="modal-scroll" style="max-height: 70vh; padding-right: 4px;">
+      <div class="session-quick-links hidden" id="blockQuickLinks">
+        <a class="btn btn-sm btn-primary hidden" id="blockOpenSlideBtn" href="#" target="_blank" rel="noopener noreferrer">
+          <i class="fi fi-rr-file-pdf"></i> เปิดสไลด์ / เอกสารเรียน
+        </a>
+        <a class="btn btn-sm btn-secondary hidden" id="blockOpenMeetBtn" href="#" target="_blank" rel="noopener noreferrer">
+          <i class="fi fi-rr-video-camera-alt"></i> เข้าห้องเรียนออนไลน์
+        </a>
+      </div>
+
+      <form id="classBlockForm" onsubmit="event.preventDefault(); submitClassBlockEdit();">
+        <input type="hidden" id="editClassBlockId" />
+        <input type="hidden" id="blockColor" value="#6366f1" />
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="blockDate">วันที่เรียน / วันที่สอบ *</label>
+            <input type="date" class="form-input" id="blockDate" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="blockSubjectSelect">เลือกวิชา (จากรายวิชา)</label>
+            <select class="form-input" id="blockSubjectSelect" onchange="onBlockSubjectSelectChange(this.value)"></select>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="blockSubjectCode">รหัสวิชา *</label>
+            <input type="text" class="form-input" id="blockSubjectCode" placeholder="e.g. RAPM201" maxlength="30" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="blockRoom">ห้องเรียน / ห้องสอบ</label>
+            <input type="text" class="form-input" id="blockRoom" placeholder="e.g. ห้องคอมชั้น 5 / sim CNMI" maxlength="60" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="blockSubjectName">หัวข้อเรียน / ประเภทการสอบ *</label>
+          <input type="text" class="form-input" id="blockSubjectName" placeholder="เช่น สอบปลายภาค, OSCE, บรรยาย..." required />
+          <label class="exam-flag-toggle">
+            <input type="checkbox" id="blockIsExamCheck" onchange="onBlockExamToggle(this.checked)" />
+            <span><i class="fi fi-rr-flame"></i> ทำเครื่องหมายเป็นรายการสอบ (แสดงในสัปดาห์สอบ &amp; Countdown)</span>
+          </label>
+        </div>
+
+        <!-- Quick Period Presets -->
+        <div class="form-group">
+          <label class="form-label">เลือกตอนเรียนด่วน (Period)</label>
+          <div class="period-preset-row">
+            <button type="button" class="btn btn-sm btn-secondary" onclick="applyBlockPeriodPreset('09:00','12:00')"><i class="fi fi-rr-sun"></i> ตอนเช้า (09:00–12:00)</button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="applyBlockPeriodPreset('13:00','16:00')"><i class="fi fi-rr-cloud-sun"></i> ตอนบ่าย (13:00–16:00)</button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="applyBlockPeriodPreset('17:00','19:00')"><i class="fi fi-rr-moon-stars"></i> ตอนเย็น (17:00–19:00)</button>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="blockStartTime">เวลาเริ่ม *</label>
+            <input type="time" class="form-input" id="blockStartTime" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="blockEndTime">เวลาสิ้นสุด *</label>
+            <input type="time" class="form-input" id="blockEndTime" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="blockSlideUrl"><i class="fi fi-rr-document"></i> ลิงก์สไลด์ / เอกสาร (Slides / Handout URL)</label>
+          <input type="url" class="form-input" id="blockSlideUrl" placeholder="https://drive.google.com/..." />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="blockMeetingUrl"><i class="fi fi-rr-video-camera-alt"></i> ลิงก์เรียนออนไลน์ (Zoom / Meet URL)</label>
+          <input type="url" class="form-input" id="blockMeetingUrl" placeholder="https://zoom.us/j/..." />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="blockSessionNotes"><i class="fi fi-rr-notebook"></i> บันทึกเพิ่มเติม / อาจารย์ / ขอบเขตข้อสอบ</label>
+          <textarea class="form-textarea" id="blockSessionNotes" rows="2" placeholder="เช่น อ.สมชาย, ออกสอบ MCQ 50 ข้อ, เตรียมเครื่องมือ..."></textarea>
+        </div>
+
+        <div class="modal-actions split" style="margin-top: 18px;">
+          <div>
+            <button type="button" class="btn btn-danger hidden" id="blockDeleteBtn" onclick="deleteClassBlockFromModal()">
+              <i class="fi fi-rr-trash"></i> ลบคาบนี้
+            </button>
+          </div>
+          <div class="modal-actions-right">
+            <button type="button" class="btn btn-secondary" onclick="closeClassBlockModal()">ยกเลิก</button>
+            <button type="submit" class="btn btn-primary" id="blockSaveBtn"><i class="fi fi-rr-disk"></i> บันทึกคาบเรียน</button>
+          </div>
+        </div>
+      </form>
     </div>
-
-    <form id="classBlockForm" onsubmit="event.preventDefault(); submitClassBlockEdit();">
-      <input type="hidden" id="editClassBlockId" />
-
-      <div class="form-grid-2">
-        <div class="form-group">
-          <label class="form-label" for="blockSubjectCode">Subject code</label>
-          <input type="text" class="form-input" id="blockSubjectCode" disabled />
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="blockRoom">Room / Location</label>
-          <input type="text" class="form-input" id="blockRoom" placeholder="e.g. ห้องบรรยาย 1 / Lab" maxlength="40" />
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label" for="blockSubjectName">Topic / Session name *</label>
-        <input type="text" class="form-input" id="blockSubjectName" placeholder="Session topic or subject name..." required />
-      </div>
-
-      <div class="form-grid-2">
-        <div class="form-group">
-          <label class="form-label" for="blockStartTime">Start time *</label>
-          <input type="time" class="form-input" id="blockStartTime" required />
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="blockEndTime">End time *</label>
-          <input type="time" class="form-input" id="blockEndTime" required />
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label" for="blockSlideUrl"><i class="fi fi-rr-document"></i> Slides / Handout URL (Google Drive, PDF, GoodNotes, Notion)</label>
-        <input type="url" class="form-input" id="blockSlideUrl" placeholder="https://drive.google.com/..." />
-      </div>
-
-      <div class="form-group">
-        <label class="form-label" for="blockMeetingUrl"><i class="fi fi-rr-video-camera-alt"></i> Online Meeting URL (Zoom, Meet, Webex)</label>
-        <input type="url" class="form-input" id="blockMeetingUrl" placeholder="https://zoom.us/j/..." />
-      </div>
-
-      <div class="form-group">
-        <label class="form-label" for="blockSessionNotes"><i class="fi fi-rr-notebook"></i> Session Notes / Instructor / Exam Scope</label>
-        <textarea class="form-textarea" id="blockSessionNotes" rows="2" placeholder="e.g. อ.สมชาย, ออกสอบ Quiz 10 ข้อ, อ่านสไลด์หน้า 15-40..."></textarea>
-      </div>
-
-      <div class="modal-actions">
-        <button type="button" class="btn btn-secondary" onclick="closeClassBlockModal()">Cancel</button>
-        <button type="submit" class="btn btn-primary" id="blockSaveBtn"><i class="fi fi-rr-disk"></i> Save session</button>
-      </div>
-    </form>
   </div>
 </div>
 
@@ -2911,15 +3732,29 @@ button:disabled, .btn:disabled { opacity: .5; cursor: not-allowed !important; po
           <button type="button" class="btn btn-sm btn-primary" onclick="addCustomStudySubjectPrompt()" title="เพิ่มรายวิชาใหม่">
             <i class="fi fi-rr-plus"></i> เพิ่มวิชา
           </button>
-          <button type="button" class="btn btn-sm btn-secondary" onclick="toggleRefCutoffs()" title="ดูเกณฑ์การตัดเกรดอ้างอิง">
-            <i class="fi fi-rr-info"></i> เกณฑ์ตัดเกรด
-          </button>
-          <button type="button" class="btn btn-sm btn-secondary" onclick="syncStudyWithGoogleSheet(true)" title="ดึงข้อมูลล่าสุดจาก Google Sheet">
-            <i class="fi fi-rr-refresh"></i> Sync
-          </button>
-          <a class="btn btn-sm btn-secondary" id="studyOpenSheetBtn" href="#" target="_blank" rel="noopener noreferrer" title="เปิด Google Sheet">
-            <i class="fi fi-rr-file-spreadsheet"></i> Sheet
-          </a>
+          <div class="action-dropdown" id="studyToolsDropdown">
+            <button type="button" class="btn btn-sm btn-secondary" onclick="toggleActionMenu(this, event)" aria-haspopup="true" aria-expanded="false">
+              <i class="fi fi-rr-settings-sliders"></i> จัดการ <i class="fi fi-rr-angle-small-down"></i>
+            </button>
+            <div class="action-menu align-right">
+              <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); toggleRefCutoffs()">
+                <i class="fi fi-rr-info"></i> ดูเกณฑ์การตัดเกรดอ้างอิง
+              </button>
+              <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); openGradeCutoffsModal()">
+                <i class="fi fi-rr-settings-sliders"></i> ปรับแก้เกณฑ์เกรด (Cutoffs)
+              </button>
+              <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); loadOfficialParamedicScoreTemplatePrompt()">
+                <i class="fi fi-rr-magic-wand"></i> โหลดโครงสร้างคะแนน RAPM
+              </button>
+              <div class="action-menu-divider"></div>
+              <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); syncStudyWithGoogleSheet(true)">
+                <i class="fi fi-rr-refresh"></i> ซิงค์ข้อมูลจาก Google Sheet
+              </button>
+              <a class="action-menu-item" id="studyOpenSheetBtn" href="#" target="_blank" rel="noopener noreferrer" onclick="closeAllActionMenus()">
+                <i class="fi fi-rr-file-spreadsheet"></i> เปิด Google Sheet
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -3280,6 +4115,10 @@ var STATE = {
   // Classes
   allClasses: [],
   classes: [],
+  classViewMode: 'month',    // 'month' (default, grouped by period) | 'week'
+  classMonthDate: new Date(),
+  classPeriodFilter: 'all',  // 'all' | 'morning' | 'afternoon' | 'evening' | 'exam'
+  classDayModalDate: null,
   classWeekStart: getWeekStart(new Date()),
   subjectPool: [],
   classesLoaded: false,
@@ -3287,6 +4126,7 @@ var STATE = {
   classDirty: false,
   classSaving: false,
   classSelected: null,       // { type: 'subject'|'block', id }
+  examPanelCollapsed: null,  // null = auto (expanded if exam within 14d), true/false = user override
 
   // Study Hub (Timer & Grade Target Tracker)
   study: {
@@ -3331,6 +4171,7 @@ function initApp() {
   initSpreadsheetUrl();
   initDateTimeSync();
   initGlobalHandlers();
+  initModalScrollGuard();
   initPullToRefresh();
   initDutyEvents();
   initClassEvents();
@@ -3386,6 +4227,7 @@ function initPullToRefresh() {
   var readyToRefresh = false;
 
   document.addEventListener('touchstart', function(e) {
+    if (isAnyModalOpen()) return;
     if (!e.touches || e.touches.length !== 1) return;
     if ((window.scrollY || document.documentElement.scrollTop || 0) > 2) return;
     if (STATE.drag || STATE.dragTask) return;
@@ -3398,7 +4240,10 @@ function initPullToRefresh() {
   }, { passive: true });
 
   document.addEventListener('touchmove', function(e) {
-    if (!pulling || !e.touches || e.touches.length !== 1) return;
+    if (!pulling || isAnyModalOpen() || !e.touches || e.touches.length !== 1) {
+      pulling = false;
+      return;
+    }
     if ((window.scrollY || document.documentElement.scrollTop || 0) > 2) {
       pulling = false;
       return;
@@ -3769,6 +4614,7 @@ function initOverviewHub(forceFetch) {
       if (res && res.success) {
         ingestSubjectPoolResponse(res.data || []);
         STATE.classesLoaded = true;
+        renderOverviewHub();
       }
     }, function() {});
   }
@@ -3849,12 +4695,407 @@ function getEffectiveAllDuty() {
   return list;
 }
 
+// ── Thai Date, Period & Exam Helpers ──────────────────────
+var THAI_DAYS_SHORT   = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
+var THAI_DAYS_FULL    = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+var THAI_MONTHS_SHORT = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+var THAI_MONTHS_FULL  = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+
+function formatThaiDateFull(d) {
+  return 'วัน' + THAI_DAYS_FULL[d.getDay()] + 'ที่ ' + d.getDate() + ' ' + THAI_MONTHS_FULL[d.getMonth()] + ' ' + (d.getFullYear() + 543);
+}
+function formatThaiDateShort(d) {
+  return THAI_DAYS_SHORT[d.getDay()] + ' ' + d.getDate() + ' ' + THAI_MONTHS_SHORT[d.getMonth()];
+}
+function formatThaiMonthYear(d) {
+  return THAI_MONTHS_FULL[d.getMonth()] + ' ' + (d.getFullYear() + 543);
+}
+function formatThaiWeekRange(monDate) {
+  var sunDate = addDays(monDate, 6);
+  if (monDate.getMonth() === sunDate.getMonth()) {
+    return monDate.getDate() + ' – ' + sunDate.getDate() + ' ' + THAI_MONTHS_SHORT[sunDate.getMonth()] + ' ' + (sunDate.getFullYear() + 543);
+  }
+  return monDate.getDate() + ' ' + THAI_MONTHS_SHORT[monDate.getMonth()] + ' – ' + sunDate.getDate() + ' ' + THAI_MONTHS_SHORT[sunDate.getMonth()] + ' ' + (sunDate.getFullYear() + 543);
+}
+
+/** Classify a class start_time ("HH:MM") into a Thai period (ตอนเช้า / ตอนบ่าย / ตอนเย็น) */
+function getClassPeriod(startTime) {
+  var dec = parseTimeToDecimal(startTime || '09:00');
+  if (dec < 12) {
+    return { key: 'morning', label: 'เช้า', fullLabel: 'ตอนเช้า', timeRange: '08:00–12:00', icon: 'fi-rr-sun' };
+  }
+  if (dec < 17) {
+    return { key: 'afternoon', label: 'บ่าย', fullLabel: 'ตอนบ่าย', timeRange: '12:00–17:00', icon: 'fi-rr-cloud-sun' };
+  }
+  return { key: 'evening', label: 'เย็น', fullLabel: 'ตอนเย็น', timeRange: '17:00+', icon: 'fi-rr-moon-stars' };
+}
+
+var EXAM_DETECT_REGEX = /สอบ|OSCE|SAQ|MCQ|Quiz|Exam|Final|Midterm|ปลายภาค|กลางภาค|ประเมินปลายภาค/i;
+
+function isExamClass(c) {
+  if (!c) return false;
+  var txt = (c.subject_code || '') + ' ' + (c.subject_name || '') + ' ' + (c.session_notes || '');
+  return EXAM_DETECT_REGEX.test(txt);
+}
+
+function getExactClassDate(c) {
+  if (!c) return null;
+  var wk = (c.week_start && /^\d{4}-\d{2}-\d{2}$/.test(c.week_start))
+    ? c.week_start
+    : formatDateISO(getWeekStart(new Date()));
+  var dIdx = CONFIG.DAY_KEYS.indexOf(String(c.day || 'monday').toLowerCase());
+  if (dIdx === -1) dIdx = 0;
+  return addDays(parseDateISO(wk), dIdx);
+}
+
+function getExactClassDateISO(c) {
+  var d = getExactClassDate(c);
+  return d ? formatDateISO(d) : '';
+}
+
+function getFullSubjectName(code) {
+  if (!code) return '';
+  var norm = String(code).trim().toUpperCase();
+  var pool = STATE.subjectPool || [];
+  for (var i = 0; i < pool.length; i++) {
+    if (pool[i] && String(pool[i].subject_code || '').trim().toUpperCase() === norm && pool[i].subject_name) {
+      return pool[i].subject_name;
+    }
+  }
+  if (typeof DEFAULT_STUDY_SUBJECTS !== 'undefined') {
+    for (var j = 0; j < DEFAULT_STUDY_SUBJECTS.length; j++) {
+      if (String(DEFAULT_STUDY_SUBJECTS[j].code || '').trim().toUpperCase() === norm) {
+        return DEFAULT_STUDY_SUBJECTS[j].name;
+      }
+    }
+  }
+  return '';
+}
+
 function jumpToExamWeek(weekStartStr) {
   switchModule('class');
   if (weekStartStr && /^\d{4}-\d{2}-\d{2}$/.test(weekStartStr)) {
-    switchClassWeek(parseDateISO(weekStartStr));
+    var d = parseDateISO(weekStartStr);
+    STATE.classMonthDate = new Date(d.getFullYear(), d.getMonth(), 1);
+    switchClassWeek(d);
+    if (STATE.classViewMode === 'month') renderClassModule();
   }
 }
+
+function jumpToExamDate(isoDate) {
+  switchModule('class');
+  if (isoDate && /^\d{4}-\d{2}-\d{2}$/.test(isoDate)) {
+    var d = parseDateISO(isoDate);
+    STATE.classMonthDate = new Date(d.getFullYear(), d.getMonth(), 1);
+    STATE.classWeekStart = getWeekStart(d);
+    syncActiveWeekClassesFromAll();
+    renderClassModule();
+    setTimeout(function() { openClassDayModal(isoDate); }, 80);
+  }
+}
+
+function toggleExamPanel() {
+  var currentlyCollapsed = STATE.examPanelCollapsed === true;
+  STATE.examPanelCollapsed = !currentlyCollapsed;
+  renderExamCountdownPanel(getEffectiveAllClasses());
+}
+
+function formatCountdownShort(diffMs, isInProgress, startMs) {
+  if (isInProgress) return '🔴 กำลังสอบอยู่!';
+  if (diffMs <= 0) return 'ถึงเวลาสอบแล้ว!';
+  var totalMins = Math.floor(diffMs / 60000);
+  var days = Math.floor(totalMins / 1440);
+  var hrs = Math.floor((totalMins % 1440) / 60);
+  var mins = totalMins % 60;
+  if (days === 0 && hrs === 0) return 'อีก ' + mins + ' นาที';
+  if (days === 0) {
+    var prefix = '';
+    if (startMs) {
+      var dDiff = daysBetween(startOfDay(new Date()), startOfDay(new Date(startMs)));
+      prefix = dDiff === 1 ? 'พรุ่งนี้ • ' : (dDiff === 0 ? 'วันนี้ • ' : '');
+    }
+    return prefix + 'อีก ' + hrs + ' ชม. ' + mins + ' น.';
+  }
+  if (days === 1) return 'อีก 1 วัน ' + hrs + ' ชม.';
+  return 'อีก ' + days + ' วัน ' + hrs + ' ชม.';
+}
+
+function getUpcomingExamsList(allCls) {
+  var now = new Date();
+  var nowMs = now.getTime();
+  var exams = [];
+  var seenKey = {};
+
+  (allCls || []).forEach(function(c) {
+    if (!isExamClass(c)) return;
+    var examDate = getExactClassDate(c);
+    if (!examDate) return;
+    var dateISO = formatDateISO(examDate);
+    var sp = String(c.start_time || '09:00').split(':');
+    var ep = String(c.end_time || '12:00').split(':');
+    var startDt = new Date(examDate.getFullYear(), examDate.getMonth(), examDate.getDate(), parseInt(sp[0], 10) || 9, parseInt(sp[1], 10) || 0, 0);
+    var endDt   = new Date(examDate.getFullYear(), examDate.getMonth(), examDate.getDate(), parseInt(ep[0], 10) || 12, parseInt(ep[1], 10) || 0, 0);
+    if (endDt <= startDt) endDt = new Date(startDt.getTime() + 7200000);
+    if (endDt.getTime() < nowMs) return; // already finished
+
+    var wk = formatDateISO(getWeekStart(examDate));
+    var diffDays = daysBetween(startOfDay(now), startOfDay(examDate));
+    var key = dateISO + '|' + (c.subject_code || '').toUpperCase() + '|' + (c.start_time || '');
+    seenKey[key] = true;
+
+    exams.push({
+      source: 'class',
+      id: c.id || '',
+      code: c.subject_code || '',
+      examTitle: c.subject_name || 'สอบ',
+      fullCourseName: getFullSubjectName(c.subject_code),
+      date: examDate,
+      dateISO: dateISO,
+      weekStart: wk,
+      startTime: c.start_time || '09:00',
+      endTime: c.end_time || '12:00',
+      startMs: startDt.getTime(),
+      endMs: endDt.getTime(),
+      room: c.room || '',
+      notes: c.session_notes || '',
+      color: c.color || '#ef4444',
+      period: getClassPeriod(c.start_time || '09:00'),
+      daysLeft: diffDays,
+      inProgress: startDt.getTime() <= nowMs && endDt.getTime() >= nowMs
+    });
+  });
+
+  // Also include exam-like tasks from Google Calendar if not already covered by Classes
+  (STATE.tasks || []).forEach(function(t) {
+    if (t.isDone || t.priority === 'holiday') return;
+    if (!EXAM_DETECT_REGEX.test((t.title || '') + ' ' + (t.description || ''))) return;
+    var startDt = new Date(t.startTime);
+    var endDt = new Date(t.endTime);
+    if (isNaN(startDt.getTime()) || endDt.getTime() < nowMs) return;
+    var dateISO = formatDateISO(startDt);
+    var stStr = t.allDay ? '09:00' : formatTimeHHMM(startDt);
+    var enStr = t.allDay ? '12:00' : formatTimeHHMM(endDt);
+    var dup = exams.some(function(ex) {
+      return ex.dateISO === dateISO && (
+        (ex.code && t.title.toUpperCase().indexOf(ex.code.toUpperCase()) !== -1) ||
+        Math.abs(ex.startMs - startDt.getTime()) < 900000
+      );
+    });
+    if (dup) return;
+    var codeMatch = (t.title || '').match(/\b([A-Z]{2,5}\s?\d{3})\b/i);
+    var code = codeMatch ? codeMatch[1].replace(/\s+/g, '').toUpperCase() : 'EXAM';
+    var diffDays = daysBetween(startOfDay(now), startOfDay(startDt));
+    exams.push({
+      source: 'task',
+      id: t.id || '',
+      code: code,
+      examTitle: t.title || 'สอบ',
+      fullCourseName: getFullSubjectName(code),
+      date: startOfDay(startDt),
+      dateISO: dateISO,
+      weekStart: formatDateISO(getWeekStart(startDt)),
+      startTime: stStr,
+      endTime: enStr,
+      startMs: startDt.getTime(),
+      endMs: endDt.getTime(),
+      room: '',
+      notes: t.description || '',
+      color: '#ef4444',
+      period: getClassPeriod(stStr),
+      daysLeft: diffDays,
+      inProgress: startDt.getTime() <= nowMs && endDt.getTime() >= nowMs
+    });
+  });
+
+  exams.sort(function(a, b) {
+    return a.startMs - b.startMs || a.code.localeCompare(b.code);
+  });
+  return exams;
+}
+
+function renderExamCountdownPanel(allCls) {
+  var panelEl = $('examCountdownPanel');
+  var pillEl  = $('examHeaderPill');
+  var pillTxt = $('examHeaderPillText');
+  var pillArr = $('examHeaderPillArrow');
+  if (!panelEl) return;
+
+  var exams = getUpcomingExamsList(allCls);
+  if (exams.length === 0) {
+    panelEl.classList.add('hidden');
+    panelEl.innerHTML = '';
+    if (pillEl) pillEl.classList.add('hidden');
+    return;
+  }
+
+  var nowMs = Date.now();
+  var nextExam = exams[0];
+  var nextWeekStart = nextExam.weekStart;
+  var nextWeekMon = parseDateISO(nextWeekStart);
+  var examWeekRangeThai = formatThaiWeekRange(nextWeekMon);
+
+  // Group exams by weekStart
+  var weekGroups = [];
+  var weekMap = {};
+  exams.forEach(function(ex) {
+    if (!weekMap[ex.weekStart]) {
+      weekMap[ex.weekStart] = { weekStart: ex.weekStart, monDate: parseDateISO(ex.weekStart), items: [] };
+      weekGroups.push(weekMap[ex.weekStart]);
+    }
+    weekMap[ex.weekStart].items.push(ex);
+  });
+
+  // Default: expanded automatically if user hasn't explicitly collapsed it
+  var collapsed = STATE.examPanelCollapsed === true;
+
+  if (pillEl) {
+    pillEl.classList.remove('hidden');
+    pillEl.classList.toggle('urgent', nextExam.daysLeft <= 3 || nextExam.inProgress);
+  }
+  if (pillTxt) {
+    var shortCd = formatCountdownShort(nextExam.startMs - nowMs, nextExam.inProgress, nextExam.startMs);
+    pillTxt.textContent = 'สัปดาห์สอบ (' + exams.length + ' วิชา) • ' + shortCd;
+    pillTxt.setAttribute('data-exam-pill-start', String(nextExam.startMs));
+    pillTxt.setAttribute('data-exam-pill-end', String(nextExam.endMs));
+    pillTxt.setAttribute('data-exam-pill-count', String(exams.length));
+  }
+  if (pillArr) {
+    pillArr.className = collapsed ? 'fi fi-rr-angle-small-down' : 'fi fi-rr-angle-small-up';
+  }
+
+  if (collapsed) {
+    panelEl.classList.add('hidden');
+    return;
+  }
+  panelEl.classList.remove('hidden');
+
+  var diffMs = Math.max(0, nextExam.startMs - nowMs);
+  var cdDays = Math.floor(diffMs / 86400000);
+  var cdHrs  = Math.floor((diffMs % 86400000) / 3600000);
+  var cdMins = Math.floor((diffMs % 3600000) / 60000);
+  var cdSecs = Math.floor((diffMs % 60000) / 1000);
+
+  var urgencyClass = nextExam.inProgress ? 'urg-now' : (nextExam.daysLeft <= 1 ? 'urg-soon' : (nextExam.daysLeft <= 7 ? 'urg-week' : 'urg-later'));
+
+  var heroHtml =
+    '<div class="exam-panel-hero ' + urgencyClass + '">' +
+      '<div class="eph-left">' +
+        '<div class="eph-top-tags">' +
+          '<span class="eph-week-badge"><i class="fi fi-rr-flame"></i> สัปดาห์สอบ: ' + escapeHtml(examWeekRangeThai) + '</span>' +
+          '<span class="eph-count-badge">' + exams.length + ' วิชาที่สอบ</span>' +
+        '</div>' +
+        '<div class="eph-next-title">' +
+          '<span class="eph-next-lbl">' + (nextExam.inProgress ? '🔴 กำลังสอบตอนนี้:' : '🎯 วิชาสอบถัดไป:') + '</span> ' +
+          '<strong>' + escapeHtml(nextExam.code + (nextExam.examTitle ? ' — ' + nextExam.examTitle : '')) + '</strong>' +
+        '</div>' +
+        (nextExam.fullCourseName ? '<div class="eph-next-course">' + escapeHtml(nextExam.fullCourseName) + '</div>' : '') +
+        '<div class="eph-next-meta">' +
+          '<span><i class="fi fi-rr-calendar"></i> ' + escapeHtml(formatThaiDateFull(nextExam.date)) + '</span>' +
+          '<span><i class="fi ' + nextExam.period.icon + '"></i> ' + escapeHtml(nextExam.period.fullLabel + ' ' + nextExam.startTime + '–' + nextExam.endTime) + '</span>' +
+          (nextExam.room ? '<span><i class="fi fi-rr-marker"></i> ' + escapeHtml(nextExam.room) + '</span>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="eph-countdown" data-exam-hero-start="' + nextExam.startMs + '" data-exam-hero-end="' + nextExam.endMs + '">' +
+        (nextExam.inProgress
+          ? '<div class="eph-live-now"><i class="fi fi-rr-bell-ring"></i> กำลังสอบอยู่!</div>'
+          : '<div class="eph-cd-boxes">' +
+              '<div class="eph-cd-unit"><strong class="eph-cd-num" data-cd-part="d">' + pad2(cdDays) + '</strong><span>วัน</span></div>' +
+              '<div class="eph-cd-sep">:</div>' +
+              '<div class="eph-cd-unit"><strong class="eph-cd-num" data-cd-part="h">' + pad2(cdHrs) + '</strong><span>ชม.</span></div>' +
+              '<div class="eph-cd-sep">:</div>' +
+              '<div class="eph-cd-unit"><strong class="eph-cd-num" data-cd-part="m">' + pad2(cdMins) + '</strong><span>นาที</span></div>' +
+              '<div class="eph-cd-sep">:</div>' +
+              '<div class="eph-cd-unit"><strong class="eph-cd-num" data-cd-part="s">' + pad2(cdSecs) + '</strong><span>วิ</span></div>' +
+            '</div>'
+        ) +
+      '</div>' +
+    '</div>';
+
+  var groupsHtml = weekGroups.map(function(grp, gIdx) {
+    var wkTitle = formatThaiWeekRange(grp.monDate);
+    var cardsHtml = grp.items.map(function(ex) {
+      var uCls = ex.inProgress ? 'urg-now' : (ex.daysLeft <= 1 ? 'urg-soon' : (ex.daysLeft <= 7 ? 'urg-week' : 'urg-later'));
+      var dayTag = ex.inProgress
+        ? '🔴 กำลังสอบ!'
+        : (ex.daysLeft === 0 ? '🔥 สอบวันนี้!' : (ex.daysLeft === 1 ? '⚡ พรุ่งนี้!' : ('อีก ' + ex.daysLeft + ' วัน')));
+      var subCd = formatCountdownShort(ex.startMs - nowMs, ex.inProgress, ex.startMs);
+      var clickHandler = ex.source === 'task'
+        ? 'openEditTaskModal(' + arg(ex.id) + ')'
+        : 'jumpToExamDate(' + arg(ex.dateISO) + ')';
+
+      return '<div class="exam-card ' + uCls + '" style="--exam-color:' + escapeHtml(ex.color) + '" onclick="' + clickHandler + '" title="คลิกเพื่อดูในตารางเรียน">' +
+        '<div class="exam-card-top">' +
+          '<div class="exam-card-subject">' +
+            '<span class="exam-code-badge" style="background:' + escapeHtml(ex.color) + '">' + escapeHtml(ex.code) + '</span>' +
+            '<span class="exam-type-name">' + escapeHtml(ex.examTitle) + '</span>' +
+          '</div>' +
+          '<span class="exam-cd-badge ' + uCls + '" data-exam-card-start="' + ex.startMs + '" data-exam-card-end="' + ex.endMs + '">' +
+            escapeHtml(ex.daysLeft <= 1 || ex.inProgress ? subCd : dayTag) +
+          '</span>' +
+        '</div>' +
+        (ex.fullCourseName ? '<div class="exam-card-fullname">' + escapeHtml(ex.fullCourseName) + '</div>' : '') +
+        '<div class="exam-card-meta">' +
+          '<span class="ecm-item"><i class="fi fi-rr-calendar"></i> ' + escapeHtml(formatThaiDateShort(ex.date)) + '</span>' +
+          '<span class="ecm-item ecm-period ' + ex.period.key + '"><i class="fi ' + ex.period.icon + '"></i> ' + escapeHtml(ex.period.fullLabel + ' ' + ex.startTime + '–' + ex.endTime) + '</span>' +
+          (ex.room ? '<span class="ecm-item ecm-room"><i class="fi fi-rr-marker"></i> ' + escapeHtml(ex.room) + '</span>' : '') +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    return '<div class="exam-week-group">' +
+      (weekGroups.length > 1 ? '<div class="exam-week-group-hdr"><i class="fi fi-rr-calendar-clock"></i> สัปดาห์สอบ ' + escapeHtml(wkTitle) + ' (' + grp.items.length + ' วิชา)</div>' : '') +
+      '<div class="exam-cards-grid">' + cardsHtml + '</div>' +
+    '</div>';
+  }).join('');
+
+  panelEl.innerHTML = heroHtml + groupsHtml;
+}
+
+function tickExamCountdowns() {
+  var nowMs = Date.now();
+  var hero = document.querySelector('[data-exam-hero-start]');
+  if (hero) {
+    var sMs = parseInt(hero.getAttribute('data-exam-hero-start'), 10);
+    var eMs = parseInt(hero.getAttribute('data-exam-hero-end'), 10);
+    if (sMs && eMs) {
+      if (nowMs >= sMs && nowMs <= eMs) {
+        if (!hero.querySelector('.eph-live-now')) {
+          hero.innerHTML = '<div class="eph-live-now"><i class="fi fi-rr-bell-ring"></i> กำลังสอบอยู่!</div>';
+        }
+      } else if (nowMs < sMs) {
+        var diff = sMs - nowMs;
+        var dEl = hero.querySelector('[data-cd-part="d"]');
+        var hEl = hero.querySelector('[data-cd-part="h"]');
+        var mEl = hero.querySelector('[data-cd-part="m"]');
+        var sEl = hero.querySelector('[data-cd-part="s"]');
+        if (dEl) dEl.textContent = pad2(Math.floor(diff / 86400000));
+        if (hEl) hEl.textContent = pad2(Math.floor((diff % 86400000) / 3600000));
+        if (mEl) mEl.textContent = pad2(Math.floor((diff % 3600000) / 60000));
+        if (sEl) sEl.textContent = pad2(Math.floor((diff % 60000) / 1000));
+      }
+    }
+  }
+
+  var pillTxt = $('examHeaderPillText');
+  if (pillTxt && pillTxt.hasAttribute('data-exam-pill-start')) {
+    var ps = parseInt(pillTxt.getAttribute('data-exam-pill-start'), 10);
+    var pe = parseInt(pillTxt.getAttribute('data-exam-pill-end'), 10);
+    var pc = pillTxt.getAttribute('data-exam-pill-count') || '';
+    pillTxt.textContent = 'สัปดาห์สอบ (' + pc + ' วิชา) • ' + formatCountdownShort(ps - nowMs, nowMs >= ps && nowMs <= pe, ps);
+  }
+
+  document.querySelectorAll('[data-exam-card-start]').forEach(function(badge) {
+    var bs = parseInt(badge.getAttribute('data-exam-card-start'), 10);
+    var be = parseInt(badge.getAttribute('data-exam-card-end'), 10);
+    var inProg = nowMs >= bs && nowMs <= be;
+    var diffMs = bs - nowMs;
+    if (inProg || diffMs < 172800000) {
+      badge.textContent = formatCountdownShort(diffMs, inProg, bs);
+    }
+  });
+}
+
+setInterval(tickExamCountdowns, 1000);
 
 function renderOverviewHub() {
   var now = new Date();
@@ -3965,52 +5206,8 @@ function renderOverviewHub() {
     }
   }
 
-  // 4. Exam & OSCE Countdown Strip
-  var stripEl = $('examCountdownStrip');
-  if (stripEl) {
-    var examRegex = /สอบ|OSCE|SAQ|Quiz|Exam|Final|Midterm/i;
-    var exams = [];
-
-    allCls.forEach(function(c) {
-      var text = (c.subject_code || '') + ' ' + (c.subject_name || '');
-      if (!examRegex.test(text)) return;
-      var wk = c.week_start;
-      if (!wk || !/^\d{4}-\d{2}-\d{2}$/.test(wk)) return;
-      var dIdx = CONFIG.DAY_KEYS.indexOf(c.day);
-      if (dIdx === -1) dIdx = 0;
-      var examDate = addDays(parseDateISO(wk), dIdx);
-      var diffDays = daysBetween(startOfDay(now), startOfDay(examDate));
-      if (diffDays < 0) return;
-      exams.push({
-        label: (c.subject_code ? c.subject_code + ': ' : '') + (c.subject_name || 'Exam'),
-        date: examDate,
-        dateISO: formatDateISO(examDate),
-        weekStart: wk,
-        daysLeft: diffDays
-      });
-    });
-
-    exams.sort(function(a, b) {
-      return a.daysLeft - b.daysLeft || a.label.localeCompare(b.label);
-    });
-
-    if (exams.length === 0) {
-      stripEl.innerHTML = '';
-    } else {
-      stripEl.innerHTML = exams.slice(0, 4).map(function(ex) {
-        var soon = ex.daysLeft <= 7;
-        var dayBadge = ex.daysLeft === 0 ? 'Today!' : (ex.daysLeft === 1 ? 'Tomorrow' : ('in ' + ex.daysLeft + 'd'));
-        var dateStr = formatDateShort(ex.date);
-        return '<span class="countdown-pill' + (soon ? ' soon' : '') + '" ' +
-          'onclick="jumpToExamWeek(' + arg(ex.weekStart) + ')" ' +
-          'title="' + escapeHtml(ex.label + ' • ' + dateStr + ' (Click to view in timetable)') + '">' +
-          '<i class="fi fi-rr-hourglass-end"></i>' +
-          '<span>' + escapeHtml(ex.label) + '</span>' +
-          '<span class="cd-days">' + escapeHtml(dayBadge) + '</span>' +
-        '</span>';
-      }).join('');
-    }
-  }
+  // 4. Exam Week & Live Countdown Panel
+  renderExamCountdownPanel(allCls);
 }
 
 // ── Module switching ──────────────────────────────────────
@@ -4060,18 +5257,189 @@ function refreshSyncIndicator(forceState, forceText) {
 function setDutyDirty(v) { STATE.duty.dirty = v; refreshSyncIndicator(); }
 function setClassDirty(v) { STATE.classDirty = v; refreshSyncIndicator(); }
 
-// ── Global handlers (modals, ESC, unsaved changes) ────────
+// ── Modal Scroll Lock (Prevents background page scroll on iOS/iPadOS/Mobile/Desktop) ──
+var _scrollLockActive = false;
+var _scrollLockY = 0;
+
+function isAnyModalOpen() {
+  if (document.body && document.body.classList.contains('swal2-shown')) return true;
+  return document.querySelectorAll('.modal-overlay:not(.hidden)').length > 0;
+}
+
+function lockBodyScroll() {
+  if (_scrollLockActive) return;
+  _scrollLockY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+  _scrollLockActive = true;
+  document.documentElement.classList.add('modal-open');
+  document.body.classList.add('modal-open');
+  document.body.style.position = 'fixed';
+  document.body.style.top = (-_scrollLockY) + 'px';
+  document.body.style.left = '0';
+  document.body.style.right = '0';
+  document.body.style.width = '100%';
+  document.body.style.overflow = 'hidden';
+}
+
+function unlockBodyScroll() {
+  if (!_scrollLockActive) return;
+  _scrollLockActive = false;
+  var y = _scrollLockY;
+  document.documentElement.classList.remove('modal-open');
+  document.body.classList.remove('modal-open');
+  document.body.style.position = '';
+  document.body.style.top = '';
+  document.body.style.left = '';
+  document.body.style.right = '';
+  document.body.style.width = '';
+  document.body.style.overflow = '';
+  window.scrollTo(0, y);
+}
+
+function syncModalScrollLock() {
+  if (isAnyModalOpen()) lockBodyScroll();
+  else unlockBodyScroll();
+}
+
+function initModalScrollGuard() {
+  // Automatically lock/unlock whenever ANY .modal-overlay or SweetAlert2 popup opens/closes
+  try {
+    var obs = new MutationObserver(function(mutations) {
+      var relevant = false;
+      for (var i = 0; i < mutations.length; i++) {
+        var t = mutations[i].target;
+        if (t === document.body || (t.classList && t.classList.contains('modal-overlay'))) {
+          relevant = true;
+          break;
+        }
+      }
+      if (relevant) syncModalScrollLock();
+    });
+    obs.observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true });
+  } catch (e) {}
+
+  // Prevent iOS Safari / Android mobile touchmove bleed-through to background page
+  var touchStartY = 0;
+  var touchStartX = 0;
+  document.addEventListener('touchstart', function(e) {
+    if (!e.touches || e.touches.length !== 1) return;
+    touchStartY = e.touches[0].clientY;
+    touchStartX = e.touches[0].clientX;
+  }, { passive: true });
+
+  document.addEventListener('touchmove', function(e) {
+    if (!_scrollLockActive) return;
+    var target = e.target;
+    // Allow range sliders (e.g. What-If simulator) & select pickers
+    if (target && target.tagName) {
+      var tag = target.tagName.toLowerCase();
+      if (tag === 'input' && target.type === 'range') return;
+    }
+
+    var inModal = target && target.closest
+      ? target.closest('.modal-content, .swal2-popup')
+      : null;
+    if (!inModal) {
+      e.preventDefault();
+      return;
+    }
+
+    var dy = e.touches && e.touches.length ? (e.touches[0].clientY - touchStartY) : 0;
+    var dx = e.touches && e.touches.length ? (e.touches[0].clientX - touchStartX) : 0;
+    var horizontal = Math.abs(dx) > Math.abs(dy);
+
+    var el = target;
+    var canScroll = false;
+    while (el && el !== document.body && !el.classList.contains('modal-overlay') && !el.classList.contains('swal2-container')) {
+      var st = window.getComputedStyle(el);
+      if (horizontal) {
+        if ((st.overflowX === 'auto' || st.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 1) {
+          if ((dx > 0 && el.scrollLeft > 0) || (dx < 0 && el.scrollLeft + el.clientWidth < el.scrollWidth - 1)) {
+            canScroll = true;
+            break;
+          }
+        }
+      } else {
+        if ((st.overflowY === 'auto' || st.overflowY === 'scroll') && el.scrollHeight > el.clientHeight + 1) {
+          if ((dy > 0 && el.scrollTop > 0) || (dy < 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 1)) {
+            canScroll = true;
+            break;
+          }
+        }
+      }
+      el = el.parentElement;
+    }
+    if (!canScroll) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+}
+
+// ── Reusable Action Dropdown Menus ────────────────────────
+function closeAllActionMenus(exceptEl) {
+  document.querySelectorAll('.action-dropdown.open').forEach(function(dd) {
+    if (dd !== exceptEl) {
+      dd.classList.remove('open', 'drop-up');
+      var host = dd.closest('.card, .task-item, .study-subject-card, .class-day-card, .manage-subj-row');
+      if (host) host.classList.remove('menu-host-open');
+    }
+  });
+}
+
+function toggleActionMenu(btn, event) {
+  if (event) {
+    event.stopPropagation();
+    event.preventDefault();
+  }
+  var dd = btn && btn.closest ? btn.closest('.action-dropdown') : null;
+  if (!dd) return;
+  var wasOpen = dd.classList.contains('open');
+  closeAllActionMenus(dd);
+  var host = dd.closest('.card, .task-item, .study-subject-card, .class-day-card, .manage-subj-row');
+  if (wasOpen) {
+    dd.classList.remove('open', 'drop-up');
+    if (host) host.classList.remove('menu-host-open');
+    return;
+  }
+  dd.classList.add('open');
+  if (host) host.classList.add('menu-host-open');
+
+  var menu = dd.querySelector('.action-menu');
+  if (menu) {
+    var rect = menu.getBoundingClientRect();
+    var viewH = window.innerHeight || document.documentElement.clientHeight;
+    if (rect.bottom > viewH - 18) dd.classList.add('drop-up');
+    else dd.classList.remove('drop-up');
+
+    // Keep menu inside horizontal viewport bounds on narrow mobile screens
+    menu.style.transform = '';
+    var r2 = menu.getBoundingClientRect();
+    if (r2.left < 8) {
+      menu.style.transform = 'translateX(' + (8 - r2.left) + 'px)';
+    } else if (r2.right > window.innerWidth - 8) {
+      menu.style.transform = 'translateX(' + (window.innerWidth - 8 - r2.right) + 'px)';
+    }
+  }
+}
+
+// ── Global handlers (modals, dropdowns, ESC, unsaved changes) ──
 function initGlobalHandlers() {
   document.addEventListener('click', function(e) {
-    if (e.target.id === 'taskModal')       closeTaskModal();
-    if (e.target.id === 'subjectModal')    closeSubjectModal();
-    if (e.target.id === 'dutyModal')       closeDutyModal();
-    if (e.target.id === 'classBlockModal') closeClassBlockModal();
+    if (!e.target.closest || !e.target.closest('.action-dropdown')) {
+      closeAllActionMenus();
+    }
+    if (e.target.id === 'taskModal')           closeTaskModal();
+    if (e.target.id === 'subjectModal')        closeSubjectModal();
+    if (e.target.id === 'dutyModal')           closeDutyModal();
+    if (e.target.id === 'classBlockModal')     closeClassBlockModal();
+    if (e.target.id === 'classDayModal')       closeClassDayModal();
+    if (e.target.id === 'manageSubjectsModal') closeManageSubjectsModal();
   });
 
   document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
-      closeTaskModal(); closeSubjectModal(); closeDutyModal(); closeClassBlockModal(); closeDayTasksModal();
+      closeAllActionMenus();
+      closeTaskModal(); closeSubjectModal(); closeDutyModal(); closeClassBlockModal();
+      closeDayTasksModal(); closeClassDayModal(); closeManageSubjectsModal(); closeSubjectDetailModal();
       clearSelections();
     }
   });
@@ -4473,8 +5841,15 @@ function renderTaskItem(task) {
 
   var actions = isHoliday ? '' :
     '<div class="task-actions">' +
-      '<button class="action-btn edit" onclick="openEditTaskModal(' + arg(task.id) + ')" title="Edit"><i class="fi fi-rr-pencil"></i></button>' +
-      '<button class="action-btn delete" onclick="confirmDeleteTask(' + arg(task.id) + ')" title="Delete"><i class="fi fi-rr-trash"></i></button>' +
+      '<div class="action-dropdown">' +
+        '<button type="button" class="action-btn menu-trigger" onclick="toggleActionMenu(this, event)" title="จัดการรายการ" aria-label="Task actions"><i class="fi fi-rr-menu-dots-vertical"></i></button>' +
+        '<div class="action-menu align-right">' +
+          '<button type="button" class="action-menu-item" onclick="closeAllActionMenus(); openEditTaskModal(' + arg(task.id) + ')"><i class="fi fi-rr-pencil"></i> แก้ไขงาน</button>' +
+          '<button type="button" class="action-menu-item" onclick="closeAllActionMenus(); toggleTaskDoneFromMenu(' + arg(task.id) + ')"><i class="fi ' + (task.isDone ? 'fi-rr-rotate-left' : 'fi-rr-checkbox') + '"></i> ' + (task.isDone ? 'ยกเลิกสถานะเสร็จแล้ว' : 'ทำเครื่องหมายเสร็จแล้ว') + '</button>' +
+          '<div class="action-menu-divider"></div>' +
+          '<button type="button" class="action-menu-item danger" onclick="closeAllActionMenus(); confirmDeleteTask(' + arg(task.id) + ')"><i class="fi fi-rr-trash"></i> ลบงาน</button>' +
+        '</div>' +
+      '</div>' +
     '</div>';
 
   return '<div class="task-item priority-' + priority + (task.isDone ? ' done' : '') + '" id="task-' + domId + '">' +
@@ -4656,6 +6031,15 @@ function openAddTaskModalFromDay() {
   var iso = STATE.dayModalDate;
   closeDayTasksModal();
   openAddTaskModal(iso);
+}
+
+function toggleTaskDoneFromMenu(eventId) {
+  var task = STATE.tasks.find(function(t) { return t.id === eventId; });
+  if (!task) return;
+  var cb = document.querySelector('#task-' + escapeId(eventId) + ' .task-checkbox');
+  var fakeCb = cb || { checked: !task.isDone };
+  if (cb) cb.checked = !task.isDone;
+  toggleTaskDone(eventId, fakeCb);
 }
 
 // ── Toggle done ───────────────────────────────────────────
@@ -5684,48 +7068,144 @@ function loadClassModule(force) {
   }, failHandler);
 }
 
+function syncActiveWeekClassesFromAll() {
+  var currentWeekKey = formatDateISO(STATE.classWeekStart);
+  var todayWeekKey = formatDateISO(getWeekStart(new Date()));
+  STATE.classes = (STATE.allClasses || []).filter(function(c) {
+    return c.week_start === currentWeekKey || (!c.week_start && currentWeekKey === todayWeekKey);
+  });
+}
+
+function commitActiveWeekClassesToAll() {
+  var currentWeekKey = formatDateISO(STATE.classWeekStart);
+  var todayWeekKey = formatDateISO(getWeekStart(new Date()));
+  STATE.allClasses = (STATE.allClasses || []).filter(function(c) {
+    return c.week_start !== currentWeekKey && (c.week_start || currentWeekKey !== todayWeekKey);
+  });
+  (STATE.classes || []).forEach(function(c) {
+    c.week_start = currentWeekKey;
+    STATE.allClasses.push(c);
+  });
+}
+
 function renderClassModule() {
+  var isMonth = STATE.classViewMode !== 'week';
+  var mBtn = $('classViewMonthBtn');
+  var wBtn = $('classViewWeekBtn');
+  if (mBtn) mBtn.classList.toggle('active', isMonth);
+  if (wBtn) wBtn.classList.toggle('active', !isMonth);
+
+  var monthWrap = $('classMonthView');
+  var weekLayout = $('classLayout');
+  var periodFilters = $('classPeriodFilters');
+  var copyPrevBtn = $('classCopyPrevBtn');
+  if (monthWrap) monthWrap.classList.toggle('hidden', !isMonth);
+  if (weekLayout) weekLayout.classList.toggle('hidden', isMonth);
+  if (periodFilters) periodFilters.classList.toggle('hidden', !isMonth);
+  if (copyPrevBtn) copyPrevBtn.classList.toggle('hidden', isMonth);
+
   renderClassWeekNav();
-  renderSubjectPool();
-  renderTimetable();
+  if (isMonth) {
+    renderClassMonthView();
+  } else {
+    renderSubjectPool();
+    renderTimetable();
+  }
   initColorSwatches();
   refreshSyncIndicator();
   renderOverviewHub();
 }
 
-// ── Week navigation ───────────────────────────────────────
+function setClassViewMode(mode) {
+  if (mode !== 'month' && mode !== 'week') mode = 'month';
+  if (STATE.classViewMode === 'week' && mode === 'month') {
+    commitActiveWeekClassesToAll();
+    if (STATE.isTimetableEditMode) {
+      STATE.isTimetableEditMode = false;
+      $('classControls').classList.remove('is-editing');
+      $('classLayout').classList.remove('is-editing');
+    }
+  } else if (STATE.classViewMode === 'month' && mode === 'week') {
+    syncActiveWeekClassesFromAll();
+  }
+  STATE.classViewMode = mode;
+  renderClassModule();
+}
+
+function setClassPeriodFilter(period) {
+  STATE.classPeriodFilter = period || 'all';
+  document.querySelectorAll('#classPeriodFilters .period-filter-pill').forEach(function(btn) {
+    btn.classList.toggle('active', btn.dataset.period === STATE.classPeriodFilter);
+  });
+  renderClassMonthView();
+}
+
+// ── Month / Week navigation ───────────────────────────────
 function renderClassWeekNav() {
   var lbl = $('classWeekRangeLabel');
   if (!lbl) return;
-  var start = STATE.classWeekStart;
-  var end = addDays(start, 6);
-  lbl.textContent = formatDateShort(start) + ' – ' + formatDateShort(end) + ' ' + end.getFullYear();
   var todayBtn = $('classTodayBtn');
+
+  if (STATE.classViewMode !== 'week') {
+    var mDate = STATE.classMonthDate || new Date();
+    var now = new Date();
+    lbl.textContent = formatThaiMonthYear(mDate);
+    var isCurMonth = mDate.getFullYear() === now.getFullYear() && mDate.getMonth() === now.getMonth();
+    if (todayBtn) {
+      todayBtn.textContent = 'เดือนนี้';
+      todayBtn.classList.toggle('btn-primary', isCurMonth);
+      todayBtn.classList.toggle('btn-secondary', !isCurMonth);
+    }
+    return;
+  }
+
+  var start = STATE.classWeekStart;
+  lbl.textContent = formatThaiWeekRange(start);
   var isCurrent = formatDateISO(start) === formatDateISO(getWeekStart(new Date()));
   if (todayBtn) {
+    todayBtn.textContent = 'สัปดาห์นี้';
     todayBtn.classList.toggle('btn-primary', isCurrent);
     todayBtn.classList.toggle('btn-secondary', !isCurrent);
   }
 }
 
+function prevClassPeriod() {
+  if (STATE.classViewMode !== 'week') {
+    var d = STATE.classMonthDate || new Date();
+    STATE.classMonthDate = new Date(d.getFullYear(), d.getMonth() - 1, 1);
+    renderClassModule();
+  } else {
+    prevClassWeek();
+  }
+}
+
+function nextClassPeriod() {
+  if (STATE.classViewMode !== 'week') {
+    var d = STATE.classMonthDate || new Date();
+    STATE.classMonthDate = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+    renderClassModule();
+  } else {
+    nextClassWeek();
+  }
+}
+
+function todayClassPeriod() {
+  if (STATE.classViewMode !== 'week') {
+    var now = new Date();
+    STATE.classMonthDate = new Date(now.getFullYear(), now.getMonth(), 1);
+    renderClassModule();
+  } else {
+    todayClassWeek();
+  }
+}
+
 function switchClassWeek(newWeekStart) {
-  var oldWeekKey = formatDateISO(STATE.classWeekStart);
-  STATE.allClasses = (STATE.allClasses || []).filter(function(c) {
-    return c.week_start !== oldWeekKey && (c.week_start || oldWeekKey !== formatDateISO(getWeekStart(new Date())));
-  });
-  (STATE.classes || []).forEach(function(c) {
-    c.week_start = oldWeekKey;
-    STATE.allClasses.push(c);
-  });
-
+  commitActiveWeekClassesToAll();
   STATE.classWeekStart = newWeekStart;
-  var newWeekKey = formatDateISO(newWeekStart);
-  STATE.classes = STATE.allClasses.filter(function(c) {
-    return c.week_start === newWeekKey || (!c.week_start && newWeekKey === formatDateISO(getWeekStart(new Date())));
-  });
-
+  syncActiveWeekClassesFromAll();
   renderClassWeekNav();
-  renderTimetable();
+  if (STATE.classViewMode === 'week') renderTimetable();
+  else renderClassMonthView();
 }
 
 function prevClassWeek() {
@@ -5738,6 +7218,295 @@ function nextClassWeek() {
 
 function todayClassWeek() {
   switchClassWeek(getWeekStart(new Date()));
+}
+
+// ── Monthly Class Calendar grouped by Period (ตอนเช้า / ตอนบ่าย / ตอนเย็น) ──
+function renderClassMonthView() {
+  var wrap = $('classMonthGridWrap');
+  if (!wrap) return;
+
+  var mDate = STATE.classMonthDate || new Date();
+  var year = mDate.getFullYear();
+  var month = mDate.getMonth();
+  var firstOfMonth = new Date(year, month, 1);
+  var lastOfMonth  = new Date(year, month + 1, 0);
+  var gridStart = getWeekStart(firstOfMonth);
+  var gridEnd   = addDays(getWeekStart(lastOfMonth), 6);
+  var todayISO  = formatDateISO(new Date());
+
+  // Build map: YYYY-MM-DD -> sorted array of classes
+  var allCls = getEffectiveAllClasses();
+  var dayMap = {};
+  allCls.forEach(function(c) {
+    var iso = getExactClassDateISO(c);
+    if (!iso) return;
+    (dayMap[iso] = dayMap[iso] || []).push(c);
+  });
+  Object.keys(dayMap).forEach(function(k) {
+    dayMap[k].sort(function(a, b) {
+      return timeToMin(a.start_time) - timeToMin(b.start_time);
+    });
+  });
+
+  var filterPeriod = STATE.classPeriodFilter || 'all';
+  var html = '<div class="cm-calendar-card">';
+  html += '<div class="cm-weekdays">';
+  ['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.', 'อา.'].forEach(function(d, idx) {
+    html += '<div class="cm-weekday' + (idx >= 5 ? ' weekend' : '') + '">' + d + '</div>';
+  });
+  html += '</div>';
+
+  // Render week-by-week so Exam Weeks get a clear banner!
+  for (var wkMon = new Date(gridStart); wkMon <= gridEnd; wkMon = addDays(wkMon, 7)) {
+    var wkDays = [];
+    var wkExamCount = 0;
+    for (var i = 0; i < 7; i++) {
+      var dObj = addDays(wkMon, i);
+      var iso = formatDateISO(dObj);
+      var clsList = dayMap[iso] || [];
+      var examList = clsList.filter(isExamClass);
+      wkExamCount += examList.length;
+      wkDays.push({ date: dObj, iso: iso, classes: clsList, examCount: examList.length, dow: i });
+    }
+
+    html += '<div class="cm-week-block' + (wkExamCount > 0 ? ' is-exam-week' : '') + '">';
+    if (wkExamCount > 0) {
+      html += '<div class="cm-exam-week-banner">' +
+        '<i class="fi fi-rr-flame"></i> <strong>สัปดาห์สอบ</strong> ' +
+        '<span>(' + escapeHtml(formatThaiWeekRange(wkMon)) + ' • ' + wkExamCount + ' วิชาที่สอบ)</span>' +
+      '</div>';
+    }
+    html += '<div class="cm-week-row">';
+
+    wkDays.forEach(function(dayInfo) {
+      var isOtherMonth = dayInfo.date.getMonth() !== month;
+      var isToday = dayInfo.iso === todayISO;
+      var hasExam = dayInfo.examCount > 0;
+
+      // Apply period/exam filter
+      var visibleClasses = dayInfo.classes.filter(function(c) {
+        if (filterPeriod === 'all') return true;
+        if (filterPeriod === 'exam') return isExamClass(c);
+        return getClassPeriod(c.start_time).key === filterPeriod;
+      });
+
+      var dayNumLabel = dayInfo.date.getDate() + (isOtherMonth || dayInfo.date.getDate() === 1 ? ' ' + THAI_MONTHS_SHORT[dayInfo.date.getMonth()] : '');
+
+      html += '<div class="cm-cell' +
+        (isOtherMonth ? ' other-month' : '') +
+        (isToday ? ' is-today' : '') +
+        (hasExam ? ' is-exam-day' : '') +
+        (visibleClasses.length > 0 ? ' has-classes' : '') +
+        '" onclick="openClassDayModal(' + arg(dayInfo.iso) + ')">';
+
+      html += '<div class="cm-cell-head">' +
+        '<span class="cm-day-num' + (isToday ? ' today' : '') + (dayInfo.dow >= 5 ? ' weekend' : '') + '">' + escapeHtml(dayNumLabel) + '</span>' +
+        (hasExam ? '<span class="cm-exam-tag"><i class="fi fi-rr-flame"></i> สอบ</span>' : '') +
+      '</div>';
+
+      if (visibleClasses.length > 0) {
+        html += '<div class="cm-periods-list">';
+        // Group visually by period: morning, afternoon, evening
+        ['morning', 'afternoon', 'evening'].forEach(function(pKey) {
+          var pItems = visibleClasses.filter(function(c) { return getClassPeriod(c.start_time).key === pKey; });
+          pItems.forEach(function(c) {
+            var pInfo = getClassPeriod(c.start_time);
+            var examCls = isExamClass(c);
+            html += '<div class="cm-period-chip period-' + pInfo.key + (examCls ? ' is-exam' : '') + '" ' +
+              'style="--chip-color:' + escapeHtml(c.color || '#6366f1') + '" ' +
+              'title="' + escapeHtml(pInfo.fullLabel + ' ' + c.start_time + '–' + c.end_time + ' • ' + c.subject_code + ' ' + c.subject_name + (c.room ? ' (' + c.room + ')' : '')) + '">' +
+              '<span class="cm-p-tag ' + pInfo.key + '">' + (examCls ? 'สอบ' : pInfo.label) + '</span>' +
+              '<span class="cm-p-code">' + escapeHtml(c.subject_code || c.subject_name) + '</span>' +
+              '<span class="cm-p-time">' + escapeHtml(c.start_time) + '</span>' +
+            '</div>';
+          });
+        });
+        html += '</div>';
+      }
+
+      html += '</div>';
+    });
+
+    html += '</div></div>';
+  }
+
+  html += '</div>';
+  wrap.innerHTML = html;
+}
+
+// ── Day Classes Pop-up Modal (แสดงเป็นตอน: เช้า / บ่าย / เย็น) ──
+function openClassDayModal(isoDate) {
+  if (!isoDate) return;
+  STATE.classDayModalDate = isoDate;
+  var dObj = parseDateISO(isoDate);
+  var allCls = getEffectiveAllClasses();
+  var dayClasses = allCls.filter(function(c) {
+    return getExactClassDateISO(c) === isoDate;
+  }).sort(function(a, b) {
+    return timeToMin(a.start_time) - timeToMin(b.start_time);
+  });
+
+  var titleEl = $('classDayModalTitle');
+  var subEl   = $('classDayModalSub');
+  var examBanner = $('classDayModalExamBanner');
+  var contentEl  = $('classDayModalContent');
+
+  if (titleEl) titleEl.textContent = formatThaiDateFull(dObj);
+  if (subEl) {
+    subEl.textContent = dayClasses.length > 0
+      ? 'ทั้งหมด ' + dayClasses.length + ' คาบในวันนี้ (เรียงตามตอนเรียน)'
+      : 'ยังไม่มีคาบเรียนในวันนี้';
+  }
+
+  var examsToday = dayClasses.filter(isExamClass);
+  if (examBanner) {
+    if (examsToday.length > 0) {
+      examBanner.classList.remove('hidden');
+      examBanner.innerHTML = '<i class="fi fi-rr-flame"></i> <div><strong>วันสอบ! (' + examsToday.length + ' วิชา)</strong> — ' +
+        examsToday.map(function(e) { return escapeHtml(e.subject_code + ' ' + e.subject_name + ' (' + e.start_time + '–' + e.end_time + ')'); }).join(' • ') + '</div>';
+    } else {
+      examBanner.classList.add('hidden');
+      examBanner.innerHTML = '';
+    }
+  }
+
+  if (contentEl) {
+    if (dayClasses.length === 0) {
+      contentEl.innerHTML =
+        '<div class="empty-state" style="padding: 28px 14px;">' +
+          '<div class="empty-icon"><i class="fi fi-rr-calendar-day"></i></div>' +
+          '<div class="empty-title">ไม่มีคาบเรียนในวันนี้</div>' +
+          '<div class="empty-sub">สามารถเพิ่มคาบเรียนหรือวันสอบแยกตามตอนได้ทันที</div>' +
+          '<div class="period-preset-row" style="justify-content:center; margin-top: 16px;">' +
+            '<button type="button" class="btn btn-sm btn-primary" onclick="openAddClassBlockFromDay(\'09:00\',\'12:00\')"><i class="fi fi-rr-sun"></i> เพิ่มตอนเช้า</button>' +
+            '<button type="button" class="btn btn-sm btn-secondary" onclick="openAddClassBlockFromDay(\'13:00\',\'16:00\')"><i class="fi fi-rr-cloud-sun"></i> เพิ่มตอนบ่าย</button>' +
+            '<button type="button" class="btn btn-sm btn-secondary" onclick="openAddClassBlockFromDay(\'17:00\',\'19:00\')"><i class="fi fi-rr-moon-stars"></i> เพิ่มตอนเย็น</button>' +
+          '</div>' +
+        '</div>';
+    } else {
+      var periodsMeta = [
+        { key: 'morning',   title: 'ตอนเช้า',   range: '08:00 – 12:00', icon: 'fi-rr-sun',        preset: ['09:00', '12:00'] },
+        { key: 'afternoon', title: 'ตอนบ่าย',   range: '12:00 – 17:00', icon: 'fi-rr-cloud-sun',  preset: ['13:00', '16:00'] },
+        { key: 'evening',   title: 'ตอนเย็น',   range: '17:00 เป็นต้นไป', icon: 'fi-rr-moon-stars', preset: ['17:00', '19:00'] }
+      ];
+
+      var sectionsHtml = '';
+      periodsMeta.forEach(function(pm) {
+        var items = dayClasses.filter(function(c) { return getClassPeriod(c.start_time).key === pm.key; });
+        if (items.length === 0) return;
+
+        sectionsHtml += '<div class="class-day-period-group period-' + pm.key + '">' +
+          '<div class="cdpg-header">' +
+            '<span class="cdpg-title"><i class="fi ' + pm.icon + '"></i> ' + pm.title + ' <small>(' + pm.range + ')</small></span>' +
+            '<button type="button" class="btn btn-secondary btn-sm cdpg-add-btn" onclick="openAddClassBlockFromDay(' + arg(pm.preset[0]) + ',' + arg(pm.preset[1]) + ')"><i class="fi fi-rr-plus"></i> เพิ่ม' + pm.title + '</button>' +
+          '</div>' +
+          '<div class="cdpg-list">' +
+            items.map(function(c) {
+              var examFlag = isExamClass(c);
+              var fullCourse = getFullSubjectName(c.subject_code);
+              var showFullCourse = fullCourse && fullCourse !== c.subject_name;
+              var linksHtml = '';
+              if (c.slide_url) {
+                linksHtml += '<a class="btn btn-sm btn-primary" href="' + escapeHtml(c.slide_url) + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"><i class="fi fi-rr-file-pdf"></i> สไลด์</a>';
+              }
+              if (c.meeting_url) {
+                linksHtml += '<a class="btn btn-sm btn-secondary" href="' + escapeHtml(c.meeting_url) + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"><i class="fi fi-rr-video-camera-alt"></i> เข้าเรียน</a>';
+              }
+
+              return '<div class="class-day-card' + (examFlag ? ' is-exam' : '') + '" style="border-left-color:' + escapeHtml(c.color || '#6366f1') + '" onclick="openClassBlockModal(' + arg(c.id) + ')">' +
+                '<div class="cdc-top">' +
+                  '<div class="cdc-badges">' +
+                    '<span class="cdc-code" style="background:' + escapeHtml(c.color || '#6366f1') + '">' + escapeHtml(c.subject_code || 'CLASS') + '</span>' +
+                    '<span class="cdc-time"><i class="fi fi-rr-clock"></i> ' + escapeHtml(c.start_time + ' – ' + c.end_time) + '</span>' +
+                    (examFlag ? '<span class="cdc-exam-pill"><i class="fi fi-rr-flame"></i> สอบ</span>' : '') +
+                  '</div>' +
+                  '<div class="action-dropdown" onclick="event.stopPropagation()">' +
+                    '<button type="button" class="action-btn menu-trigger" onclick="toggleActionMenu(this, event)" title="จัดการคาบนี้"><i class="fi fi-rr-menu-dots-vertical"></i></button>' +
+                    '<div class="action-menu align-right">' +
+                      '<button type="button" class="action-menu-item" onclick="closeAllActionMenus(); openClassBlockModal(' + arg(c.id) + ')"><i class="fi fi-rr-pencil"></i> แก้ไขคาบเรียน / แนบลิงก์</button>' +
+                      '<div class="action-menu-divider"></div>' +
+                      '<button type="button" class="action-menu-item danger" onclick="closeAllActionMenus(); confirmDeleteClassBlock(' + arg(c.id) + ')"><i class="fi fi-rr-trash"></i> ลบคาบเรียนนี้</button>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="cdc-topic">' + escapeHtml(c.subject_name || c.subject_code) + '</div>' +
+                (showFullCourse ? '<div class="cdc-fullname">' + escapeHtml(fullCourse) + '</div>' : '') +
+                (c.room ? '<div class="cdc-meta"><i class="fi fi-rr-marker"></i> ' + escapeHtml(c.room) + '</div>' : '') +
+                (c.session_notes ? '<div class="cdc-notes"><i class="fi fi-rr-notebook"></i> ' + escapeHtml(c.session_notes) + '</div>' : '') +
+                (linksHtml ? '<div class="cdc-links">' + linksHtml + '</div>' : '') +
+              '</div>';
+            }).join('') +
+          '</div>' +
+        '</div>';
+      });
+      contentEl.innerHTML = sectionsHtml;
+    }
+  }
+
+  var modal = $('classDayModal');
+  if (modal) {
+    modal.classList.remove('hidden');
+    syncModalScrollLock();
+  }
+}
+
+function closeClassDayModal() {
+  var m = $('classDayModal');
+  if (m) {
+    m.classList.add('hidden');
+    syncModalScrollLock();
+  }
+}
+
+function openAddClassBlockFromDay(startTime, endTime) {
+  var iso = STATE.classDayModalDate || formatDateISO(new Date());
+  closeClassDayModal();
+  openAddClassBlockModal(iso, startTime, endTime);
+}
+
+// ── Manage Subjects Pop-up Modal (เพิ่ม / แก้ไข / ลบ รายวิชา) ──
+function openManageSubjectsModal() {
+  renderManageSubjectsList();
+  var modal = $('manageSubjectsModal');
+  if (modal) {
+    modal.classList.remove('hidden');
+    syncModalScrollLock();
+  }
+}
+
+function closeManageSubjectsModal() {
+  var modal = $('manageSubjectsModal');
+  if (modal) {
+    modal.classList.add('hidden');
+    syncModalScrollLock();
+  }
+}
+
+function renderManageSubjectsList() {
+  var wrap = $('manageSubjectsList');
+  if (!wrap) return;
+  var pool = STATE.subjectPool || [];
+  if (pool.length === 0) {
+    wrap.innerHTML = '<div class="empty-state" style="padding:24px;"><div class="empty-title">ยังไม่มีรายวิชา</div><div class="empty-sub">กดปุ่ม "+ เพิ่มวิชา" ด้านบนเพื่อเริ่มต้น</div></div>';
+    return;
+  }
+  wrap.innerHTML = '<div class="manage-subj-list">' + pool.map(function(s) {
+    return '<div class="manage-subj-row">' +
+      '<span class="msr-dot" style="background:' + escapeHtml(s.color || '#6366f1') + '"></span>' +
+      '<div class="msr-info">' +
+        '<div class="msr-code">' + escapeHtml(s.subject_code) + (s.room ? ' <span class="msr-room"><i class="fi fi-rr-marker"></i> ' + escapeHtml(s.room) + '</span>' : '') + '</div>' +
+        '<div class="msr-name">' + escapeHtml(s.subject_name) + '</div>' +
+      '</div>' +
+      '<div class="action-dropdown">' +
+        '<button type="button" class="action-btn menu-trigger" onclick="toggleActionMenu(this, event)" title="จัดการวิชานี้"><i class="fi fi-rr-menu-dots-vertical"></i></button>' +
+        '<div class="action-menu align-right">' +
+          '<button type="button" class="action-menu-item" onclick="closeAllActionMenus(); openEditSubjectModal(' + arg(s.id) + ')"><i class="fi fi-rr-pencil"></i> แก้ไขรายวิชา</button>' +
+          '<div class="action-menu-divider"></div>' +
+          '<button type="button" class="action-menu-item danger" onclick="closeAllActionMenus(); confirmDeleteSubject(' + arg(s.id) + ')"><i class="fi fi-rr-trash"></i> ลบรายวิชา</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('') + '</div>';
 }
 
 function copyFromPrevClassWeek() {
@@ -5805,16 +7574,22 @@ function copyFromPrevClassWeek() {
   }
 }
 
-// ── Edit / View mode ──────────────────────────────────────
+// ── Edit / View mode (Week Drag & Drop) ───────────────────
 function toggleTimetableEditMode() {
+  if (!STATE.isTimetableEditMode && STATE.classViewMode !== 'week') {
+    STATE.classViewMode = 'week';
+    syncActiveWeekClassesFromAll();
+  }
   STATE.isTimetableEditMode = !STATE.isTimetableEditMode;
   clearSelections();
   $('classControls').classList.toggle('is-editing', STATE.isTimetableEditMode);
   $('classLayout').classList.toggle('is-editing', STATE.isTimetableEditMode);
   var btn = $('editTimetableToggleBtn');
-  btn.innerHTML = STATE.isTimetableEditMode ? '<i class="fi fi-rr-check"></i> View timetable' : '<i class="fi fi-rr-pencil"></i> Edit timetable';
-  btn.classList.toggle('btn-primary', STATE.isTimetableEditMode);
-  btn.classList.toggle('btn-secondary', !STATE.isTimetableEditMode);
+  if (btn) {
+    btn.innerHTML = STATE.isTimetableEditMode
+      ? '<i class="fi fi-rr-check"></i> ออกจากโหมดแก้ไขตารางสัปดาห์'
+      : '<i class="fi fi-rr-pencil"></i> โหมดแก้ไขตารางสัปดาห์ (ลากวาง)';
+  }
   renderClassModule();
 }
 
@@ -6094,19 +7869,100 @@ function onClassClick(e) {
   }
 }
 
-// ── Class Session & Materials Modal ───────────────────────
+// ── Class Session & Materials Modal (Add / Edit / Delete) ─
+function populateBlockSubjectSelect(selectedCode) {
+  var sel = $('blockSubjectSelect');
+  if (!sel) return;
+  var pool = STATE.subjectPool || [];
+  var matched = false;
+  var opts = '<option value="">— เลือกรายวิชา หรือกรอกเองด้านล่าง —</option>' +
+    pool.map(function(s) {
+      var isSel = selectedCode && String(s.subject_code || '').toUpperCase() === String(selectedCode).toUpperCase();
+      if (isSel) matched = true;
+      return '<option value="' + escapeHtml(s.id) + '"' + (isSel ? ' selected' : '') + '>' +
+        escapeHtml(s.subject_code + ' — ' + s.subject_name) + '</option>';
+    }).join('');
+  sel.innerHTML = opts;
+  if (!matched) sel.value = '';
+}
+
+function onBlockSubjectSelectChange(subjectId) {
+  if (!subjectId) return;
+  var s = (STATE.subjectPool || []).find(function(x) { return x.id === subjectId; });
+  if (!s) return;
+  if ($('blockSubjectCode')) $('blockSubjectCode').value = s.subject_code || '';
+  if ($('blockRoom') && !$('blockRoom').value.trim()) $('blockRoom').value = s.room || '';
+  if ($('blockColor')) $('blockColor').value = s.color || '#6366f1';
+  if ($('blockSubjectName') && !$('blockSubjectName').value.trim()) {
+    $('blockSubjectName').value = s.subject_name || '';
+  }
+}
+
+function applyBlockPeriodPreset(startT, endT) {
+  if ($('blockStartTime')) $('blockStartTime').value = startT;
+  if ($('blockEndTime'))   $('blockEndTime').value = endT;
+}
+
+function onBlockExamToggle(isChecked) {
+  var nameEl = $('blockSubjectName');
+  if (!nameEl) return;
+  var cur = nameEl.value.trim();
+  if (isChecked) {
+    if (!EXAM_DETECT_REGEX.test(cur)) {
+      nameEl.value = cur ? ('สอบ ' + cur) : 'สอบปลายภาค';
+    }
+  } else {
+    if (/^สอบ\s+/.test(cur)) {
+      nameEl.value = cur.replace(/^สอบ\s+/, '');
+    }
+  }
+}
+
+function openAddClassBlockModal(isoDate, defaultStart, defaultEnd) {
+  closeClassDayModal();
+  var targetISO = (isoDate && /^\d{4}-\d{2}-\d{2}$/.test(isoDate)) ? isoDate : formatDateISO(new Date());
+  if ($('classBlockModalTitle')) $('classBlockModalTitle').innerHTML = '<i class="fi fi-rr-plus"></i> เพิ่มคาบเรียน / วันสอบ';
+  $('editClassBlockId').value = '';
+  if ($('blockDate')) $('blockDate').value = targetISO;
+  populateBlockSubjectSelect('');
+  if ($('blockSubjectCode')) $('blockSubjectCode').value = '';
+  if ($('blockSubjectName')) $('blockSubjectName').value = '';
+  if ($('blockRoom')) $('blockRoom').value = '';
+  if ($('blockColor')) $('blockColor').value = '#6366f1';
+  if ($('blockStartTime')) $('blockStartTime').value = defaultStart || '09:00';
+  if ($('blockEndTime')) $('blockEndTime').value = defaultEnd || '12:00';
+  if ($('blockSlideUrl')) $('blockSlideUrl').value = '';
+  if ($('blockMeetingUrl')) $('blockMeetingUrl').value = '';
+  if ($('blockSessionNotes')) $('blockSessionNotes').value = '';
+  if ($('blockIsExamCheck')) $('blockIsExamCheck').checked = false;
+  if ($('blockQuickLinks')) $('blockQuickLinks').classList.add('hidden');
+  if ($('blockDeleteBtn')) $('blockDeleteBtn').classList.add('hidden');
+
+  $('classBlockModal').classList.remove('hidden');
+  syncModalScrollLock();
+}
+
 function openClassBlockModal(classId) {
-  var cls = STATE.classes.find(function(c) { return c.id === classId; });
+  closeClassDayModal();
+  var allCls = getEffectiveAllClasses();
+  var cls = allCls.find(function(c) { return c.id === classId; });
   if (!cls) return;
+
+  if ($('classBlockModalTitle')) $('classBlockModalTitle').innerHTML = '<i class="fi fi-rr-book-open-cover"></i> แก้ไขคาบเรียน &amp; เอกสาร';
   $('editClassBlockId').value = cls.id;
+  if ($('blockDate')) $('blockDate').value = getExactClassDateISO(cls) || formatDateISO(new Date());
+  populateBlockSubjectSelect(cls.subject_code || '');
   if ($('blockSubjectCode')) $('blockSubjectCode').value = cls.subject_code || '';
   $('blockSubjectName').value = cls.subject_name || '';
   if ($('blockRoom')) $('blockRoom').value = cls.room || '';
-  $('blockStartTime').value = cls.start_time || '08:00';
-  $('blockEndTime').value = cls.end_time || '10:00';
+  if ($('blockColor')) $('blockColor').value = cls.color || '#6366f1';
+  $('blockStartTime').value = cls.start_time || '09:00';
+  $('blockEndTime').value = cls.end_time || '12:00';
   if ($('blockSlideUrl')) $('blockSlideUrl').value = cls.slide_url || '';
   if ($('blockMeetingUrl')) $('blockMeetingUrl').value = cls.meeting_url || '';
   if ($('blockSessionNotes')) $('blockSessionNotes').value = cls.session_notes || '';
+  if ($('blockIsExamCheck')) $('blockIsExamCheck').checked = isExamClass(cls);
+  if ($('blockDeleteBtn')) $('blockDeleteBtn').classList.remove('hidden');
 
   // Quick-open buttons for Slides & Online Meeting
   var qWrap = $('blockQuickLinks');
@@ -6128,44 +7984,148 @@ function openClassBlockModal(classId) {
   }
 
   $('classBlockModal').classList.remove('hidden');
+  syncModalScrollLock();
 }
 
 function closeClassBlockModal() {
   var m = $('classBlockModal');
-  if (m) m.classList.add('hidden');
+  if (m) {
+    m.classList.add('hidden');
+    syncModalScrollLock();
+  }
+}
+
+function findClassOverlapByDate(isoDate, startH, endH, ignoreId) {
+  var allCls = getEffectiveAllClasses();
+  return allCls.find(function(c) {
+    if (c.id === ignoreId) return false;
+    if (getExactClassDateISO(c) !== isoDate) return false;
+    return startH < parseTimeToDecimal(c.end_time) && endH > parseTimeToDecimal(c.start_time);
+  }) || null;
+}
+
+function saveAllClassesDirect(toastMsg, callback) {
+  saveLocalClassMaterials(STATE.allClasses);
+  runServer('saveClasses', [STATE.allClasses, buildCombinedSubjectPoolPayload()], function(res) {
+    if (res && res.success !== false) {
+      STATE.classDirty = false;
+      refreshSyncIndicator();
+      if (toastMsg) showSuccess(toastMsg);
+    } else if (res && res.error) {
+      showError(res.error);
+    }
+    if (callback) callback();
+  }, function(err) {
+    handleError(err);
+    if (callback) callback();
+  });
 }
 
 function submitClassBlockEdit() {
   var classId = $('editClassBlockId').value;
+  var dateISO = ($('blockDate') && $('blockDate').value) || formatDateISO(new Date());
+  var code = ($('blockSubjectCode') && $('blockSubjectCode').value || '').trim();
+  var name = ($('blockSubjectName') && $('blockSubjectName').value || '').trim();
   var startT = $('blockStartTime').value, endT = $('blockEndTime').value;
-  if (!startT || !endT) { showWarning('Please enter both start and end times'); return; }
 
-  var cls = STATE.classes.find(function(c) { return c.id === classId; });
-  if (!cls) return;
+  if (!code) { showWarning('กรุณากรอกรหัสวิชา'); return; }
+  if (!name) { showWarning('กรุณากรอกหัวข้อเรียนหรือชื่อคาบ'); return; }
+  if (!startT || !endT) { showWarning('กรุณาระบุเวลาเริ่มและเวลาสิ้นสุด'); return; }
+
   var startH = parseTimeToDecimal(startT), endH = parseTimeToDecimal(endT);
-  if (endH <= startH) { showWarning('End time must be after start time'); return; }
+  if (endH <= startH) { showWarning('เวลาสิ้นสุดต้องมากกว่าเวลาเริ่ม'); return; }
 
-  var conflict = findClassOverlap(cls.day, startH, endH, cls.id);
+  var conflict = findClassOverlapByDate(dateISO, startH, endH, classId || null);
   if (conflict) { warnClassConflict(conflict); return; }
 
-  cls.subject_name = ($('blockSubjectName').value || '').trim() || cls.subject_name;
-  if ($('blockRoom')) cls.room = $('blockRoom').value.trim();
-  cls.start_time = startT;
-  cls.end_time = endT;
-  if ($('blockSlideUrl')) cls.slide_url = $('blockSlideUrl').value.trim();
-  if ($('blockMeetingUrl')) cls.meeting_url = $('blockMeetingUrl').value.trim();
-  if ($('blockSessionNotes')) cls.session_notes = $('blockSessionNotes').value.trim();
+  var dateObj = parseDateISO(dateISO);
+  var weekStartISO = formatDateISO(getWeekStart(dateObj));
+  var dayKey = CONFIG.DAY_KEYS[(dateObj.getDay() + 6) % 7];
 
+  // Resolve subject color from pool if available
+  var matchedPool = (STATE.subjectPool || []).find(function(s) {
+    return String(s.subject_code || '').toUpperCase() === code.toUpperCase();
+  });
+  var colorVal = ($('blockColor') && $('blockColor').value) || (matchedPool && matchedPool.color) || '#6366f1';
+  if (matchedPool && matchedPool.color) colorVal = matchedPool.color;
+
+  // Ensure STATE.allClasses has latest active week edits first
+  commitActiveWeekClassesToAll();
+
+  if (classId) {
+    var cls = STATE.allClasses.find(function(c) { return c.id === classId; });
+    if (cls) {
+      cls.subject_code  = code;
+      cls.subject_name  = name;
+      cls.week_start    = weekStartISO;
+      cls.day           = dayKey;
+      cls.start_time    = startT;
+      cls.end_time      = endT;
+      cls.room          = ($('blockRoom') && $('blockRoom').value || '').trim();
+      cls.color         = colorVal;
+      cls.slide_url     = ($('blockSlideUrl') && $('blockSlideUrl').value || '').trim();
+      cls.meeting_url   = ($('blockMeetingUrl') && $('blockMeetingUrl').value || '').trim();
+      cls.session_notes = ($('blockSessionNotes') && $('blockSessionNotes').value || '').trim();
+    }
+  } else {
+    STATE.allClasses.push({
+      id:            'cls_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+      subject_code:  code,
+      subject_name:  name,
+      week_start:    weekStartISO,
+      day:           dayKey,
+      start_time:    startT,
+      end_time:      endT,
+      room:          ($('blockRoom') && $('blockRoom').value || '').trim(),
+      color:         colorVal,
+      slide_url:     ($('blockSlideUrl') && $('blockSlideUrl').value || '').trim(),
+      meeting_url:   ($('blockMeetingUrl') && $('blockMeetingUrl').value || '').trim(),
+      session_notes: ($('blockSessionNotes') && $('blockSessionNotes').value || '').trim()
+    });
+  }
+
+  syncActiveWeekClassesFromAll();
   closeClassBlockModal();
-  renderTimetable();
-  renderOverviewHub();
+  renderClassModule();
 
-  // If saved while in View mode, persist immediately to Google Sheets
   if (!STATE.isTimetableEditMode) {
-    saveTimetableSilent();
+    saveAllClassesDirect(classId ? 'บันทึกการแก้ไขคาบเรียนแล้ว!' : 'เพิ่มคาบเรียนเรียบร้อยแล้ว!');
   } else {
     setClassDirty(true);
   }
+}
+
+function confirmDeleteClassBlock(classId) {
+  if (!classId) return;
+  var allCls = getEffectiveAllClasses();
+  var cls = allCls.find(function(c) { return c.id === classId; });
+  confirmDialog(
+    'ลบคาบเรียนนี้?',
+    cls ? (cls.subject_code + ' — ' + cls.subject_name + ' (' + cls.start_time + '–' + cls.end_time + ')') : '',
+    'ลบคาบเรียน'
+  ).then(function(ok) {
+    if (!ok) return;
+    commitActiveWeekClassesToAll();
+    STATE.allClasses = STATE.allClasses.filter(function(c) { return c.id !== classId; });
+    syncActiveWeekClassesFromAll();
+    closeClassBlockModal();
+    renderClassModule();
+    // If Day Modal was open, refresh its content
+    var dm = $('classDayModal');
+    if (dm && !dm.classList.contains('hidden') && STATE.classDayModalDate) {
+      openClassDayModal(STATE.classDayModalDate);
+    }
+    if (!STATE.isTimetableEditMode) {
+      saveAllClassesDirect('ลบคาบเรียนเรียบร้อยแล้ว!');
+    } else {
+      setClassDirty(true);
+    }
+  });
+}
+
+function deleteClassBlockFromModal() {
+  var id = $('editClassBlockId').value;
+  if (id) confirmDeleteClassBlock(id);
 }
 
 function saveLocalClassMaterials(classesList) {
@@ -6286,10 +8246,15 @@ function submitSubject() {
     var idx = STATE.subjectPool.findIndex(function(s) { return s.id === editId; });
     var oldCode = idx >= 0 ? STATE.subjectPool[idx].subject_code : null;
     if (idx >= 0) STATE.subjectPool[idx] = subject;
-    // Keep already placed blocks in sync with the edited subject
-    STATE.classes.forEach(function(c) {
+    // Keep already placed blocks in sync with code & color (preserve per-session topic/exam titles)
+    (STATE.allClasses || []).forEach(function(c) {
       if (oldCode && c.subject_code === oldCode) {
-        c.subject_code = code; c.subject_name = name; c.room = subject.room; c.color = subject.color;
+        c.subject_code = code; c.color = subject.color;
+      }
+    });
+    (STATE.classes || []).forEach(function(c) {
+      if (oldCode && c.subject_code === oldCode) {
+        c.subject_code = code; c.color = subject.color;
       }
     });
     if (oldCode && oldCode !== code) {
@@ -6304,16 +8269,18 @@ function submitSubject() {
   closeSubjectModal();
   setClassDirty(true);
   renderClassModule();
+  renderManageSubjectsList();
   savePoolAndGradesToSheetSilent();
 }
 
 function confirmDeleteSubject(id) {
-  confirmDialog('Remove this subject from the pool?', 'Classes already placed in the timetable are kept.', 'Remove').then(function(ok) {
+  confirmDialog('ลบรายวิชานี้ออกจากรายการ?', 'คาบเรียนที่จัดไว้ในตารางแล้วจะยังคงอยู่', 'ลบรายวิชา').then(function(ok) {
     if (!ok) return;
     STATE.subjectPool = STATE.subjectPool.filter(function(x) { return x.id !== id; });
     if (STATE.classSelected && STATE.classSelected.id === id) clearSelections();
     setClassDirty(true);
     renderClassModule();
+    renderManageSubjectsList();
     savePoolAndGradesToSheetSilent();
   });
 }
@@ -6378,7 +8345,8 @@ function captureClassCanvas() {
   if (typeof html2canvas === 'undefined') {
     return Promise.reject(new Error('The image library could not be loaded. Check your connection.'));
   }
-  var grid = $('timetable');
+  var grid = (STATE.classViewMode !== 'week') ? $('classMonthGridWrap') : $('timetable');
+  if (!grid) return Promise.reject(new Error('Timetable element not found.'));
   var bg = getComputedStyle(document.documentElement).getPropertyValue('--bg-primary').trim() || '#0f172a';
   grid.classList.add('exporting');
   return html2canvas(grid, { backgroundColor: bg, scale: 2, useCORS: true }).then(function(canvas) {
@@ -8361,7 +10329,16 @@ function renderStudySubjectsGrid() {
           '<span class="ssc-code-pill" style="border-left: 3px solid ' + escapeHtml(accentColor) + ';">' + escapeHtml(s.code) + '</span>' +
           '<span class="ssc-credits-pill">' + escapeHtml(cred) + ' หน่วยกิต</span>' +
         '</div>' +
-        '<button type="button" class="btn btn-secondary btn-icon btn-sm" style="width:26px;height:26px;padding:0;" onclick="event.stopPropagation();editStudySubjectPrompt(' + arg(s.code) + ')" title="แก้ไขรายวิชา"><i class="fi fi-rr-edit" style="font-size:11px;"></i></button>' +
+        '<div class="action-dropdown" onclick="event.stopPropagation()">' +
+          '<button type="button" class="btn btn-secondary btn-icon btn-sm" style="width:28px;height:28px;padding:0;" onclick="toggleActionMenu(this, event)" title="จัดการรายวิชา"><i class="fi fi-rr-menu-dots-vertical" style="font-size:12px;"></i></button>' +
+          '<div class="action-menu align-right">' +
+            '<button type="button" class="action-menu-item" onclick="closeAllActionMenus(); openSubjectDetailModal(' + arg(s.code) + ')"><i class="fi fi-rr-eye"></i> ดูรายละเอียด &amp; กรอกคะแนน</button>' +
+            '<button type="button" class="action-menu-item" onclick="closeAllActionMenus(); editStudySubjectPrompt(' + arg(s.code) + ')"><i class="fi fi-rr-edit"></i> แก้ไขรหัส / ชื่อ / หน่วยกิต</button>' +
+            '<button type="button" class="action-menu-item" onclick="closeAllActionMenus(); STATE.study.selectedSubject=' + arg(s.code) + '; resetSubjectGradeTemplate()"><i class="fi fi-rr-magic-wand"></i> รีเซ็ตโครงสร้างคะแนน</button>' +
+            '<div class="action-menu-divider"></div>' +
+            '<button type="button" class="action-menu-item danger" onclick="closeAllActionMenus(); deleteStudySubjectPrompt(' + arg(s.code) + ')"><i class="fi fi-rr-trash"></i> ลบรายวิชานี้</button>' +
+          '</div>' +
+        '</div>' +
       '</div>' +
 
       '<div class="ssc-title" title="' + escapeHtml(s.name) + '">' + escapeHtml(s.name) + '</div>' +
@@ -8425,7 +10402,7 @@ function openSubjectDetailModal(subjectCode) {
   var modal = $('subjectDetailModal');
   if (modal) {
     modal.classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
+    syncModalScrollLock();
   }
 }
 
@@ -8433,7 +10410,7 @@ function closeSubjectDetailModal() {
   var modal = $('subjectDetailModal');
   if (modal) {
     modal.classList.add('hidden');
-    document.body.style.overflow = '';
+    syncModalScrollLock();
   }
   renderStudySubjectsGrid();
   renderGpaOverviewTable();

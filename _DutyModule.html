@@ -10,24 +10,32 @@
       </button>
     </div>
     <div class="toolbar-actions">
-      <a class="btn btn-secondary" id="dutyOpenSheetBtn" href="#" target="_blank" rel="noopener noreferrer" title="Open Google Sheet in new tab">
-        <i class="fi fi-rr-file-spreadsheet"></i> Google Sheet
-      </a>
-      <button class="btn btn-secondary" onclick="seedSampleDataPrompt()" title="Load Sample Template">
-        <i class="fi fi-rr-sparkles"></i> Load Template
-      </button>
-      <button class="btn btn-secondary" onclick="syncDutyToCalendarPrompt()" id="dutySyncCalBtn" title="Sync shifts to Google Calendar">
-        <i class="fi fi-rr-calendar-check"></i> Sync Calendar
-      </button>
-      <button class="btn btn-secondary" onclick="sendDutyToDiscordPrompt()" id="dutyDiscordBtn" title="Send weekly rota to Discord">
-        <i class="fi fi-rr-paper-plane"></i> Send to Discord
-      </button>
-      <button class="btn btn-secondary" onclick="exportDutyImage()" id="dutyExportBtn">
-        <i class="fi fi-rr-download"></i> Export as Image
-      </button>
-      <button class="btn btn-secondary" onclick="copyDutyToClipboard()" id="dutyCopyBtn">
-        <i class="fi fi-rr-copy"></i> Copy to Clipboard
-      </button>
+      <div class="action-dropdown" id="dutyToolsDropdown">
+        <button type="button" class="btn btn-sm btn-secondary" onclick="toggleActionMenu(this, event)" aria-haspopup="true" aria-expanded="false">
+          <i class="fi fi-rr-settings-sliders"></i> เครื่องมือ <i class="fi fi-rr-angle-small-down"></i>
+        </button>
+        <div class="action-menu align-right">
+          <button type="button" class="action-menu-item" id="dutySyncCalBtn" onclick="closeAllActionMenus(); syncDutyToCalendarPrompt()">
+            <i class="fi fi-rr-calendar-check"></i> ซิงค์เข้า Google Calendar
+          </button>
+          <button type="button" class="action-menu-item" id="dutyDiscordBtn" onclick="closeAllActionMenus(); sendDutyToDiscordPrompt()">
+            <i class="fi fi-rr-paper-plane"></i> ส่งเวรเข้า Discord
+          </button>
+          <button type="button" class="action-menu-item" id="dutyExportBtn" onclick="closeAllActionMenus(); exportDutyImage()">
+            <i class="fi fi-rr-download"></i> บันทึกเป็นรูปภาพ (PNG)
+          </button>
+          <button type="button" class="action-menu-item" id="dutyCopyBtn" onclick="closeAllActionMenus(); copyDutyToClipboard()">
+            <i class="fi fi-rr-copy"></i> คัดลอกตารางเวร
+          </button>
+          <div class="action-menu-divider"></div>
+          <a class="action-menu-item" id="dutyOpenSheetBtn" href="#" target="_blank" rel="noopener noreferrer" onclick="closeAllActionMenus()">
+            <i class="fi fi-rr-file-spreadsheet"></i> เปิด Google Sheet
+          </a>
+          <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); seedSampleDataPrompt()">
+            <i class="fi fi-rr-sparkles"></i> โหลดข้อมูลเทมเพลต
+          </button>
+        </div>
+      </div>
     </div>
   </div>
   <div class="toolbar-row edit-only" id="dutyEditActions">
