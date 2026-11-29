@@ -17,6 +17,10 @@
   <!-- Pseudo-PWA Manifest via Data URI -->
   <link rel="manifest" href="data:application/manifest+json;base64,eyJuYW1lIjoiVW5pUGxhbiIsInNob3J0X25hbWUiOiJVbmlQbGFuIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJzdGFydF91cmwiOiIuIiwiYmFja2dyb3VuZF9jb2xvciI6IiMwZjE3MmEiLCJ0aGVtZV9jb2xvciI6IiM2MzY2ZjEifQ==" />
 
+  <!-- Flaticon UIcons Regular Rounded (https://www.flaticon.com/) -->
+  <link rel="preconnect" href="https://cdn-uicons.flaticon.com" crossorigin />
+  <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-regular-rounded/css/uicons-regular-rounded.css" />
+
   <style>
 /* ─────────────────────────────────────────────────────────
    _Stylesheet.html — UniPlan glassmorphism UI (dark by default)
@@ -24,8 +28,7 @@
 
 /* Google Fonts */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-/* Flaticon UIcons */
-@import url('https://cdn-uicons.flaticon.com/2.6.0/uicons-regular-rounded/css/uicons-regular-rounded.css');
+/* Flaticon UIcons loaded via <link> in index.html <head> */
 
 /* ── CSS Variables ─────────────────────────────────── */
 :root {
@@ -843,8 +846,18 @@ select option, select optgroup,
   padding: 1px 4px;
   font-size: 9px;
 }
+.cb-exam-badge {
+  background: #ef4444;
+  color: #ffffff;
+  font-weight: 800;
+  gap: 3px;
+  padding: 1px 5px;
+}
 .class-block {
   cursor: pointer;
+}
+.class-block.is-exam-block {
+  box-shadow: 0 0 0 2px #ef4444, 0 6px 18px rgba(239, 68, 68, 0.35);
 }
 .session-quick-links {
   display: flex;
@@ -2046,6 +2059,7 @@ html.modal-open, body.modal-open {
   -webkit-overflow-scrolling: touch;
 }
 #classBlockModal { z-index: 1015; }
+#dutyModal       { z-index: 1020; }
 #subjectModal    { z-index: 1025; }
 .menu-host-open  { z-index: 90 !important; position: relative !important; }
 
@@ -2302,6 +2316,9 @@ html.modal-open, body.modal-open {
 }
 .exam-type-name { font-size: 13px; font-weight: 800; color: var(--text-primary); }
 .exam-cd-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: 11px;
   font-weight: 800;
   padding: 3px 8px;
@@ -2600,6 +2617,9 @@ html.modal-open, body.modal-open {
 .cdc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .cdc-badges { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 .cdc-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: 11px;
   font-weight: 800;
   color: #ffffff;
@@ -2655,6 +2675,36 @@ html.modal-open, body.modal-open {
 }
 .exam-flag-toggle input { width: 16px; height: 16px; accent-color: #ef4444; cursor: pointer; }
 
+/* ── MONTHLY DUTY ROTA BY PERIOD ─────────────────── */
+.duty-month-filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.duty-member-filter {
+  width: auto;
+  min-width: 150px;
+  max-width: 210px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 999px;
+}
+.dm-count-pill {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent-light);
+  color: var(--accent-hover);
+  line-height: 1.3;
+  flex-shrink: 0;
+}
+[data-theme="light"] .dm-count-pill {
+  color: var(--accent);
+}
+
 /* ── MOBILE: bottom dock ──────────────────────────── */
 @media (max-width: 900px) {
   .sidebar {
@@ -2698,10 +2748,22 @@ html.modal-open, body.modal-open {
   .eph-cd-num { font-size: 18px; }
   .exam-cards-grid { grid-template-columns: 1fr; gap: 8px; }
 
-  /* Monthly Class Schedule Mobile (0% Horizontal Overflow) */
+  /* Monthly Class & Duty Schedule Mobile (0% Horizontal Overflow) */
   .class-month-legend { font-size: 11px; gap: 6px 10px; }
   .cml-hint { width: 100%; margin-left: 0; }
   .class-period-filters { width: 100%; }
+  .duty-month-filters {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .duty-member-filter {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .dm-count-pill { font-size: 8.5px; padding: 0 4px; }
   .period-filter-pill { font-size: 11px; padding: 4px 8px; }
   .cm-weekday { font-size: 11px; padding: 7px 2px; }
   .cm-exam-week-banner { font-size: 11px; padding: 5px 8px; flex-wrap: wrap; }
@@ -3230,23 +3292,54 @@ html.modal-open, body.modal-open {
 
   <!-- ── MODULE 2: DUTY / ROTA ──────────────────────── -->
   <div class="module-view hidden" id="moduleDuty">
-    <!-- _DutyModule.html — Module 2: Duty / Rota -->
+    <!-- _DutyModule.html — Module 2: Duty / Rota (Monthly by Period + Weekly View) -->
 
 <!-- ── CONTROLS ──────────────────────────────────────── -->
 <div class="card section-gap toolbar-card" id="dutyControls">
   <div class="toolbar-row">
     <div class="toolbar-title">
-      <h2><i class="fi fi-rr-shield-check"></i> Duty rota</h2>
-      <button class="btn btn-sm btn-secondary" onclick="toggleDutyEditMode()" id="dutyEditToggleBtn">
-        <i class="fi fi-rr-pencil"></i> Edit rota
-      </button>
+      <h2><i class="fi fi-rr-shield-check"></i> ตารางเวร (Duty)</h2>
+      <div class="view-toggle" id="dutyViewToggle">
+        <button type="button" class="active" id="dutyViewMonthBtn" onclick="setDutyViewMode('month')">
+          <i class="fi fi-rr-calendar"></i> เดือน
+        </button>
+        <button type="button" id="dutyViewWeekBtn" onclick="setDutyViewMode('week')">
+          <i class="fi fi-rr-table-columns"></i> สัปดาห์
+        </button>
+      </div>
     </div>
+
     <div class="toolbar-actions">
+      <span class="dirty-note hidden" id="dutyDirtyNote"><i class="fi fi-rr-exclamation"></i> ยังไม่ได้บันทึก</span>
+      <button type="button" class="btn btn-sm btn-primary edit-only" onclick="saveRota()" id="dutySaveBtn">
+        <i class="fi fi-rr-disk"></i> บันทึกเวร
+      </button>
+      <button type="button" class="btn btn-sm btn-secondary edit-only" onclick="toggleDutyEditMode()" id="dutyDoneEditBtn">
+        <i class="fi fi-rr-check"></i> เสร็จสิ้น
+      </button>
+      <button type="button" class="btn btn-sm btn-primary" onclick="openAddDutyModal()" id="addDutyQuickBtn">
+        <i class="fi fi-rr-plus"></i> เพิ่มเวร
+      </button>
+
+      <!-- Clean Action Dropdown for Add/Edit/Delete & Tools -->
       <div class="action-dropdown" id="dutyToolsDropdown">
         <button type="button" class="btn btn-sm btn-secondary" onclick="toggleActionMenu(this, event)" aria-haspopup="true" aria-expanded="false">
-          <i class="fi fi-rr-settings-sliders"></i> เครื่องมือ <i class="fi fi-rr-angle-small-down"></i>
+          <i class="fi fi-rr-settings-sliders"></i> จัดการ <i class="fi fi-rr-angle-small-down"></i>
         </button>
         <div class="action-menu align-right">
+          <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); openAddDutyModal()">
+            <i class="fi fi-rr-plus"></i> เพิ่มตารางเวรใหม่
+          </button>
+          <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); openManageDutyModal()">
+            <i class="fi fi-rr-users-gear"></i> จัดการสมาชิก &amp; ช่วงเวลาเวร
+          </button>
+          <button type="button" class="action-menu-item" id="dutyEditToggleBtn" onclick="closeAllActionMenus(); toggleDutyEditMode()">
+            <i class="fi fi-rr-pencil"></i> โหมดจัดเวรสัปดาห์ (ลากวาง)
+          </button>
+          <button type="button" class="action-menu-item hidden" id="dutyCopyPrevBtn" onclick="closeAllActionMenus(); copyFromPrevDutyWeek()">
+            <i class="fi fi-rr-copy-alt"></i> คัดลอกเวรจากสัปดาห์ก่อน
+          </button>
+          <div class="action-menu-divider"></div>
           <button type="button" class="action-menu-item" id="dutySyncCalBtn" onclick="closeAllActionMenus(); syncDutyToCalendarPrompt()">
             <i class="fi fi-rr-calendar-check"></i> ซิงค์เข้า Google Calendar
           </button>
@@ -3270,52 +3363,69 @@ html.modal-open, body.modal-open {
       </div>
     </div>
   </div>
+
+  <!-- Week Edit-only extra bar -->
   <div class="toolbar-row edit-only" id="dutyEditActions">
     <div class="toolbar-actions">
-      <button class="btn btn-secondary" onclick="addTimeSlot()" id="dutyAddSlotBtn">
-        <i class="fi fi-rr-plus"></i> Add time slot
-      </button>
-    </div>
-    <div class="toolbar-actions">
-      <span class="dirty-note hidden" id="dutyDirtyNote"><i class="fi fi-rr-exclamation"></i> Unsaved changes</span>
-      <button class="btn btn-primary" onclick="saveRota()" id="dutySaveBtn">
-        <i class="fi fi-rr-disk"></i> Save Rota
+      <button type="button" class="btn btn-sm btn-secondary" onclick="addTimeSlot()" id="dutyAddSlotBtn">
+        <i class="fi fi-rr-plus"></i> เพิ่มช่วงเวลาเวร
       </button>
     </div>
   </div>
+
+  <!-- Month / Week Navigation + Period & Member Filter Row -->
   <div class="toolbar-row week-nav-row" id="dutyWeekNav">
     <div class="toolbar-actions" style="align-items: center;">
-      <button class="btn btn-secondary btn-icon" onclick="prevDutyWeek()" title="Previous week" aria-label="Previous week">
+      <button type="button" class="btn btn-secondary btn-icon" onclick="prevDutyPeriod()" title="ก่อนหน้า" aria-label="Previous">
         <i class="fi fi-rr-angle-small-left"></i>
       </button>
-      <button class="btn btn-secondary btn-sm" onclick="todayDutyWeek()" id="dutyTodayBtn">
-        Today
+      <button type="button" class="btn btn-secondary btn-sm" onclick="todayDutyPeriod()" id="dutyTodayBtn">
+        เดือนนี้
       </button>
-      <button class="btn btn-secondary btn-icon" onclick="nextDutyWeek()" title="Next week" aria-label="Next week">
+      <button type="button" class="btn btn-secondary btn-icon" onclick="nextDutyPeriod()" title="ถัดไป" aria-label="Next">
         <i class="fi fi-rr-angle-small-right"></i>
       </button>
-      <span class="week-label" id="dutyWeekRangeLabel">Loading week...</span>
+      <span class="week-label" id="dutyWeekRangeLabel">กำลังโหลด...</span>
     </div>
-    <div class="toolbar-actions">
-      <button class="btn btn-secondary btn-sm" onclick="copyFromPrevDutyWeek()" id="dutyCopyPrevBtn" title="Copy rota from previous week">
-        <i class="fi fi-rr-copy-alt"></i> Copy from last week
-      </button>
+
+    <!-- Period & Member Filters (Month View) -->
+    <div class="duty-month-filters" id="dutyMonthFilters">
+      <div class="class-period-filters" id="dutyPeriodFilters">
+        <button type="button" class="period-filter-pill active" data-period="all" onclick="setDutyPeriodFilter('all')">ทั้งหมด</button>
+        <button type="button" class="period-filter-pill pf-morning" data-period="morning" onclick="setDutyPeriodFilter('morning')"><i class="fi fi-rr-sun"></i> ตอนเช้า</button>
+        <button type="button" class="period-filter-pill pf-afternoon" data-period="afternoon" onclick="setDutyPeriodFilter('afternoon')"><i class="fi fi-rr-cloud-sun"></i> ตอนบ่าย</button>
+        <button type="button" class="period-filter-pill pf-evening" data-period="evening" onclick="setDutyPeriodFilter('evening')"><i class="fi fi-rr-moon-stars"></i> ตอนเย็น</button>
+      </div>
+      <select class="form-select duty-member-filter" id="dutyMemberFilterSelect" onchange="setDutyMemberFilter(this.value)" aria-label="Filter by member">
+        <option value="all">สมาชิกทุกคน</option>
+      </select>
     </div>
   </div>
 </div>
 
-<!-- ── LAYOUT: MEMBER POOL + ROTA GRID ──────────────── -->
-<div class="pool-layout" id="dutyLayout">
+<!-- ── VIEW 1 (DEFAULT): MONTHLY DUTY CALENDAR BY PERIOD ── -->
+<div class="duty-month-view" id="dutyMonthView">
+  <div class="class-month-legend">
+    <span class="cml-item"><i class="fi fi-rr-sun" style="color:#f59e0b"></i> ตอนเช้า (ก่อน 12:00)</span>
+    <span class="cml-item"><i class="fi fi-rr-cloud-sun" style="color:#0ea5e9"></i> ตอนบ่าย (12:00–17:00)</span>
+    <span class="cml-item"><i class="fi fi-rr-moon-stars" style="color:#a78bfa"></i> ตอนเย็น (17:00+)</span>
+    <span class="cml-hint">คลิกที่วันใดก็ได้เพื่อดูรายละเอียดเวร เพิ่ม แก้ไข หรือลบ</span>
+  </div>
+  <div id="dutyMonthGridWrap"></div>
+</div>
+
+<!-- ── VIEW 2: WEEKLY ROTA + MEMBER POOL ────────────────── -->
+<div class="pool-layout hidden" id="dutyLayout">
 
   <!-- Member Pool -->
   <aside class="card pool-card" id="memberPool">
     <div class="pool-head">
-      <div class="card-title"><i class="fi fi-rr-users"></i> Members</div>
-      <span class="count-pill" id="memberCount">0 members</span>
+      <div class="card-title"><i class="fi fi-rr-users"></i> สมาชิก</div>
+      <span class="count-pill" id="memberCount">0 คน</span>
     </div>
     <form class="member-add" onsubmit="event.preventDefault(); addMember();">
-      <input type="text" class="form-input" id="memberNameInput" placeholder="Add member name..." maxlength="60" autocomplete="off" />
-      <button type="submit" class="btn btn-primary btn-icon" title="Add member" aria-label="Add member"><i class="fi fi-rr-user-add"></i></button>
+      <input type="text" class="form-input" id="memberNameInput" placeholder="เพิ่มชื่อสมาชิก..." maxlength="60" autocomplete="off" />
+      <button type="submit" class="btn btn-primary btn-icon" title="เพิ่มสมาชิก" aria-label="Add member"><i class="fi fi-rr-user-add"></i></button>
     </form>
     <div class="pool-body" id="memberPoolBody"></div>
   </aside>
@@ -3326,45 +3436,115 @@ html.modal-open, body.modal-open {
   </div>
 </div>
 
-<!-- ── EDIT ASSIGNMENT MODAL ─────────────────────────── -->
+<!-- ── DAY DUTY POPUP MODAL (แสดงตารางเวรรายวันแยกเป็นตอน) ── -->
+<div class="modal-overlay hidden" id="dutyDayModal" onclick="if(event.target===this) closeDutyDayModal()" role="dialog" aria-modal="true" aria-labelledby="dutyDayModalTitle">
+  <div class="modal-content" style="max-width: 600px;">
+    <div class="modal-head" style="margin-bottom: 14px;">
+      <div>
+        <div class="cdm-subtitle" id="dutyDayModalSub">ตารางเวรประจำวัน</div>
+        <h2 class="card-title" id="dutyDayModalTitle" style="margin: 2px 0 0;">วันจันทร์ที่ 2 พฤศจิกายน 2569</h2>
+      </div>
+      <div class="modal-head-actions">
+        <button type="button" class="btn btn-sm btn-primary" onclick="openAddDutyModalFromDay()" title="เพิ่มเวรในวันนี้">
+          <i class="fi fi-rr-plus"></i> เพิ่มเวร
+        </button>
+        <button type="button" class="btn btn-secondary btn-icon" onclick="closeDutyDayModal()" aria-label="Close">
+          <i class="fi fi-rr-cross-small"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="dutyDayModalContent" class="modal-scroll" style="max-height: 65vh;"></div>
+  </div>
+</div>
+
+<!-- ── MANAGE DUTY MEMBERS & SLOTS POPUP MODAL ─────────── -->
+<div class="modal-overlay hidden" id="manageDutyModal" onclick="if(event.target===this) closeManageDutyModal()" role="dialog" aria-modal="true" aria-labelledby="manageDutyModalTitle">
+  <div class="modal-content" style="max-width: 560px;">
+    <div class="modal-head" style="margin-bottom: 14px;">
+      <div>
+        <h2 class="card-title" id="manageDutyModalTitle"><i class="fi fi-rr-users-gear"></i> จัดการสมาชิก &amp; ช่วงเวลาเวร</h2>
+        <p class="study-sub" style="margin: 2px 0 0;">เพิ่มหรือลบรายชื่อสมาชิกและช่วงเวลากะเวร</p>
+      </div>
+      <button type="button" class="btn btn-secondary btn-icon" onclick="closeManageDutyModal()" aria-label="Close">
+        <i class="fi fi-rr-cross-small"></i>
+      </button>
+    </div>
+
+    <div class="modal-scroll" style="max-height: 68vh; padding-right: 4px;">
+      <!-- Members Section -->
+      <div style="margin-bottom: 18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h3 style="font-size:13px; font-weight:800; margin:0; display:flex; align-items:center; gap:6px;">
+            <i class="fi fi-rr-users"></i> สมาชิกเวร (Members)
+          </h3>
+        </div>
+        <form style="display:flex; gap:8px; margin-bottom:10px;" onsubmit="event.preventDefault(); addMemberFromPopup();">
+          <input type="text" class="form-input" id="popupMemberNameInput" placeholder="พิมพ์ชื่อสมาชิกใหม่..." maxlength="60" autocomplete="off" />
+          <button type="submit" class="btn btn-sm btn-primary" style="white-space:nowrap;"><i class="fi fi-rr-user-add"></i> เพิ่ม</button>
+        </form>
+        <div id="manageDutyMembersList" class="manage-subj-list"></div>
+      </div>
+
+      <!-- Time Slots Section -->
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h3 style="font-size:13px; font-weight:800; margin:0; display:flex; align-items:center; gap:6px;">
+            <i class="fi fi-rr-clock"></i> ช่วงเวลาเวร / ตอน (Time Slots)
+          </h3>
+          <button type="button" class="btn btn-sm btn-secondary" onclick="addTimeSlot()">
+            <i class="fi fi-rr-plus"></i> เพิ่มช่วงเวลา
+          </button>
+        </div>
+        <div id="manageDutySlotsList" class="manage-subj-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── ADD / EDIT / DELETE DUTY ASSIGNMENT MODAL ───────── -->
 <div class="modal-overlay hidden" id="dutyModal" role="dialog" aria-modal="true" aria-labelledby="dutyModalTitle">
-  <div class="modal-content modal-sm">
+  <div class="modal-content modal-sm" style="max-width: 480px;">
     <div class="modal-head">
-      <h2 class="card-title" id="dutyModalTitle">Duty details</h2>
-      <button class="btn btn-secondary btn-icon" onclick="closeDutyModal()" aria-label="Close"><i class="fi fi-rr-cross-small"></i></button>
+      <h2 class="card-title" id="dutyModalTitle"><i class="fi fi-rr-shield-check"></i> รายละเอียดเวร</h2>
+      <button type="button" class="btn btn-secondary btn-icon" onclick="closeDutyModal()" aria-label="Close"><i class="fi fi-rr-cross-small"></i></button>
     </div>
 
     <form id="dutyForm" onsubmit="event.preventDefault(); submitDutyModal();">
       <input type="hidden" id="dutyEditId" />
 
       <div class="form-group">
-        <label class="form-label" for="dutyPersonSelect">Person</label>
+        <label class="form-label" for="dutyPersonSelect"><i class="fi fi-rr-user"></i> ผู้รับผิดชอบเวร (Person) *</label>
         <select class="form-input" id="dutyPersonSelect" required></select>
       </div>
       <div class="form-grid-2">
         <div class="form-group">
-          <label class="form-label" for="dutyDaySelect">Day</label>
-          <select class="form-input" id="dutyDaySelect" required></select>
+          <label class="form-label" for="dutyDateInput"><i class="fi fi-rr-calendar"></i> วันที่ (Date) *</label>
+          <input type="date" class="form-input" id="dutyDateInput" required />
         </div>
         <div class="form-group">
-          <label class="form-label" for="dutySlotSelect">Time slot</label>
+          <label class="form-label" for="dutySlotSelect"><i class="fi fi-rr-clock"></i> ช่วงเวลา / ตอน *</label>
           <select class="form-input" id="dutySlotSelect" required></select>
         </div>
       </div>
       <div class="form-group">
-        <label class="form-label" for="dutyNameInput">Duty name</label>
-        <input type="text" class="form-input" id="dutyNameInput" placeholder="e.g. Front desk" maxlength="200" />
+        <label class="form-label" for="dutyNameInput"><i class="fi fi-rr-clipboard-list"></i> ชื่อเวร / หน้าที่ (Duty name)</label>
+        <input type="text" class="form-input" id="dutyNameInput" placeholder="เช่น เวรเช้า, Front desk, Lab duty" maxlength="200" />
       </div>
       <div class="form-group">
-        <label class="form-label" for="dutyNotesInput">Notes</label>
-        <textarea class="form-textarea" id="dutyNotesInput" rows="3" placeholder="Optional notes..." maxlength="1000"></textarea>
+        <label class="form-label" for="dutyNotesInput"><i class="fi fi-rr-notebook"></i> บันทึกเพิ่มเติม (Notes)</label>
+        <textarea class="form-textarea" id="dutyNotesInput" rows="2" placeholder="รายละเอียดเพิ่มเติม..." maxlength="1000"></textarea>
       </div>
 
       <div class="modal-actions split">
-        <button type="button" class="btn btn-danger" onclick="removeDutyFromModal()"><i class="fi fi-rr-trash"></i> Remove</button>
+        <div>
+          <button type="button" class="btn btn-danger hidden" id="dutyDeleteBtn" onclick="removeDutyFromModal()">
+            <i class="fi fi-rr-trash"></i> ลบเวรนี้
+          </button>
+        </div>
         <div class="modal-actions-right">
-          <button type="button" class="btn btn-secondary" onclick="closeDutyModal()">Cancel</button>
-          <button type="submit" class="btn btn-primary"><i class="fi fi-rr-check"></i> Apply</button>
+          <button type="button" class="btn btn-secondary" onclick="closeDutyModal()">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary" id="dutySubmitBtn"><i class="fi fi-rr-disk"></i> บันทึกเวร</button>
         </div>
       </div>
     </form>
@@ -3383,11 +3563,11 @@ html.modal-open, body.modal-open {
     <div class="toolbar-title">
       <h2><i class="fi fi-rr-calendar-lines"></i> ตารางเรียน</h2>
       <div class="view-toggle" id="classViewToggle">
-        <button type="button" class="active" id="classViewMonthBtn" onclick="setClassViewMode('month')">
-          <i class="fi fi-rr-calendar"></i> เดือน
-        </button>
-        <button type="button" id="classViewWeekBtn" onclick="setClassViewMode('week')">
+        <button type="button" class="active" id="classViewWeekBtn" onclick="setClassViewMode('week')">
           <i class="fi fi-rr-table-columns"></i> สัปดาห์
+        </button>
+        <button type="button" id="classViewMonthBtn" onclick="setClassViewMode('month')">
+          <i class="fi fi-rr-calendar"></i> เดือน
         </button>
       </div>
     </div>
@@ -3463,7 +3643,7 @@ html.modal-open, body.modal-open {
     </div>
 
     <!-- Period filter pills (shown in Month view) -->
-    <div class="class-period-filters" id="classPeriodFilters">
+    <div class="class-period-filters hidden" id="classPeriodFilters">
       <button type="button" class="period-filter-pill active" data-period="all" onclick="setClassPeriodFilter('all')">ทั้งหมด</button>
       <button type="button" class="period-filter-pill pf-morning" data-period="morning" onclick="setClassPeriodFilter('morning')"><i class="fi fi-rr-sun"></i> ตอนเช้า</button>
       <button type="button" class="period-filter-pill pf-afternoon" data-period="afternoon" onclick="setClassPeriodFilter('afternoon')"><i class="fi fi-rr-cloud-sun"></i> ตอนบ่าย</button>
@@ -3473,8 +3653,11 @@ html.modal-open, body.modal-open {
   </div>
 </div>
 
-<!-- ── VIEW 1 (DEFAULT): MONTHLY CLASS TIMETABLE BY PERIOD ── -->
-<div class="class-month-view" id="classMonthView">
+<!-- ── WEEKLY EXAM WEEK BANNER (shown when active week has exams) ── -->
+<div class="cm-exam-week-banner hidden" id="classWeekExamBanner" style="border-radius: var(--radius-sm); margin-bottom: 12px;"></div>
+
+<!-- ── VIEW 1: MONTHLY CLASS TIMETABLE BY PERIOD ── -->
+<div class="class-month-view hidden" id="classMonthView">
   <div class="class-month-legend">
     <span class="cml-item"><span class="cm-period-dot morning"></span> ตอนเช้า (08:00–12:00)</span>
     <span class="cml-item"><span class="cm-period-dot afternoon"></span> ตอนบ่าย (12:00–17:00)</span>
@@ -3485,8 +3668,8 @@ html.modal-open, body.modal-open {
   <div id="classMonthGridWrap"></div>
 </div>
 
-<!-- ── VIEW 2: WEEKLY TIMETABLE + POOL ──────────────────── -->
-<div class="pool-layout hidden" id="classLayout">
+<!-- ── VIEW 2 (DEFAULT): WEEKLY TIMETABLE + POOL ──────────────────── -->
+<div class="pool-layout" id="classLayout">
 
   <!-- Subject Pool (only shown in Week Edit Mode) -->
   <aside class="card pool-card" id="subjectPool">
@@ -4105,6 +4288,11 @@ var STATE = {
   // Duty
   duty: {
     loaded: false, editMode: false, dirty: false, saving: false,
+    viewMode: 'month',       // 'month' (default, grouped by period) | 'week'
+    monthDate: new Date(),
+    periodFilter: 'all',     // 'all' | 'morning' | 'afternoon' | 'evening'
+    memberFilter: 'all',     // 'all' | member name
+    dayModalDate: null,
     slots: [], members: [],
     allAssignments: [],
     assignments: [],
@@ -4115,7 +4303,7 @@ var STATE = {
   // Classes
   allClasses: [],
   classes: [],
-  classViewMode: 'month',    // 'month' (default, grouped by period) | 'week'
+  classViewMode: 'week',     // 'week' (default weekly timetable) | 'month'
   classMonthDate: new Date(),
   classPeriodFilter: 'all',  // 'all' | 'morning' | 'afternoon' | 'evening' | 'exam'
   classDayModalDate: null,
@@ -4790,7 +4978,9 @@ function jumpToExamDate(isoDate) {
     STATE.classWeekStart = getWeekStart(d);
     syncActiveWeekClassesFromAll();
     renderClassModule();
-    setTimeout(function() { openClassDayModal(isoDate); }, 80);
+    if (STATE.classViewMode === 'month') {
+      setTimeout(function() { openClassDayModal(isoDate); }, 80);
+    }
   }
 }
 
@@ -4801,7 +4991,7 @@ function toggleExamPanel() {
 }
 
 function formatCountdownShort(diffMs, isInProgress, startMs) {
-  if (isInProgress) return '🔴 กำลังสอบอยู่!';
+  if (isInProgress) return 'กำลังสอบอยู่!';
   if (diffMs <= 0) return 'ถึงเวลาสอบแล้ว!';
   var totalMins = Math.floor(diffMs / 60000);
   var days = Math.floor(totalMins / 1440);
@@ -4985,7 +5175,11 @@ function renderExamCountdownPanel(allCls) {
           '<span class="eph-count-badge">' + exams.length + ' วิชาที่สอบ</span>' +
         '</div>' +
         '<div class="eph-next-title">' +
-          '<span class="eph-next-lbl">' + (nextExam.inProgress ? '🔴 กำลังสอบตอนนี้:' : '🎯 วิชาสอบถัดไป:') + '</span> ' +
+          '<span class="eph-next-lbl">' +
+            (nextExam.inProgress
+              ? '<i class="fi fi-rr-alarm-exclamation"></i> กำลังสอบตอนนี้:'
+              : '<i class="fi fi-rr-bullseye-arrow"></i> วิชาสอบถัดไป:') +
+          '</span> ' +
           '<strong>' + escapeHtml(nextExam.code + (nextExam.examTitle ? ' — ' + nextExam.examTitle : '')) + '</strong>' +
         '</div>' +
         (nextExam.fullCourseName ? '<div class="eph-next-course">' + escapeHtml(nextExam.fullCourseName) + '</div>' : '') +
@@ -5015,9 +5209,12 @@ function renderExamCountdownPanel(allCls) {
     var wkTitle = formatThaiWeekRange(grp.monDate);
     var cardsHtml = grp.items.map(function(ex) {
       var uCls = ex.inProgress ? 'urg-now' : (ex.daysLeft <= 1 ? 'urg-soon' : (ex.daysLeft <= 7 ? 'urg-week' : 'urg-later'));
-      var dayTag = ex.inProgress
-        ? '🔴 กำลังสอบ!'
-        : (ex.daysLeft === 0 ? '🔥 สอบวันนี้!' : (ex.daysLeft === 1 ? '⚡ พรุ่งนี้!' : ('อีก ' + ex.daysLeft + ' วัน')));
+      var dayTagIcon = ex.inProgress
+        ? 'fi-rr-alarm-exclamation'
+        : (ex.daysLeft === 0 ? 'fi-rr-flame' : (ex.daysLeft === 1 ? 'fi-rr-bolt' : 'fi-rr-hourglass-end'));
+      var dayTagText = ex.inProgress
+        ? 'กำลังสอบ!'
+        : (ex.daysLeft === 0 ? 'สอบวันนี้!' : (ex.daysLeft === 1 ? 'พรุ่งนี้!' : ('อีก ' + ex.daysLeft + ' วัน')));
       var subCd = formatCountdownShort(ex.startMs - nowMs, ex.inProgress, ex.startMs);
       var clickHandler = ex.source === 'task'
         ? 'openEditTaskModal(' + arg(ex.id) + ')'
@@ -5030,7 +5227,8 @@ function renderExamCountdownPanel(allCls) {
             '<span class="exam-type-name">' + escapeHtml(ex.examTitle) + '</span>' +
           '</div>' +
           '<span class="exam-cd-badge ' + uCls + '" data-exam-card-start="' + ex.startMs + '" data-exam-card-end="' + ex.endMs + '">' +
-            escapeHtml(ex.daysLeft <= 1 || ex.inProgress ? subCd : dayTag) +
+            '<i class="fi ' + dayTagIcon + '"></i> ' +
+            '<span class="exam-cd-txt">' + escapeHtml(ex.daysLeft <= 1 || ex.inProgress ? subCd : dayTagText) + '</span>' +
           '</span>' +
         '</div>' +
         (ex.fullCourseName ? '<div class="exam-card-fullname">' + escapeHtml(ex.fullCourseName) + '</div>' : '') +
@@ -5090,7 +5288,9 @@ function tickExamCountdowns() {
     var inProg = nowMs >= bs && nowMs <= be;
     var diffMs = bs - nowMs;
     if (inProg || diffMs < 172800000) {
-      badge.textContent = formatCountdownShort(diffMs, inProg, bs);
+      var txtEl = badge.querySelector('.exam-cd-txt');
+      if (txtEl) txtEl.textContent = formatCountdownShort(diffMs, inProg, bs);
+      else badge.textContent = formatCountdownShort(diffMs, inProg, bs);
     }
   });
 }
@@ -5430,6 +5630,8 @@ function initGlobalHandlers() {
     if (e.target.id === 'taskModal')           closeTaskModal();
     if (e.target.id === 'subjectModal')        closeSubjectModal();
     if (e.target.id === 'dutyModal')           closeDutyModal();
+    if (e.target.id === 'dutyDayModal')        closeDutyDayModal();
+    if (e.target.id === 'manageDutyModal')     closeManageDutyModal();
     if (e.target.id === 'classBlockModal')     closeClassBlockModal();
     if (e.target.id === 'classDayModal')       closeClassDayModal();
     if (e.target.id === 'manageSubjectsModal') closeManageSubjectsModal();
@@ -5438,8 +5640,8 @@ function initGlobalHandlers() {
   document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
       closeAllActionMenus();
-      closeTaskModal(); closeSubjectModal(); closeDutyModal(); closeClassBlockModal();
-      closeDayTasksModal(); closeClassDayModal(); closeManageSubjectsModal(); closeSubjectDetailModal();
+      closeTaskModal(); closeSubjectModal(); closeDutyModal(); closeDutyDayModal(); closeManageDutyModal();
+      closeClassBlockModal(); closeDayTasksModal(); closeClassDayModal(); closeManageSubjectsModal(); closeSubjectDetailModal();
       clearSelections();
     }
   });
@@ -6219,45 +6421,173 @@ function loadDutyModule(force) {
   }, function(e) { hideLoading(); handleError(e); });
 }
 
+function getExactDutyDate(a) {
+  if (!a) return null;
+  var wk = (a.week_start && /^\d{4}-\d{2}-\d{2}$/.test(a.week_start))
+    ? a.week_start
+    : formatDateISO(getWeekStart(new Date()));
+  var dIdx = CONFIG.DUTY_DAYS.indexOf(a.day);
+  if (dIdx === -1) dIdx = 0;
+  return addDays(parseDateISO(wk), dIdx);
+}
+
+function getExactDutyDateISO(a) {
+  var d = getExactDutyDate(a);
+  return d ? formatDateISO(d) : '';
+}
+
+function syncActiveWeekDutyFromAll() {
+  var currentWeekKey = formatDateISO(STATE.duty.weekStart);
+  var todayWeekKey = formatDateISO(getWeekStart(new Date()));
+  STATE.duty.assignments = (STATE.duty.allAssignments || []).filter(function(a) {
+    return a.week_start === currentWeekKey || (!a.week_start && currentWeekKey === todayWeekKey);
+  });
+}
+
+function commitActiveWeekDutyToAll() {
+  var currentWeekKey = formatDateISO(STATE.duty.weekStart);
+  var todayWeekKey = formatDateISO(getWeekStart(new Date()));
+  STATE.duty.allAssignments = (STATE.duty.allAssignments || []).filter(function(a) {
+    return a.week_start !== currentWeekKey && (a.week_start || currentWeekKey !== todayWeekKey);
+  });
+  (STATE.duty.assignments || []).forEach(function(a) {
+    a.week_start = currentWeekKey;
+    STATE.duty.allAssignments.push(a);
+  });
+}
+
 function renderDuty() {
+  var isMonth = STATE.duty.viewMode !== 'week';
+  var mBtn = $('dutyViewMonthBtn');
+  var wBtn = $('dutyViewWeekBtn');
+  if (mBtn) mBtn.classList.toggle('active', isMonth);
+  if (wBtn) wBtn.classList.toggle('active', !isMonth);
+
+  var monthWrap = $('dutyMonthView');
+  var weekLayout = $('dutyLayout');
+  var monthFilters = $('dutyMonthFilters');
+  var copyPrevBtn = $('dutyCopyPrevBtn');
+  if (monthWrap) monthWrap.classList.toggle('hidden', !isMonth);
+  if (weekLayout) weekLayout.classList.toggle('hidden', isMonth);
+  if (monthFilters) monthFilters.classList.toggle('hidden', !isMonth);
+  if (copyPrevBtn) copyPrevBtn.classList.toggle('hidden', isMonth);
+
+  populateDutyMemberFilter();
   renderDutyWeekNav();
-  renderMemberPool();
-  renderDutyGrid();
+  if (isMonth) {
+    renderDutyMonthView();
+  } else {
+    renderMemberPool();
+    renderDutyGrid();
+  }
   refreshSyncIndicator();
   renderOverviewHub();
 }
 
-// ── Duty Week navigation ──────────────────────────────────
+function setDutyViewMode(mode) {
+  if (mode !== 'month' && mode !== 'week') mode = 'month';
+  if (STATE.duty.viewMode === 'week' && mode === 'month') {
+    commitActiveWeekDutyToAll();
+    if (STATE.duty.editMode) {
+      STATE.duty.editMode = false;
+      $('dutyControls').classList.remove('is-editing');
+      $('dutyLayout').classList.remove('is-editing');
+    }
+  } else if (STATE.duty.viewMode === 'month' && mode === 'week') {
+    syncActiveWeekDutyFromAll();
+  }
+  STATE.duty.viewMode = mode;
+  renderDuty();
+}
+
+function setDutyPeriodFilter(period) {
+  STATE.duty.periodFilter = period || 'all';
+  document.querySelectorAll('#dutyPeriodFilters .period-filter-pill').forEach(function(btn) {
+    btn.classList.toggle('active', btn.dataset.period === STATE.duty.periodFilter);
+  });
+  renderDutyMonthView();
+}
+
+function setDutyMemberFilter(memberName) {
+  STATE.duty.memberFilter = memberName || 'all';
+  renderDutyMonthView();
+}
+
+function populateDutyMemberFilter() {
+  var sel = $('dutyMemberFilterSelect');
+  if (!sel) return;
+  var cur = STATE.duty.memberFilter || 'all';
+  var members = STATE.duty.members || [];
+  sel.innerHTML = '<option value="all">สมาชิกทุกคน (' + members.length + ')</option>' +
+    members.map(function(m) {
+      return '<option value="' + escapeHtml(m.name) + '"' + (m.name === cur ? ' selected' : '') + '>' + escapeHtml(m.name) + '</option>';
+    }).join('');
+  sel.value = cur;
+}
+
+// ── Duty Month / Week navigation ──────────────────────────
 function renderDutyWeekNav() {
   var lbl = $('dutyWeekRangeLabel');
   if (!lbl) return;
-  var start = STATE.duty.weekStart;
-  var end = addDays(start, 6);
-  lbl.textContent = formatDateShort(start) + ' – ' + formatDateShort(end) + ' ' + end.getFullYear();
   var todayBtn = $('dutyTodayBtn');
+
+  if (STATE.duty.viewMode !== 'week') {
+    var mDate = STATE.duty.monthDate || new Date();
+    var now = new Date();
+    lbl.textContent = formatThaiMonthYear(mDate);
+    var isCurMonth = mDate.getFullYear() === now.getFullYear() && mDate.getMonth() === now.getMonth();
+    if (todayBtn) {
+      todayBtn.textContent = 'เดือนนี้';
+      todayBtn.classList.toggle('btn-primary', isCurMonth);
+      todayBtn.classList.toggle('btn-secondary', !isCurMonth);
+    }
+    return;
+  }
+
+  var start = STATE.duty.weekStart;
+  lbl.textContent = formatThaiWeekRange(start);
   var isCurrent = formatDateISO(start) === formatDateISO(getWeekStart(new Date()));
   if (todayBtn) {
+    todayBtn.textContent = 'สัปดาห์นี้';
     todayBtn.classList.toggle('btn-primary', isCurrent);
     todayBtn.classList.toggle('btn-secondary', !isCurrent);
   }
 }
 
+function prevDutyPeriod() {
+  if (STATE.duty.viewMode !== 'week') {
+    var d = STATE.duty.monthDate || new Date();
+    STATE.duty.monthDate = new Date(d.getFullYear(), d.getMonth() - 1, 1);
+    renderDuty();
+  } else {
+    prevDutyWeek();
+  }
+}
+
+function nextDutyPeriod() {
+  if (STATE.duty.viewMode !== 'week') {
+    var d = STATE.duty.monthDate || new Date();
+    STATE.duty.monthDate = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+    renderDuty();
+  } else {
+    nextDutyWeek();
+  }
+}
+
+function todayDutyPeriod() {
+  if (STATE.duty.viewMode !== 'week') {
+    var now = new Date();
+    STATE.duty.monthDate = new Date(now.getFullYear(), now.getMonth(), 1);
+    renderDuty();
+  } else {
+    todayDutyWeek();
+  }
+}
+
 function switchDutyWeek(newWeekStart) {
-  var oldWeekKey = formatDateISO(STATE.duty.weekStart);
-  STATE.duty.allAssignments = (STATE.duty.allAssignments || []).filter(function(a) {
-    return a.week_start !== oldWeekKey && (a.week_start || oldWeekKey !== formatDateISO(getWeekStart(new Date())));
-  });
-  (STATE.duty.assignments || []).forEach(function(a) {
-    a.week_start = oldWeekKey;
-    STATE.duty.allAssignments.push(a);
-  });
-
+  commitActiveWeekDutyToAll();
   STATE.duty.weekStart = newWeekStart;
-  var newWeekKey = formatDateISO(newWeekStart);
-  STATE.duty.assignments = STATE.duty.allAssignments.filter(function(a) {
-    return a.week_start === newWeekKey || (!a.week_start && newWeekKey === formatDateISO(getWeekStart(new Date())));
-  });
-
+  syncActiveWeekDutyFromAll();
   renderDutyWeekNav();
   renderDuty();
 }
@@ -6272,6 +6602,286 @@ function nextDutyWeek() {
 
 function todayDutyWeek() {
   switchDutyWeek(getWeekStart(new Date()));
+}
+
+// ── Monthly Duty Calendar grouped by Period (ตอนเช้า / ตอนบ่าย / ตอนเย็น) ──
+function renderDutyMonthView() {
+  var wrap = $('dutyMonthGridWrap');
+  if (!wrap) return;
+
+  var mDate = STATE.duty.monthDate || new Date();
+  var year = mDate.getFullYear();
+  var month = mDate.getMonth();
+  var firstOfMonth = new Date(year, month, 1);
+  var lastOfMonth  = new Date(year, month + 1, 0);
+  var gridStart = getWeekStart(firstOfMonth);
+  var gridEnd   = addDays(getWeekStart(lastOfMonth), 6);
+  var todayISO  = formatDateISO(new Date());
+
+  var allDuty = getEffectiveAllDuty();
+  var dayMap = {};
+  allDuty.forEach(function(a) {
+    var iso = getExactDutyDateISO(a);
+    if (!iso) return;
+    (dayMap[iso] = dayMap[iso] || []).push(a);
+  });
+  Object.keys(dayMap).forEach(function(k) {
+    dayMap[k].sort(function(a, b) {
+      return timeToMin(a.start) - timeToMin(b.start) || (a.person || '').localeCompare(b.person || '');
+    });
+  });
+
+  var pFilter = STATE.duty.periodFilter || 'all';
+  var mFilter = STATE.duty.memberFilter || 'all';
+
+  var html = '<div class="cm-calendar-card">';
+  html += '<div class="cm-weekdays">';
+  ['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.', 'อา.'].forEach(function(d, idx) {
+    html += '<div class="cm-weekday' + (idx >= 5 ? ' weekend' : '') + '">' + d + '</div>';
+  });
+  html += '</div>';
+
+  for (var wkMon = new Date(gridStart); wkMon <= gridEnd; wkMon = addDays(wkMon, 7)) {
+    html += '<div class="cm-week-block"><div class="cm-week-row">';
+    for (var i = 0; i < 7; i++) {
+      var dObj = addDays(wkMon, i);
+      var iso = formatDateISO(dObj);
+      var isOtherMonth = dObj.getMonth() !== month;
+      var isToday = iso === todayISO;
+
+      var items = (dayMap[iso] || []).filter(function(a) {
+        if (pFilter !== 'all' && getClassPeriod(a.start).key !== pFilter) return false;
+        if (mFilter !== 'all' && a.person !== mFilter) return false;
+        return true;
+      });
+
+      var dayNumLabel = dObj.getDate() + (isOtherMonth || dObj.getDate() === 1 ? ' ' + THAI_MONTHS_SHORT[dObj.getMonth()] : '');
+
+      html += '<div class="cm-cell' +
+        (isOtherMonth ? ' other-month' : '') +
+        (isToday ? ' is-today' : '') +
+        (items.length > 0 ? ' has-classes' : '') +
+        '" onclick="openDutyDayModal(' + arg(iso) + ')">';
+
+      html += '<div class="cm-cell-head">' +
+        '<span class="cm-day-num' + (isToday ? ' today' : '') + (i >= 5 ? ' weekend' : '') + '">' + escapeHtml(dayNumLabel) + '</span>' +
+        (items.length > 0 ? '<span class="dm-count-pill">' + items.length + '</span>' : '') +
+      '</div>';
+
+      if (items.length > 0) {
+        html += '<div class="cm-periods-list">';
+        ['morning', 'afternoon', 'evening'].forEach(function(pKey) {
+          var pItems = items.filter(function(a) { return getClassPeriod(a.start).key === pKey; });
+          pItems.forEach(function(a) {
+            var pInfo = getClassPeriod(a.start);
+            var col = memberColor(a.person);
+            html += '<div class="cm-period-chip period-' + pInfo.key + '" ' +
+              'style="--chip-color:' + escapeHtml(col) + '" ' +
+              'title="' + escapeHtml(pInfo.fullLabel + ' ' + a.start + '–' + a.end + ' • ' + a.person + (a.duty_name ? ' (' + a.duty_name + ')' : '')) + '">' +
+              '<span class="cm-p-tag ' + pInfo.key + '">' + pInfo.label + '</span>' +
+              '<span class="cm-p-code">' + escapeHtml(a.person) + '</span>' +
+              '<span class="cm-p-time">' + escapeHtml(a.start) + '</span>' +
+            '</div>';
+          });
+        });
+        html += '</div>';
+      }
+
+      html += '</div>';
+    }
+    html += '</div></div>';
+  }
+
+  html += '</div>';
+  wrap.innerHTML = html;
+}
+
+// ── Day Duty Pop-up Modal (แสดงเป็นตอน: เช้า / บ่าย / เย็น) ──
+function openDutyDayModal(isoDate) {
+  if (!isoDate) return;
+  STATE.duty.dayModalDate = isoDate;
+  var dObj = parseDateISO(isoDate);
+  var allDuty = getEffectiveAllDuty();
+  var dayDuties = allDuty.filter(function(a) {
+    return getExactDutyDateISO(a) === isoDate;
+  }).sort(function(a, b) {
+    return timeToMin(a.start) - timeToMin(b.start) || (a.person || '').localeCompare(b.person || '');
+  });
+
+  var titleEl = $('dutyDayModalTitle');
+  var subEl = $('dutyDayModalSub');
+  var contentEl = $('dutyDayModalContent');
+
+  if (titleEl) titleEl.textContent = formatThaiDateFull(dObj);
+  if (subEl) {
+    subEl.textContent = dayDuties.length > 0
+      ? 'ทั้งหมด ' + dayDuties.length + ' เวรในวันนี้ (เรียงตามตอน)'
+      : 'ยังไม่มีเวรที่จัดไว้ในวันนี้';
+  }
+
+  if (contentEl) {
+    if (dayDuties.length === 0) {
+      var quickSlotBtns = (STATE.duty.slots || []).map(function(sl) {
+        var pInfo = getClassPeriod(sl.start);
+        return '<button type="button" class="btn btn-sm btn-secondary" onclick="openAddDutyModalFromDay(' + arg(slotKey(sl)) + ')">' +
+          '<i class="fi ' + pInfo.icon + '"></i> เพิ่ม' + pInfo.fullLabel + ' (' + sl.start + '–' + sl.end + ')' +
+        '</button>';
+      }).join('');
+      contentEl.innerHTML =
+        '<div class="empty-state" style="padding: 28px 14px;">' +
+          '<div class="empty-icon"><i class="fi fi-rr-shield-check"></i></div>' +
+          '<div class="empty-title">ไม่มีตารางเวรในวันนี้</div>' +
+          '<div class="empty-sub">เลือกช่วงเวลาด้านล่างเพื่อเพิ่มผู้รับผิดชอบเวรทันที</div>' +
+          '<div class="period-preset-row" style="justify-content:center; margin-top: 14px;">' +
+            (quickSlotBtns || '<button type="button" class="btn btn-sm btn-primary" onclick="openAddDutyModalFromDay()"><i class="fi fi-rr-plus"></i> เพิ่มเวรวันนี้</button>') +
+          '</div>' +
+        '</div>';
+    } else {
+      var periodsMeta = [
+        { key: 'morning',   title: 'ตอนเช้า',   range: 'ก่อน 12:00',       icon: 'fi-rr-sun' },
+        { key: 'afternoon', title: 'ตอนบ่าย',   range: '12:00 – 17:00',    icon: 'fi-rr-cloud-sun' },
+        { key: 'evening',   title: 'ตอนเย็น',   range: '17:00 เป็นต้นไป',  icon: 'fi-rr-moon-stars' }
+      ];
+      var html = '';
+      periodsMeta.forEach(function(pm) {
+        var pItems = dayDuties.filter(function(a) { return getClassPeriod(a.start).key === pm.key; });
+        if (pItems.length === 0) return;
+        var matchingSlot = (STATE.duty.slots || []).find(function(sl) { return getClassPeriod(sl.start).key === pm.key; });
+        var addSlotArg = matchingSlot ? arg(slotKey(matchingSlot)) : '';
+
+        html += '<div class="class-day-period-group period-' + pm.key + '">' +
+          '<div class="cdpg-header">' +
+            '<span class="cdpg-title"><i class="fi ' + pm.icon + '"></i> ' + pm.title + ' <small>(' + pm.range + ')</small></span>' +
+            '<button type="button" class="btn btn-secondary btn-sm cdpg-add-btn" onclick="openAddDutyModalFromDay(' + addSlotArg + ')"><i class="fi fi-rr-plus"></i> เพิ่ม' + pm.title + '</button>' +
+          '</div>' +
+          '<div class="cdpg-list">' +
+            pItems.map(function(a) {
+              var col = memberColor(a.person);
+              return '<div class="class-day-card" style="border-left-color:' + escapeHtml(col) + '" onclick="openDutyModal(' + arg(a.id) + ')">' +
+                '<div class="cdc-top">' +
+                  '<div class="cdc-badges">' +
+                    '<span class="cdc-code" style="background:' + escapeHtml(col) + '"><i class="fi fi-rr-user"></i> ' + escapeHtml(a.person) + '</span>' +
+                    '<span class="cdc-time"><i class="fi fi-rr-clock"></i> ' + escapeHtml(a.start + ' – ' + a.end) + '</span>' +
+                  '</div>' +
+                  '<div class="action-dropdown" onclick="event.stopPropagation()">' +
+                    '<button type="button" class="action-btn menu-trigger" onclick="toggleActionMenu(this, event)" title="จัดการเวรนี้"><i class="fi fi-rr-menu-dots-vertical"></i></button>' +
+                    '<div class="action-menu align-right">' +
+                      '<button type="button" class="action-menu-item" onclick="closeAllActionMenus(); openDutyModal(' + arg(a.id) + ')"><i class="fi fi-rr-pencil"></i> แก้ไขเวร</button>' +
+                      '<div class="action-menu-divider"></div>' +
+                      '<button type="button" class="action-menu-item danger" onclick="closeAllActionMenus(); confirmDeleteDuty(' + arg(a.id) + ')"><i class="fi fi-rr-trash"></i> ลบเวรนี้</button>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+                (a.duty_name ? '<div class="cdc-topic">' + escapeHtml(a.duty_name) + '</div>' : '') +
+                (a.notes ? '<div class="cdc-notes"><i class="fi fi-rr-notebook"></i> ' + escapeHtml(a.notes) + '</div>' : '') +
+              '</div>';
+            }).join('') +
+          '</div>' +
+        '</div>';
+      });
+      contentEl.innerHTML = html;
+    }
+  }
+
+  var modal = $('dutyDayModal');
+  if (modal) {
+    modal.classList.remove('hidden');
+    syncModalScrollLock();
+  }
+}
+
+function closeDutyDayModal() {
+  var m = $('dutyDayModal');
+  if (m) {
+    m.classList.add('hidden');
+    syncModalScrollLock();
+  }
+}
+
+function openAddDutyModalFromDay(defaultSlotKey) {
+  var iso = STATE.duty.dayModalDate || formatDateISO(new Date());
+  closeDutyDayModal();
+  openAddDutyModal(iso, defaultSlotKey);
+}
+
+// ── Manage Duty Members & Time Slots Pop-up ───────────────
+function openManageDutyModal() {
+  renderManageDutyModal();
+  var m = $('manageDutyModal');
+  if (m) {
+    m.classList.remove('hidden');
+    syncModalScrollLock();
+  }
+}
+
+function closeManageDutyModal() {
+  var m = $('manageDutyModal');
+  if (m) {
+    m.classList.add('hidden');
+    syncModalScrollLock();
+  }
+}
+
+function renderManageDutyModal() {
+  var mList = $('manageDutyMembersList');
+  var sList = $('manageDutySlotsList');
+  var allDuty = getEffectiveAllDuty();
+
+  if (mList) {
+    var members = STATE.duty.members || [];
+    if (members.length === 0) {
+      mList.innerHTML = '<div class="pool-empty">ยังไม่มีรายชื่อสมาชิก</div>';
+    } else {
+      mList.innerHTML = members.map(function(m) {
+        var count = allDuty.filter(function(a) { return a.person === m.name; }).length;
+        return '<div class="manage-subj-row">' +
+          '<span class="msr-dot" style="background:' + escapeHtml(m.color || '#6366f1') + '"></span>' +
+          '<div class="msr-info">' +
+            '<div class="msr-code">' + escapeHtml(m.name) + '</div>' +
+            '<div class="msr-name">ทั้งหมด ' + count + ' เวร</div>' +
+          '</div>' +
+          '<button type="button" class="action-btn delete" onclick="removeMember(' + arg(m.name) + ')" title="ลบสมาชิก"><i class="fi fi-rr-trash"></i></button>' +
+        '</div>';
+      }).join('');
+    }
+  }
+
+  if (sList) {
+    var slots = STATE.duty.slots || [];
+    if (slots.length === 0) {
+      sList.innerHTML = '<div class="pool-empty">ยังไม่มีช่วงเวลาเวร</div>';
+    } else {
+      sList.innerHTML = slots.map(function(s) {
+        var pInfo = getClassPeriod(s.start);
+        return '<div class="manage-subj-row">' +
+          '<span class="cm-p-tag ' + pInfo.key + '">' + pInfo.label + '</span>' +
+          '<div class="msr-info">' +
+            '<div class="msr-code">' + escapeHtml(s.start + ' – ' + s.end) + '</div>' +
+            '<div class="msr-name">' + escapeHtml(pInfo.fullLabel) + '</div>' +
+          '</div>' +
+          '<button type="button" class="action-btn delete" onclick="removeTimeSlot(' + arg(s.start) + ',' + arg(s.end) + ')" title="ลบช่วงเวลานี้"><i class="fi fi-rr-trash"></i></button>' +
+        '</div>';
+      }).join('');
+    }
+  }
+}
+
+function addMemberFromPopup() {
+  var inp = $('popupMemberNameInput');
+  if (!inp) return;
+  var name = inp.value.trim();
+  if (!name) { showWarning('กรุณากรอกชื่อสมาชิก'); return; }
+  var exists = (STATE.duty.members || []).some(function(m) { return m.name.toLowerCase() === name.toLowerCase(); });
+  if (exists) { showWarning('มีรายชื่อนี้อยู่แล้ว'); return; }
+
+  var used = STATE.duty.members.map(function(m) { return m.color; });
+  var color = CONFIG.COLORS.find(function(c) { return used.indexOf(c) === -1; }) ||
+              CONFIG.COLORS[STATE.duty.members.length % CONFIG.COLORS.length];
+  STATE.duty.members.push({ name: name, color: color });
+  inp.value = '';
+  renderDuty();
+  renderManageDutyModal();
+  saveDutyDirect('เพิ่มสมาชิกเรียบร้อย!');
 }
 
 function copyFromPrevDutyWeek() {
@@ -6340,16 +6950,22 @@ function memberColor(name) {
   return m ? m.color : '#64748b';
 }
 
-// ── Edit / View mode ──────────────────────────────────────
+// ── Edit / View mode (Week Drag & Drop) ───────────────────
 function toggleDutyEditMode() {
+  if (!STATE.duty.editMode && STATE.duty.viewMode !== 'week') {
+    STATE.duty.viewMode = 'week';
+    syncActiveWeekDutyFromAll();
+  }
   STATE.duty.editMode = !STATE.duty.editMode;
   clearSelections();
   $('dutyControls').classList.toggle('is-editing', STATE.duty.editMode);
   $('dutyLayout').classList.toggle('is-editing', STATE.duty.editMode);
   var btn = $('dutyEditToggleBtn');
-  btn.innerHTML = STATE.duty.editMode ? '<i class="fi fi-rr-check"></i> View rota' : '<i class="fi fi-rr-pencil"></i> Edit rota';
-  btn.classList.toggle('btn-primary', STATE.duty.editMode);
-  btn.classList.toggle('btn-secondary', !STATE.duty.editMode);
+  if (btn) {
+    btn.innerHTML = STATE.duty.editMode
+      ? '<i class="fi fi-rr-check"></i> ออกจากโหมดจัดเวรสัปดาห์'
+      : '<i class="fi fi-rr-pencil"></i> โหมดจัดเวรสัปดาห์ (ลากวาง)';
+  }
   renderDuty();
 }
 
@@ -6395,36 +7011,43 @@ function addMember() {
 }
 
 function removeMember(name) {
-  var count = STATE.duty.assignments.filter(function(a) { return a.person === name; }).length;
-  confirmDialog('Remove ' + name + '?',
-    count ? ('Their ' + count + ' duty assignment(s) will be removed too.') : 'This member has no assignments.',
-    'Remove').then(function(ok) {
+  var allDuty = getEffectiveAllDuty();
+  var count = allDuty.filter(function(a) { return a.person === name; }).length;
+  confirmDialog('ลบรายชื่อ ' + name + '?',
+    count ? ('รายการเวรทั้งหมด ' + count + ' เวรของบุคคลนี้จะถูกลบไปด้วย') : 'บุคคลนี้ยังไม่มีรายการเวร',
+    'ลบรายชื่อ').then(function(ok) {
     if (!ok) return;
+    commitActiveWeekDutyToAll();
     STATE.duty.members = STATE.duty.members.filter(function(m) { return m.name !== name; });
-    STATE.duty.assignments = STATE.duty.assignments.filter(function(a) { return a.person !== name; });
+    STATE.duty.allAssignments = STATE.duty.allAssignments.filter(function(a) { return a.person !== name; });
+    syncActiveWeekDutyFromAll();
+    if (STATE.duty.memberFilter === name) STATE.duty.memberFilter = 'all';
     clearSelections();
-    setDutyDirty(true);
     renderDuty();
+    renderManageDutyModal();
+    if (!STATE.duty.editMode) saveDutyDirect('ลบรายชื่อสมาชิกเรียบร้อย!');
+    else setDutyDirty(true);
   });
 }
 
 // ── Time slots ────────────────────────────────────────────
 function addTimeSlot() {
   Swal.fire({
-    title: 'Add time slot',
+    title: 'เพิ่มช่วงเวลาเวร',
     html: '<div class="swal-time-row">' +
-            '<label>Start<input id="slotStartInput" type="time" class="swal2-input" value="08:00"></label>' +
-            '<label>End<input id="slotEndInput" type="time" class="swal2-input" value="12:00"></label>' +
+            '<label>เวลาเริ่ม<input id="slotStartInput" type="time" class="swal2-input" value="08:00"></label>' +
+            '<label>เวลาสิ้นสุด<input id="slotEndInput" type="time" class="swal2-input" value="12:00"></label>' +
           '</div>',
     showCancelButton: true,
-    confirmButtonText: 'Add slot',
+    confirmButtonText: 'เพิ่มช่วงเวลา',
+    cancelButtonText: 'ยกเลิก',
     focusConfirm: false,
     preConfirm: function() {
       var s = $('slotStartInput').value, e = $('slotEndInput').value;
-      if (!s || !e) { Swal.showValidationMessage('Start and end times are required'); return false; }
-      if (timeToMin(e) <= timeToMin(s)) { Swal.showValidationMessage('End time must be after start time'); return false; }
+      if (!s || !e) { Swal.showValidationMessage('กรุณาระบุเวลาเริ่มและสิ้นสุด'); return false; }
+      if (timeToMin(e) <= timeToMin(s)) { Swal.showValidationMessage('เวลาสิ้นสุดต้องมากกว่าเวลาเริ่ม'); return false; }
       if (STATE.duty.slots.some(function(x) { return x.start === s && x.end === e; })) {
-        Swal.showValidationMessage('That time slot already exists'); return false;
+        Swal.showValidationMessage('มีช่วงเวลานี้อยู่แล้ว'); return false;
       }
       return { start: s, end: e };
     }
@@ -6432,22 +7055,29 @@ function addTimeSlot() {
     if (!r.isConfirmed || !r.value) return;
     STATE.duty.slots.push(r.value);
     sortSlots(STATE.duty.slots);
-    setDutyDirty(true);
     renderDuty();
+    renderManageDutyModal();
+    if (!STATE.duty.editMode) saveDutyDirect('เพิ่มช่วงเวลาเวรเรียบร้อย!');
+    else setDutyDirty(true);
   });
 }
 
 function removeTimeSlot(start, end) {
-  var count = STATE.duty.assignments.filter(function(a) { return a.start === start && a.end === end; }).length;
-  confirmDialog('Remove slot ' + start + ' – ' + end + '?',
-    count ? (count + ' assignment(s) in this slot will be removed too.') : 'This slot is empty.',
-    'Remove').then(function(ok) {
+  var allDuty = getEffectiveAllDuty();
+  var count = allDuty.filter(function(a) { return a.start === start && a.end === end; }).length;
+  confirmDialog('ลบช่วงเวลา ' + start + ' – ' + end + '?',
+    count ? ('รายการเวร ' + count + ' รายการในช่วงเวลานี้จะถูกลบไปด้วย') : 'ยังไม่มีเวรในช่วงเวลานี้',
+    'ลบช่วงเวลา').then(function(ok) {
     if (!ok) return;
+    commitActiveWeekDutyToAll();
     STATE.duty.slots = STATE.duty.slots.filter(function(s) { return !(s.start === start && s.end === end); });
-    STATE.duty.assignments = STATE.duty.assignments.filter(function(a) { return !(a.start === start && a.end === end); });
+    STATE.duty.allAssignments = STATE.duty.allAssignments.filter(function(a) { return !(a.start === start && a.end === end); });
+    syncActiveWeekDutyFromAll();
     clearSelections();
-    setDutyDirty(true);
     renderDuty();
+    renderManageDutyModal();
+    if (!STATE.duty.editMode) saveDutyDirect('ลบช่วงเวลาเวรเรียบร้อย!');
+    else setDutyDirty(true);
   });
 }
 
@@ -6652,104 +7282,217 @@ function onDutyClick(e) {
   }
 }
 
-// ── Assignment modal ──────────────────────────────────────
-function openDutyModal(id) {
-  var a = STATE.duty.assignments.find(function(x) { return x.id === id; });
-  if (!a) return;
-  $('dutyEditId').value = id;
-
-  // Populate person dropdown
+// ── Assignment modal (Add / Edit / Delete on ANY Date) ────
+function populateDutyModalSelects(selectedPerson, selectedSlotKey) {
   var pSel = $('dutyPersonSelect');
   if (pSel) {
-    pSel.innerHTML = (STATE.duty.members || []).map(function(m) {
-      return '<option value="' + escapeHtml(m.name) + '"' + (m.name === a.person ? ' selected' : '') + '>' + escapeHtml(m.name) + '</option>';
+    var members = STATE.duty.members || [];
+    pSel.innerHTML = members.map(function(m) {
+      return '<option value="' + escapeHtml(m.name) + '"' + (m.name === selectedPerson ? ' selected' : '') + '>' + escapeHtml(m.name) + '</option>';
     }).join('');
-    if (!pSel.value && a.person) {
-      pSel.innerHTML += '<option value="' + escapeHtml(a.person) + '" selected>' + escapeHtml(a.person) + '</option>';
+    if (selectedPerson && !members.some(function(m) { return m.name === selectedPerson; })) {
+      pSel.innerHTML += '<option value="' + escapeHtml(selectedPerson) + '" selected>' + escapeHtml(selectedPerson) + '</option>';
     }
+    pSel.value = selectedPerson || (members[0] ? members[0].name : '');
   }
 
-  // Populate day dropdown with dates
-  var dSel = $('dutyDaySelect');
-  if (dSel) {
-    dSel.innerHTML = CONFIG.DUTY_DAYS.map(function(d, idx) {
-      var dayDate = addDays(STATE.duty.weekStart, idx);
-      var dateLabel = d + ' (' + dayDate.getDate() + ' ' + dayDate.toLocaleDateString('en-GB', { month: 'short' }) + ')';
-      return '<option value="' + d + '"' + (d === a.day ? ' selected' : '') + '>' + dateLabel + '</option>';
-    }).join('');
-  }
-
-  // Populate slot dropdown
   var sSel = $('dutySlotSelect');
   if (sSel) {
-    var curSlotVal = a.start + '-' + a.end;
-    var hasCurSlot = (STATE.duty.slots || []).some(function(s) { return s.start === a.start && s.end === a.end; });
-    var slotOptions = (STATE.duty.slots || []).map(function(s) {
-      var val = s.start + '-' + s.end;
-      return '<option value="' + val + '"' + (val === curSlotVal ? ' selected' : '') + '>' + s.start + ' – ' + s.end + '</option>';
+    var slots = STATE.duty.slots || [];
+    var hasCur = selectedSlotKey && slots.some(function(s) { return slotKey(s) === selectedSlotKey; });
+    var opts = slots.map(function(s) {
+      var val = slotKey(s);
+      var pInfo = getClassPeriod(s.start);
+      return '<option value="' + val + '"' + (val === selectedSlotKey ? ' selected' : '') + '>' +
+        pInfo.fullLabel + ' • ' + s.start + ' – ' + s.end + '</option>';
     });
-    if (!hasCurSlot && a.start && a.end) {
-      slotOptions.unshift('<option value="' + curSlotVal + '" selected>' + a.start + ' – ' + a.end + '</option>');
+    if (selectedSlotKey && !hasCur) {
+      var pts = selectedSlotKey.split('-');
+      opts.unshift('<option value="' + escapeHtml(selectedSlotKey) + '" selected>' + pts[0] + ' – ' + pts[1] + '</option>');
     }
-    sSel.innerHTML = slotOptions.join('');
+    sSel.innerHTML = opts.join('');
+    sSel.value = selectedSlotKey || (slots[0] ? slotKey(slots[0]) : '');
   }
+}
 
+function openAddDutyModal(isoDate, defaultSlotKey) {
+  closeDutyDayModal();
+  if (!STATE.duty.members || STATE.duty.members.length === 0) {
+    showWarning('ยังไม่มีรายชื่อสมาชิก', 'กรุณาเพิ่มสมาชิกใน "จัดการสมาชิก & ช่วงเวลาเวร" ก่อนครับ');
+    openManageDutyModal();
+    return;
+  }
+  if (!STATE.duty.slots || STATE.duty.slots.length === 0) {
+    STATE.duty.slots = CONFIG.DUTY_DEFAULT_SLOTS.map(function(s) { return { start: s.start, end: s.end }; });
+  }
+  var targetISO = (isoDate && /^\d{4}-\d{2}-\d{2}$/.test(isoDate)) ? isoDate : formatDateISO(new Date());
+  if ($('dutyModalTitle')) $('dutyModalTitle').innerHTML = '<i class="fi fi-rr-plus"></i> เพิ่มตารางเวรใหม่';
+  $('dutyEditId').value = '';
+  populateDutyModalSelects(STATE.duty.members[0].name, defaultSlotKey || slotKey(STATE.duty.slots[0]));
+  if ($('dutyDateInput')) $('dutyDateInput').value = targetISO;
+  $('dutyNameInput').value = '';
+  $('dutyNotesInput').value = '';
+  if ($('dutyDeleteBtn')) $('dutyDeleteBtn').classList.add('hidden');
+  $('dutyModal').classList.remove('hidden');
+  syncModalScrollLock();
+}
+
+function openDutyModal(id) {
+  closeDutyDayModal();
+  var allDuty = getEffectiveAllDuty();
+  var a = allDuty.find(function(x) { return x.id === id; });
+  if (!a) return;
+
+  if ($('dutyModalTitle')) $('dutyModalTitle').innerHTML = '<i class="fi fi-rr-shield-check"></i> แก้ไขรายละเอียดเวร';
+  $('dutyEditId').value = id;
+  populateDutyModalSelects(a.person, a.start + '-' + a.end);
+  if ($('dutyDateInput')) $('dutyDateInput').value = getExactDutyDateISO(a) || formatDateISO(new Date());
   $('dutyNameInput').value = a.duty_name || '';
   $('dutyNotesInput').value = a.notes || '';
+  if ($('dutyDeleteBtn')) $('dutyDeleteBtn').classList.remove('hidden');
   $('dutyModal').classList.remove('hidden');
-  setTimeout(function() { $('dutyNameInput').focus(); }, 100);
+  syncModalScrollLock();
 }
 
 function closeDutyModal() {
   var m = $('dutyModal');
-  if (m) m.classList.add('hidden');
+  if (m) {
+    m.classList.add('hidden');
+    syncModalScrollLock();
+  }
+}
+
+function findDutyConflictByDate(person, isoDate, start, end, ignoreId) {
+  var allDuty = getEffectiveAllDuty();
+  return allDuty.find(function(a) {
+    return a.id !== ignoreId && a.person === person && getExactDutyDateISO(a) === isoDate && timesOverlap(a.start, a.end, start, end);
+  }) || null;
+}
+
+function saveDutyDirect(toastMsg, callback) {
+  commitActiveWeekDutyToAll();
+  var fallbackWk = formatDateISO(STATE.duty.weekStart);
+  var payload = {
+    slots: STATE.duty.slots,
+    members: STATE.duty.members,
+    assignments: (STATE.duty.allAssignments || []).map(function(a) {
+      return {
+        week_start: a.week_start || fallbackWk,
+        day: a.day,
+        start: a.start,
+        end: a.end,
+        duty_name: a.duty_name,
+        person: a.person,
+        notes: a.notes
+      };
+    })
+  };
+  runServer('saveDutyData', [JSON.stringify(payload)], function(res) {
+    if (res && res.success) {
+      STATE.duty.dirty = false;
+      refreshSyncIndicator();
+      if (toastMsg) showSuccess(toastMsg);
+    } else if (res && res.error) {
+      showError(res.error);
+    }
+    if (callback) callback();
+  }, function(err) {
+    handleError(err);
+    if (callback) callback();
+  });
 }
 
 function submitDutyModal() {
   var id = $('dutyEditId').value;
-  var a = STATE.duty.assignments.find(function(x) { return x.id === id; });
-  if (!a) { closeDutyModal(); return; }
-
   var pSel = $('dutyPersonSelect');
-  var dSel = $('dutyDaySelect');
   var sSel = $('dutySlotSelect');
+  var dInp = $('dutyDateInput');
 
-  var newPerson = pSel ? pSel.value : a.person;
-  var newDay = dSel ? dSel.value : a.day;
-  var newSlot = sSel ? sSel.value : (a.start + '-' + a.end);
+  var newPerson = pSel ? pSel.value : '';
+  var dateISO = (dInp && dInp.value) || formatDateISO(new Date());
+  var newSlot = sSel ? sSel.value : '';
+  if (!newPerson || !newSlot) { showWarning('กรุณาเลือกผู้รับผิดชอบและช่วงเวลา'); return; }
+
   var parts = newSlot.split('-');
-  var newStart = parts[0];
-  var newEnd = parts[1];
-
+  var newStart = parts[0], newEnd = parts[1];
   var newDutyName = $('dutyNameInput').value.trim();
   var newNotes = $('dutyNotesInput').value.trim();
 
-  // Conflict check if person, day, or slot changed
-  if (newPerson !== a.person || newDay !== a.day || newStart !== a.start || newEnd !== a.end) {
-    var conflict = findDutyConflict(newPerson, newDay, newStart, newEnd, a.id);
-    if (conflict) {
-      warnDutyConflict(newPerson, newDay, conflict);
-      return;
-    }
+  var conflict = findDutyConflictByDate(newPerson, dateISO, newStart, newEnd, id || null);
+  if (conflict) {
+    warnDutyConflict(newPerson, dateISO, conflict);
+    return;
   }
 
-  a.person = newPerson;
-  a.day = newDay;
-  a.start = newStart;
-  a.end = newEnd;
-  a.duty_name = newDutyName;
-  a.notes = newNotes;
+  var dateObj = parseDateISO(dateISO);
+  var weekStartISO = formatDateISO(getWeekStart(dateObj));
+  var dayCode = CONFIG.DUTY_DAYS[(dateObj.getDay() + 6) % 7];
 
-  setDutyDirty(true);
-  renderDuty();
+  commitActiveWeekDutyToAll();
+
+  if (id) {
+    var a = STATE.duty.allAssignments.find(function(x) { return x.id === id; });
+    if (a) {
+      a.week_start = weekStartISO;
+      a.day = dayCode;
+      a.person = newPerson;
+      a.start = newStart;
+      a.end = newEnd;
+      a.duty_name = newDutyName;
+      a.notes = newNotes;
+    }
+  } else {
+    STATE.duty.allAssignments.push({
+      id: newDutyId(),
+      week_start: weekStartISO,
+      day: dayCode,
+      start: newStart,
+      end: newEnd,
+      duty_name: newDutyName,
+      person: newPerson,
+      notes: newNotes
+    });
+  }
+
+  syncActiveWeekDutyFromAll();
   closeDutyModal();
-  showSuccess('Duty assignment updated!');
+  renderDuty();
+
+  if (!STATE.duty.editMode) {
+    saveDutyDirect(id ? 'บันทึกการแก้ไขเวรแล้ว!' : 'เพิ่มตารางเวรเรียบร้อยแล้ว!');
+  } else {
+    setDutyDirty(true);
+    showSuccess(id ? 'อัปเดตเวรแล้ว (อย่าลืมกดบันทึก)' : 'เพิ่มเวรแล้ว (อย่าลืมกดบันทึก)');
+  }
+}
+
+function confirmDeleteDuty(id) {
+  if (!id) return;
+  var allDuty = getEffectiveAllDuty();
+  var a = allDuty.find(function(x) { return x.id === id; });
+  confirmDialog(
+    'ลบรายการเวรนี้?',
+    a ? (a.person + ' (' + a.start + '–' + a.end + (a.duty_name ? ' • ' + a.duty_name : '') + ')') : '',
+    'ลบเวร'
+  ).then(function(ok) {
+    if (!ok) return;
+    commitActiveWeekDutyToAll();
+    STATE.duty.allAssignments = STATE.duty.allAssignments.filter(function(x) { return x.id !== id; });
+    syncActiveWeekDutyFromAll();
+    closeDutyModal();
+    renderDuty();
+    var dm = $('dutyDayModal');
+    if (dm && !dm.classList.contains('hidden') && STATE.duty.dayModalDate) {
+      openDutyDayModal(STATE.duty.dayModalDate);
+    }
+    if (!STATE.duty.editMode) saveDutyDirect('ลบรายการเวรเรียบร้อยแล้ว!');
+    else setDutyDirty(true);
+  });
 }
 
 function removeDutyFromModal() {
   var id = $('dutyEditId').value;
-  closeDutyModal();
-  removeAssignment(id);
+  if (id) confirmDeleteDuty(id);
 }
 
 // ── Save ──────────────────────────────────────────────────
@@ -6808,7 +7551,8 @@ function captureDutyCanvas() {
   if (typeof html2canvas === 'undefined') {
     return Promise.reject(new Error('The image library could not be loaded. Check your connection.'));
   }
-  var grid = $('dutyGrid');
+  var grid = (STATE.duty.viewMode !== 'week') ? $('dutyMonthGridWrap') : $('dutyGrid');
+  if (!grid) return Promise.reject(new Error('Duty rota element not found.'));
   var bg = getComputedStyle(document.documentElement).getPropertyValue('--bg-primary').trim() || '#0f172a';
   grid.classList.add('exporting');
   return html2canvas(grid, { backgroundColor: bg, scale: 2, useCORS: true }).then(function(canvas) {
@@ -7099,10 +7843,12 @@ function renderClassModule() {
   var weekLayout = $('classLayout');
   var periodFilters = $('classPeriodFilters');
   var copyPrevBtn = $('classCopyPrevBtn');
+  var weekExamBanner = $('classWeekExamBanner');
   if (monthWrap) monthWrap.classList.toggle('hidden', !isMonth);
   if (weekLayout) weekLayout.classList.toggle('hidden', isMonth);
   if (periodFilters) periodFilters.classList.toggle('hidden', !isMonth);
   if (copyPrevBtn) copyPrevBtn.classList.toggle('hidden', isMonth);
+  if (weekExamBanner && isMonth) weekExamBanner.classList.add('hidden');
 
   renderClassWeekNav();
   if (isMonth) {
@@ -7624,6 +8370,21 @@ function renderTimetable() {
   var grid = $('timetable');
   if (!grid) return;
 
+  // Show Exam Week banner if the displayed week has exam(s)
+  var weekBanner = $('classWeekExamBanner');
+  if (weekBanner) {
+    var wkExams = (STATE.classes || []).filter(isExamClass);
+    if (wkExams.length > 0 && STATE.classViewMode === 'week') {
+      weekBanner.classList.remove('hidden');
+      weekBanner.innerHTML = '<i class="fi fi-rr-flame"></i> <strong>สัปดาห์สอบ</strong> ' +
+        '<span>(' + escapeHtml(formatThaiWeekRange(STATE.classWeekStart)) + ' • ' + wkExams.length + ' วิชาที่สอบ: ' +
+        wkExams.map(function(e) { return escapeHtml(e.subject_code + ' ' + e.subject_name); }).join(', ') + ')</span>';
+    } else {
+      weekBanner.classList.add('hidden');
+      weekBanner.innerHTML = '';
+    }
+  }
+
   // Dynamic visible hours based on the placed classes
   var valid = STATE.classes.filter(function(c) { return parseTimeToDecimal(c.end_time) > parseTimeToDecimal(c.start_time); });
   if (valid.length > 0) {
@@ -7680,11 +8441,13 @@ function buildClassBlock(cls) {
   var sel = STATE.classSelected && STATE.classSelected.type === 'block' && STATE.classSelected.id === cls.id;
 
   var badges = [];
+  var examFlag = isExamClass(cls);
+  if (examFlag) badges.push('<span class="cb-badge cb-exam-badge" title="Exam"><i class="fi fi-rr-flame"></i> สอบ</span>');
   if (cls.slide_url) badges.push('<span class="cb-badge" title="Slides attached"><i class="fi fi-rr-file-pdf"></i></span>');
   if (cls.meeting_url) badges.push('<span class="cb-badge" title="Online link attached"><i class="fi fi-rr-video-camera-alt"></i></span>');
   if (cls.session_notes) badges.push('<span class="cb-badge" title="' + escapeHtml(cls.session_notes) + '"><i class="fi fi-rr-notebook"></i></span>');
 
-  return '<div class="class-block' + (sel ? ' touch-selected' : '') + '" ' +
+  return '<div class="class-block' + (sel ? ' touch-selected' : '') + (examFlag ? ' is-exam-block' : '') + '" ' +
     (STATE.isTimetableEditMode ? 'draggable="true" ' : '') +
     'data-class-id="' + escapeHtml(cls.id) + '" style="left:' + left + '%; width:' + width + '%; background:' + escapeHtml(cls.color || '#6366f1') + ';">' +
     '<div class="cb-line cb-code">' + escapeHtml(cls.subject_code) + (badges.length ? ' <span class="cb-badges">' + badges.join('') + '</span>' : '') + '</div>' +
@@ -10121,7 +10884,7 @@ function renderMatrixFilterPills(allSubjects) {
     '<i class="fi fi-rr-apps"></i> แสดงทุกวิชา (' + allSubjects.length + ')' +
   '</button>' +
   '<button type="button" class="matrix-filter-pill' + (isOnly ? ' active' : '') + '" onclick="setMatrixFilter(true)">' +
-    '<i class="fi fi-rr-crosshairs"></i> แสดงเฉพาะวิชาที่เลือก (' + escapeHtml(selCode) + ')' +
+    '<i class="fi fi-rr-bullseye-pointer"></i> แสดงเฉพาะวิชาที่เลือก (' + escapeHtml(selCode) + ')' +
   '</button>';
   bar.innerHTML = html;
 }

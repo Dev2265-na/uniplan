@@ -5,8 +5,7 @@
 
 /* Google Fonts */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-/* Flaticon UIcons */
-@import url('https://cdn-uicons.flaticon.com/2.6.0/uicons-regular-rounded/css/uicons-regular-rounded.css');
+/* Flaticon UIcons loaded via <link> in index.html <head> */
 
 /* ── CSS Variables ─────────────────────────────────── */
 :root {
@@ -824,8 +823,18 @@ select option, select optgroup,
   padding: 1px 4px;
   font-size: 9px;
 }
+.cb-exam-badge {
+  background: #ef4444;
+  color: #ffffff;
+  font-weight: 800;
+  gap: 3px;
+  padding: 1px 5px;
+}
 .class-block {
   cursor: pointer;
+}
+.class-block.is-exam-block {
+  box-shadow: 0 0 0 2px #ef4444, 0 6px 18px rgba(239, 68, 68, 0.35);
 }
 .session-quick-links {
   display: flex;
@@ -2027,6 +2036,7 @@ html.modal-open, body.modal-open {
   -webkit-overflow-scrolling: touch;
 }
 #classBlockModal { z-index: 1015; }
+#dutyModal       { z-index: 1020; }
 #subjectModal    { z-index: 1025; }
 .menu-host-open  { z-index: 90 !important; position: relative !important; }
 
@@ -2283,6 +2293,9 @@ html.modal-open, body.modal-open {
 }
 .exam-type-name { font-size: 13px; font-weight: 800; color: var(--text-primary); }
 .exam-cd-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: 11px;
   font-weight: 800;
   padding: 3px 8px;
@@ -2581,6 +2594,9 @@ html.modal-open, body.modal-open {
 .cdc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .cdc-badges { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 .cdc-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: 11px;
   font-weight: 800;
   color: #ffffff;
@@ -2636,6 +2652,36 @@ html.modal-open, body.modal-open {
 }
 .exam-flag-toggle input { width: 16px; height: 16px; accent-color: #ef4444; cursor: pointer; }
 
+/* ── MONTHLY DUTY ROTA BY PERIOD ─────────────────── */
+.duty-month-filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.duty-member-filter {
+  width: auto;
+  min-width: 150px;
+  max-width: 210px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 999px;
+}
+.dm-count-pill {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent-light);
+  color: var(--accent-hover);
+  line-height: 1.3;
+  flex-shrink: 0;
+}
+[data-theme="light"] .dm-count-pill {
+  color: var(--accent);
+}
+
 /* ── MOBILE: bottom dock ──────────────────────────── */
 @media (max-width: 900px) {
   .sidebar {
@@ -2679,10 +2725,22 @@ html.modal-open, body.modal-open {
   .eph-cd-num { font-size: 18px; }
   .exam-cards-grid { grid-template-columns: 1fr; gap: 8px; }
 
-  /* Monthly Class Schedule Mobile (0% Horizontal Overflow) */
+  /* Monthly Class & Duty Schedule Mobile (0% Horizontal Overflow) */
   .class-month-legend { font-size: 11px; gap: 6px 10px; }
   .cml-hint { width: 100%; margin-left: 0; }
   .class-period-filters { width: 100%; }
+  .duty-month-filters {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .duty-member-filter {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .dm-count-pill { font-size: 8.5px; padding: 0 4px; }
   .period-filter-pill { font-size: 11px; padding: 4px 8px; }
   .cm-weekday { font-size: 11px; padding: 7px 2px; }
   .cm-exam-week-banner { font-size: 11px; padding: 5px 8px; flex-wrap: wrap; }

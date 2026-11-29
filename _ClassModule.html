@@ -6,11 +6,11 @@
     <div class="toolbar-title">
       <h2><i class="fi fi-rr-calendar-lines"></i> ตารางเรียน</h2>
       <div class="view-toggle" id="classViewToggle">
-        <button type="button" class="active" id="classViewMonthBtn" onclick="setClassViewMode('month')">
-          <i class="fi fi-rr-calendar"></i> เดือน
-        </button>
-        <button type="button" id="classViewWeekBtn" onclick="setClassViewMode('week')">
+        <button type="button" class="active" id="classViewWeekBtn" onclick="setClassViewMode('week')">
           <i class="fi fi-rr-table-columns"></i> สัปดาห์
+        </button>
+        <button type="button" id="classViewMonthBtn" onclick="setClassViewMode('month')">
+          <i class="fi fi-rr-calendar"></i> เดือน
         </button>
       </div>
     </div>
@@ -86,7 +86,7 @@
     </div>
 
     <!-- Period filter pills (shown in Month view) -->
-    <div class="class-period-filters" id="classPeriodFilters">
+    <div class="class-period-filters hidden" id="classPeriodFilters">
       <button type="button" class="period-filter-pill active" data-period="all" onclick="setClassPeriodFilter('all')">ทั้งหมด</button>
       <button type="button" class="period-filter-pill pf-morning" data-period="morning" onclick="setClassPeriodFilter('morning')"><i class="fi fi-rr-sun"></i> ตอนเช้า</button>
       <button type="button" class="period-filter-pill pf-afternoon" data-period="afternoon" onclick="setClassPeriodFilter('afternoon')"><i class="fi fi-rr-cloud-sun"></i> ตอนบ่าย</button>
@@ -96,8 +96,11 @@
   </div>
 </div>
 
-<!-- ── VIEW 1 (DEFAULT): MONTHLY CLASS TIMETABLE BY PERIOD ── -->
-<div class="class-month-view" id="classMonthView">
+<!-- ── WEEKLY EXAM WEEK BANNER (shown when active week has exams) ── -->
+<div class="cm-exam-week-banner hidden" id="classWeekExamBanner" style="border-radius: var(--radius-sm); margin-bottom: 12px;"></div>
+
+<!-- ── VIEW 1: MONTHLY CLASS TIMETABLE BY PERIOD ── -->
+<div class="class-month-view hidden" id="classMonthView">
   <div class="class-month-legend">
     <span class="cml-item"><span class="cm-period-dot morning"></span> ตอนเช้า (08:00–12:00)</span>
     <span class="cml-item"><span class="cm-period-dot afternoon"></span> ตอนบ่าย (12:00–17:00)</span>
@@ -108,8 +111,8 @@
   <div id="classMonthGridWrap"></div>
 </div>
 
-<!-- ── VIEW 2: WEEKLY TIMETABLE + POOL ──────────────────── -->
-<div class="pool-layout hidden" id="classLayout">
+<!-- ── VIEW 2 (DEFAULT): WEEKLY TIMETABLE + POOL ──────────────────── -->
+<div class="pool-layout" id="classLayout">
 
   <!-- Subject Pool (only shown in Week Edit Mode) -->
   <aside class="card pool-card" id="subjectPool">
