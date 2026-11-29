@@ -17,6 +17,10 @@
   <!-- Pseudo-PWA Manifest via Data URI -->
   <link rel="manifest" href="data:application/manifest+json;base64,eyJuYW1lIjoiVW5pUGxhbiIsInNob3J0X25hbWUiOiJVbmlQbGFuIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJzdGFydF91cmwiOiIuIiwiYmFja2dyb3VuZF9jb2xvciI6IiMwZjE3MmEiLCJ0aGVtZV9jb2xvciI6IiM2MzY2ZjEifQ==" />
 
+  <!-- Google Fonts: Inter + Noto Sans Thai (prevents Thai vowel/tone-mark vertical clipping) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" />
   <!-- Flaticon UIcons Regular Rounded (https://www.flaticon.com/) -->
   <link rel="preconnect" href="https://cdn-uicons.flaticon.com" crossorigin />
   <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-regular-rounded/css/uicons-regular-rounded.css" />
@@ -406,10 +410,10 @@
           <span class="ssc-code-pill" id="sdModalCodePill">RAPM 201</span>
           <span class="ssc-credits-pill" id="sdModalCreditsPill">3 หน่วยกิต</span>
           <div style="position: relative; display: inline-block;">
-            <select class="form-input" id="gradeSubjectSelect" onchange="openSubjectDetailModal(this.value)" style="height: 28px; padding: 2px 24px 2px 8px; font-size: 11px; font-weight: 600;"></select>
+            <select class="form-input" id="gradeSubjectSelect" onchange="openSubjectDetailModal(this.value)" style="min-height: 32px; height: auto; padding: 4px 24px 4px 10px; font-size: 11px; font-weight: 600; line-height: 1.5;"></select>
           </div>
         </div>
-        <h2 class="card-title" id="sdModalTitle" style="font-size: 18px; margin: 0; line-height: 1.3;">สรีรวิทยาและบูรณาการสำหรับฉุกเฉินการแพทย์ ๑</h2>
+        <h2 class="card-title" id="sdModalTitle" style="font-size: 18px; margin: 0; line-height: 1.55;">สรีรวิทยาและบูรณาการสำหรับฉุกเฉินการแพทย์ ๑</h2>
       </div>
       <div class="modal-head-actions">
         <button type="button" class="btn btn-secondary btn-icon" onclick="closeSubjectDetailModal()" title="ปิดหน้าต่าง">
