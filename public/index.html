@@ -8273,7 +8273,8 @@ function sendDutyToDiscordPrompt() {
     preConfirm: function() {
       return {
         weekStart: currentWeekKey,
-        member: $('swalDiscordMember').value
+        member: $('swalDiscordMember').value,
+        lang: STATE.lang || 'th'
       };
     }
   }).then(function(result) {
@@ -9963,7 +9964,8 @@ function sendClassesToDiscordPrompt() {
     preConfirm: function() {
       return {
         weekStart: currentWeekKey,
-        subjectCode: $('swalClassDiscordSubject').value
+        subjectCode: $('swalClassDiscordSubject').value,
+        lang: STATE.lang || 'th'
       };
     }
   }).then(function(result) {

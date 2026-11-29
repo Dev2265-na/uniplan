@@ -624,15 +624,61 @@ var CalendarService = (function() {
     }
   }
 
+  /* ── Discord message pattern helpers (Pattern A + colored dots via ANSI) ── */
+  var ANSI_RESET = '\u001b[0m';
+  var DC_TH_DAYS = { Mon: 'จันทร์', Tue: 'อังคาร', Wed: 'พุธ', Thu: 'พฤหัสบดี', Fri: 'ศุกร์', Sat: 'เสาร์', Sun: 'อาทิตย์' };
+  var DC_EN_DAYS = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
+  var DC_TH_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  var DC_EN_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  function dcDate(d, isTh, withYear) {
+    var s = d.getDate() + ' ' + (isTh ? DC_TH_MONTHS : DC_EN_MONTHS)[d.getMonth()];
+    if (withYear) s += ' ' + (isTh ? d.getFullYear() + 543 : d.getFullYear());
+    return s;
+  }
+  function dcRange(mon, sun, isTh) {
+    if (mon.getMonth() === sun.getMonth()) return mon.getDate() + ' – ' + dcDate(sun, isTh, true);
+    return dcDate(mon, isTh, false) + ' – ' + dcDate(sun, isTh, true);
+  }
+  function dcTime(t) { return String(t) === '24:00' ? '00:00' : String(t); }
+  function dcDot(ansi) { return '\u001b[1;' + ansi + 'm●' + ANSI_RESET; }
+
+  /** Shift label + ANSI color (33 yellow, 34 blue, 32 green, 36 cyan, 35 magenta) */
+  function dcShiftMeta(start, end, isTh) {
+    var key = String(start) + '-' + (String(end) === '00:00' ? '24:00' : String(end));
+    var presets = {
+      '07:00-15:00': { th: 'เช้า รามาฯ',     en: 'Morning Rama',     c: 33 },
+      '15:00-23:00': { th: 'บ่าย รามาฯ',     en: 'Afternoon Rama',   c: 34 },
+      '08:00-16:00': { th: 'เช้า นอกรามาฯ',  en: 'Morning Ext',      c: 32 },
+      '16:00-24:00': { th: 'บ่าย นอกรามาฯ',  en: 'Afternoon Ext',    c: 36 },
+      '00:00-08:00': { th: 'ดึก นอกรามาฯ',   en: 'Night Ext',        c: 35 }
+    };
+    var p = presets[key];
+    if (!p) {
+      var h = parseInt(String(start).split(':')[0], 10) || 0;
+      p = (h < 6 || h >= 21) ? { th: 'เวรดึก', en: 'Night', c: 35 }
+        : (h < 12) ? { th: 'เวรเช้า', en: 'Morning', c: 33 }
+        : { th: 'เวรบ่าย', en: 'Afternoon', c: 34 };
+    }
+    return { label: isTh ? p.th : p.en, ansi: p.c };
+  }
+
+  /** Pad label to a fixed visual width (Thai combining marks don't take width) */
+  function dcPad(s, width) {
+    var visible = String(s).replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g, '').length;
+    return s + new Array(Math.max(1, width - visible + 1)).join(' ');
+  }
+
   /**
    * Send weekly duty rota summary to Discord via Webhook
-   * @param {Object} options { weekStart: string, member: 'all'|string }
+   * @param {Object} options { weekStart: string, member: 'all'|string, lang: 'th'|'en' }
    */
   function sendDutyToDiscord(options) {
     try {
       options = options || {};
       var weekStartStr = options.weekStart || '';
       var memberFilter = options.member || 'all';
+      var isTh = options.lang !== 'en';
 
       var dutyRes = SheetsService.getDutyData();
       if (!dutyRes || !dutyRes.success) {
@@ -648,6 +694,7 @@ var CalendarService = (function() {
 
       var dutyDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
       var fields = [];
+      var people = {};
 
       dutyDays.forEach(function(dayCode) {
         var dayShifts = filtered.filter(function(a) { return a.day === dayCode; });
@@ -655,46 +702,49 @@ var CalendarService = (function() {
 
         dayShifts.sort(function(a, b) { return String(a.start).localeCompare(String(b.start)); });
         var times = buildDutyShiftDates(weekStartStr, dayCode, '08:00', '12:00');
-        var dateLabel = Utilities.formatDate(times.shiftDay, 'Asia/Bangkok', 'd MMM');
 
         var lines = dayShifts.map(function(s) {
-          return '• `' + s.start + '–' + s.end + '` **' + s.person + '**' +
-                 (s.duty_name ? ' — ' + s.duty_name : '') +
-                 (s.notes ? ' *(' + s.notes + ')*' : '');
+          people[String(s.person).toLowerCase()] = true;
+          var m = dcShiftMeta(s.start, s.end, isTh);
+          return dcDot(m.ansi) + ' ' + dcPad(m.label, 15) +
+                 dcTime(s.start) + ' – ' + dcTime(s.end) + '   ' +
+                 '\u001b[1;37m' + s.person + ANSI_RESET +
+                 (s.notes ? '  (' + s.notes + ')' : '');
         });
 
         fields.push({
-          name: dayCode + ' • ' + dateLabel,
-          value: lines.join('\n'),
+          name: (isTh ? DC_TH_DAYS : DC_EN_DAYS)[dayCode] + ' ' + dcDate(times.shiftDay, isTh, false),
+          value: ('```ansi\n' + lines.join('\n')).substring(0, 1016) + '\n```',
           inline: false
         });
       });
 
       if (fields.length === 0) {
         fields.push({
-          name: 'No shifts scheduled',
-          value: 'There are no duty assignments matching the selected filter for this week.',
+          name: isTh ? 'ไม่มีเวรในสัปดาห์นี้' : 'No shifts scheduled',
+          value: isTh ? 'ไม่พบเวรที่ตรงกับตัวกรองที่เลือก' : 'There are no duty assignments matching the selected filter.',
           inline: false
         });
       }
 
-      var titleWeek = weekStartStr || 'Current Week';
+      var titleWeek = isTh ? 'สัปดาห์นี้' : 'This week';
       if (weekStartStr && /^\d{4}-\d{2}-\d{2}$/.test(weekStartStr)) {
-        var tMon = buildDutyShiftDates(weekStartStr, 'Mon', '08:00', '12:00').shiftDay;
-        var tSun = buildDutyShiftDates(weekStartStr, 'Sun', '08:00', '12:00').shiftDay;
-        titleWeek = Utilities.formatDate(tMon, 'Asia/Bangkok', 'd MMM') + ' – ' +
-                    Utilities.formatDate(tSun, 'Asia/Bangkok', 'd MMM yyyy');
+        titleWeek = dcRange(buildDutyShiftDates(weekStartStr, 'Mon', '08:00', '12:00').shiftDay,
+                            buildDutyShiftDates(weekStartStr, 'Sun', '08:00', '12:00').shiftDay, isTh);
       }
+      var peopleCount = Object.keys(people).length;
 
       var payload = {
         embeds: [{
-          author: { name: 'UniPlan • Duty Rota', icon_url: DISCORD_ICON_BASE + 'duty.png' },
-          title: 'Duty Rota — ' + titleWeek + (memberFilter !== 'all' ? ' (' + memberFilter + ')' : ''),
-          description: 'Total shifts **' + filtered.length + '**',
+          author: { name: isTh ? 'UniPlan • ตารางเวร' : 'UniPlan • Duty Rota', icon_url: DISCORD_ICON_BASE + 'duty.png' },
+          title: (isTh ? 'ตารางเวร ' : 'Duty Rota ') + titleWeek + (memberFilter !== 'all' ? ' • ' + memberFilter : ''),
+          description: isTh
+            ? 'รวม **' + filtered.length + '** เวร • **' + peopleCount + '** คน'
+            : '**' + filtered.length + '** shifts • **' + peopleCount + '** people',
           color: 6514417, // #6366f1
           thumbnail: { url: DISCORD_ICON_BASE + 'duty.png' },
           fields: fields,
-          footer: { text: 'UniPlan • Synced from Duty Rota', icon_url: DISCORD_ICON_BASE + 'uniplan.png' },
+          footer: { text: isTh ? 'UniPlan • อัปเดตล่าสุด' : 'UniPlan • Last updated', icon_url: DISCORD_ICON_BASE + 'uniplan.png' },
           timestamp: new Date().toISOString()
         }]
       };
@@ -816,13 +866,15 @@ var CalendarService = (function() {
 
   /**
    * Send weekly class schedule summary to Discord via Webhook
-   * @param {Object} options { weekStart: string, subjectCode: 'all'|string }
+   * @param {Object} options { weekStart: string, subjectCode: 'all'|string, lang: 'th'|'en' }
    */
   function sendClassesToDiscord(options) {
     try {
       options = options || {};
       var weekStartStr = options.weekStart || '';
       var subjectFilter = options.subjectCode || 'all';
+      var isTh = options.lang !== 'en';
+      var EXAM_RE = /สอบ|OSCE|SAQ|MCQ|Quiz|Exam|Final|Midterm|ปลายภาค|กลางภาค/i;
 
       var clsRes = SheetsService.getAllClasses();
       if (!clsRes || !clsRes.success) {
@@ -837,15 +889,16 @@ var CalendarService = (function() {
       });
 
       var dayMap = [
-        { key: 'monday',    label: 'Mon' },
-        { key: 'tuesday',   label: 'Tue' },
-        { key: 'wednesday', label: 'Wed' },
-        { key: 'thursday',  label: 'Thu' },
-        { key: 'friday',    label: 'Fri' },
-        { key: 'saturday',  label: 'Sat' },
-        { key: 'sunday',    label: 'Sun' }
+        { key: 'monday',    code: 'Mon' },
+        { key: 'tuesday',   code: 'Tue' },
+        { key: 'wednesday', code: 'Wed' },
+        { key: 'thursday',  code: 'Thu' },
+        { key: 'friday',    code: 'Fri' },
+        { key: 'saturday',  code: 'Sat' },
+        { key: 'sunday',    code: 'Sun' }
       ];
       var fields = [];
+      var examCount = 0;
 
       dayMap.forEach(function(dObj) {
         var dayClasses = filtered.filter(function(c) { return String(c.day).toLowerCase() === dObj.key; });
@@ -853,51 +906,60 @@ var CalendarService = (function() {
 
         dayClasses.sort(function(a, b) { return String(a.start_time).localeCompare(String(b.start_time)); });
         var times = buildClassDates(weekStartStr, dObj.key, '08:00', '10:00');
-        var dateLabel = Utilities.formatDate(times.classDay, 'Asia/Bangkok', 'd MMM');
 
-        var lines = dayClasses.map(function(c) {
-          var extras = [];
-          if (c.room) extras.push('Room `' + c.room + '`');
-          if (c.slide_url) extras.push('[Slides](' + c.slide_url + ')');
-          if (c.meeting_url) extras.push('[Join](' + c.meeting_url + ')');
-          return '• `' + c.start_time + '–' + c.end_time + '` **' + c.subject_code + '**' +
-                 (c.subject_name ? ' — ' + c.subject_name : '') +
-                 (extras.length ? ' (' + extras.join(' • ') + ')' : '') +
-                 (c.session_notes ? '\n  *Note: ' + c.session_notes + '*' : '');
+        var lines = [];
+        var links = [];
+        dayClasses.forEach(function(c) {
+          var isExam = EXAM_RE.test((c.subject_code || '') + ' ' + (c.subject_name || '') + ' ' + (c.session_notes || ''));
+          if (isExam) examCount++;
+          var h = parseInt(String(c.start_time).split(':')[0], 10) || 0;
+          var ansi = isExam ? 31 : (h < 12 ? 33 : (h < 17 ? 34 : 35));
+          lines.push(dcDot(ansi) + ' ' + c.start_time + ' – ' + c.end_time + '   ' +
+                     (isExam ? '\u001b[1;31m' + (isTh ? 'สอบ ' : 'Exam ') : '\u001b[1;37m') + c.subject_code + ANSI_RESET +
+                     (c.subject_name ? ' — ' + c.subject_name : '') +
+                     (c.room ? '   ' + (isTh ? 'ห้อง ' : 'Room ') + c.room : ''));
+          if (c.session_notes) lines.push('    ' + c.session_notes);
+          var l = [];
+          if (c.slide_url) l.push('[Slides](' + c.slide_url + ')');
+          if (c.meeting_url) l.push('[Join](' + c.meeting_url + ')');
+          if (l.length) links.push('**' + c.subject_code + '** • ' + l.join(' • '));
         });
 
+        var linkText = links.length ? '\n' + links.join('\n') : '';
+        var block = '```ansi\n' + lines.join('\n');
+        block = block.substring(0, 1016 - linkText.length) + '\n```';
         fields.push({
-          name: dObj.label + ' • ' + dateLabel,
-          value: lines.join('\n').substring(0, 1020),
+          name: (isTh ? DC_TH_DAYS : DC_EN_DAYS)[dObj.code] + ' ' + dcDate(times.classDay, isTh, false),
+          value: (block + linkText).substring(0, 1024),
           inline: false
         });
       });
 
       if (fields.length === 0) {
         fields.push({
-          name: 'No classes scheduled',
-          value: 'There are no classes matching the selected filter for this week.',
+          name: isTh ? 'ไม่มีคาบเรียนในสัปดาห์นี้' : 'No classes scheduled',
+          value: isTh ? 'ไม่พบคาบเรียนที่ตรงกับตัวกรองที่เลือก' : 'There are no classes matching the selected filter.',
           inline: false
         });
       }
 
-      var titleWeek = weekStartStr || 'Current Week';
+      var titleWeek = isTh ? 'สัปดาห์นี้' : 'This week';
       if (weekStartStr && /^\d{4}-\d{2}-\d{2}$/.test(weekStartStr)) {
-        var tMon = buildClassDates(weekStartStr, 'monday', '08:00', '10:00').classDay;
-        var tSun = buildClassDates(weekStartStr, 'sunday', '08:00', '10:00').classDay;
-        titleWeek = Utilities.formatDate(tMon, 'Asia/Bangkok', 'd MMM') + ' – ' +
-                    Utilities.formatDate(tSun, 'Asia/Bangkok', 'd MMM yyyy');
+        titleWeek = dcRange(buildClassDates(weekStartStr, 'monday', '08:00', '10:00').classDay,
+                            buildClassDates(weekStartStr, 'sunday', '08:00', '10:00').classDay, isTh);
       }
+      var desc = isTh ? 'รวม **' + filtered.length + '** คาบ' : '**' + filtered.length + '** sessions';
+      if (examCount > 0) desc += isTh ? ' • สัปดาห์สอบ **' + examCount + '** วิชา' : ' • Exam week **' + examCount + '** ' + (examCount === 1 ? 'exam' : 'exams');
 
       var payload = {
         embeds: [{
-          author: { name: 'UniPlan • Class Timetable', icon_url: DISCORD_ICON_BASE + 'class.png' },
-          title: 'Class Timetable — ' + titleWeek + (subjectFilter !== 'all' ? ' (' + subjectFilter + ')' : ''),
-          description: 'Total sessions **' + filtered.length + '**',
-          color: 1096065, // #10b981
+          author: { name: isTh ? 'UniPlan • ตารางเรียน' : 'UniPlan • Class Timetable', icon_url: DISCORD_ICON_BASE + 'class.png' },
+          title: (isTh ? 'ตารางเรียน ' : 'Class Timetable ') + titleWeek + (subjectFilter !== 'all' ? ' • ' + subjectFilter : ''),
+          description: desc,
+          color: examCount > 0 ? 14427686 : 1096065, // #dc2626 on exam weeks, otherwise #10b981
           thumbnail: { url: DISCORD_ICON_BASE + 'class.png' },
           fields: fields,
-          footer: { text: 'UniPlan • Synced from Class Schedule', icon_url: DISCORD_ICON_BASE + 'uniplan.png' },
+          footer: { text: isTh ? 'UniPlan • อัปเดตล่าสุด' : 'UniPlan • Last updated', icon_url: DISCORD_ICON_BASE + 'uniplan.png' },
           timestamp: new Date().toISOString()
         }]
       };
