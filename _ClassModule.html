@@ -4,66 +4,66 @@
 <div class="card section-gap toolbar-card" id="classControls">
   <div class="toolbar-row">
     <div class="toolbar-title">
-      <h2><i class="fi fi-rr-calendar-lines"></i> ตารางเรียน</h2>
+      <h2><i class="fi fi-rr-calendar-lines"></i> <span data-th="ตารางเรียน" data-en="Class Schedule">ตารางเรียน</span></h2>
       <div class="view-toggle" id="classViewToggle">
         <button type="button" class="active" id="classViewWeekBtn" onclick="setClassViewMode('week')">
-          <i class="fi fi-rr-table-columns"></i> สัปดาห์
+          <i class="fi fi-rr-table-columns"></i> <span data-th="สัปดาห์" data-en="Week">สัปดาห์</span>
         </button>
         <button type="button" id="classViewMonthBtn" onclick="setClassViewMode('month')">
-          <i class="fi fi-rr-calendar"></i> เดือน
+          <i class="fi fi-rr-calendar"></i> <span data-th="เดือน" data-en="Month">เดือน</span>
         </button>
       </div>
     </div>
 
     <div class="toolbar-actions">
-      <span class="dirty-note hidden" id="classDirtyNote"><i class="fi fi-rr-exclamation"></i> ยังไม่ได้บันทึก</span>
+      <span class="dirty-note hidden" id="classDirtyNote"><i class="fi fi-rr-exclamation"></i> <span data-th="ยังไม่ได้บันทึก" data-en="Unsaved">ยังไม่ได้บันทึก</span></span>
       <button type="button" class="btn btn-sm btn-primary edit-only" onclick="saveTimetable()" id="saveNowBtn">
-        <i class="fi fi-rr-disk"></i> บันทึกตาราง
+        <i class="fi fi-rr-disk"></i> <span data-th="บันทึกตาราง" data-en="Save Timetable">บันทึกตาราง</span>
       </button>
       <button type="button" class="btn btn-sm btn-secondary edit-only" onclick="toggleTimetableEditMode()" id="doneEditTimetableBtn">
-        <i class="fi fi-rr-check"></i> เสร็จสิ้น
+        <i class="fi fi-rr-check"></i> <span data-th="เสร็จสิ้น" data-en="Done">เสร็จสิ้น</span>
       </button>
       <button type="button" class="btn btn-sm btn-primary" onclick="openAddClassBlockModal()" id="addClassQuickBtn">
-        <i class="fi fi-rr-plus"></i> เพิ่มคาบเรียน
+        <i class="fi fi-rr-plus"></i> <span data-th="เพิ่มคาบเรียน" data-en="Add Class">เพิ่มคาบเรียน</span>
       </button>
 
       <!-- Clean Dropdown Menu for Add/Edit/Delete & Tools -->
       <div class="action-dropdown" id="classToolsDropdown">
         <button type="button" class="btn btn-sm btn-secondary" onclick="toggleActionMenu(this, event)" aria-haspopup="true" aria-expanded="false">
-          <i class="fi fi-rr-settings-sliders"></i> จัดการ <i class="fi fi-rr-angle-small-down"></i>
+          <i class="fi fi-rr-settings-sliders"></i> <span data-th="จัดการ" data-en="Manage">จัดการ</span> <i class="fi fi-rr-angle-small-down"></i>
         </button>
         <div class="action-menu align-right">
           <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); openAddClassBlockModal()">
-            <i class="fi fi-rr-plus"></i> เพิ่มคาบเรียน / วันสอบ
+            <i class="fi fi-rr-plus"></i> <span data-th="เพิ่มคาบเรียน / วันสอบ" data-en="Add Class / Exam">เพิ่มคาบเรียน / วันสอบ</span>
           </button>
           <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); openManageSubjectsModal()">
-            <i class="fi fi-rr-books"></i> จัดการรายวิชา (เพิ่ม / แก้ไข / ลบ)
+            <i class="fi fi-rr-books"></i> <span data-th="จัดการรายวิชา (เพิ่ม / แก้ไข / ลบ)" data-en="Manage Subjects (Add / Edit / Delete)">จัดการรายวิชา (เพิ่ม / แก้ไข / ลบ)</span>
           </button>
           <button type="button" class="action-menu-item" id="editTimetableToggleBtn" onclick="closeAllActionMenus(); toggleTimetableEditMode()">
-            <i class="fi fi-rr-pencil"></i> โหมดแก้ไขตารางสัปดาห์ (ลากวาง)
+            <i class="fi fi-rr-pencil"></i> <span data-th="โหมดแก้ไขตารางสัปดาห์ (ลากวาง)" data-en="Weekly Drag & Drop Mode">โหมดแก้ไขตารางสัปดาห์ (ลากวาง)</span>
           </button>
           <button type="button" class="action-menu-item" id="classCopyPrevBtn" onclick="closeAllActionMenus(); copyFromPrevClassWeek()">
-            <i class="fi fi-rr-copy-alt"></i> คัดลอกตารางจากสัปดาห์ก่อน
+            <i class="fi fi-rr-copy-alt"></i> <span data-th="คัดลอกตารางจากสัปดาห์ก่อน" data-en="Copy from Previous Week">คัดลอกตารางจากสัปดาห์ก่อน</span>
           </button>
           <div class="action-menu-divider"></div>
           <button type="button" class="action-menu-item" id="classSyncCalBtn" onclick="closeAllActionMenus(); syncClassesToCalendarPrompt()">
-            <i class="fi fi-rr-calendar-plus"></i> ซิงค์เข้า Google Calendar
+            <i class="fi fi-rr-calendar-plus"></i> <span data-th="ซิงค์เข้า Google Calendar" data-en="Sync to Google Calendar">ซิงค์เข้า Google Calendar</span>
           </button>
           <button type="button" class="action-menu-item" id="classDiscordBtn" onclick="closeAllActionMenus(); sendClassesToDiscordPrompt()">
-            <i class="fi fi-rr-paper-plane"></i> ส่งตารางเข้า Discord
+            <i class="fi fi-rr-paper-plane"></i> <span data-th="ส่งตารางเข้า Discord" data-en="Send Schedule to Discord">ส่งตารางเข้า Discord</span>
           </button>
           <button type="button" class="action-menu-item" id="classExportBtn" onclick="closeAllActionMenus(); exportClassImage()">
-            <i class="fi fi-rr-download"></i> บันทึกตารางเป็นรูปภาพ (PNG)
+            <i class="fi fi-rr-download"></i> <span data-th="บันทึกตารางเป็นรูปภาพ (PNG)" data-en="Export as Image (PNG)">บันทึกตารางเป็นรูปภาพ (PNG)</span>
           </button>
           <button type="button" class="action-menu-item" id="classCopyBtn" onclick="closeAllActionMenus(); copyClassToClipboard()">
-            <i class="fi fi-rr-copy"></i> คัดลอกตาราง
+            <i class="fi fi-rr-copy"></i> <span data-th="คัดลอกตาราง" data-en="Copy Timetable">คัดลอกตาราง</span>
           </button>
           <div class="action-menu-divider"></div>
           <a class="action-menu-item" id="classOpenSheetBtn" href="#" target="_blank" rel="noopener noreferrer" onclick="closeAllActionMenus()">
-            <i class="fi fi-rr-file-spreadsheet"></i> เปิด Google Sheet
+            <i class="fi fi-rr-file-spreadsheet"></i> <span data-th="เปิด Google Sheet" data-en="Open Google Sheet">เปิด Google Sheet</span>
           </a>
           <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); seedSampleDataPrompt()">
-            <i class="fi fi-rr-sparkles"></i> โหลดข้อมูลเทมเพลตเริ่มต้น
+            <i class="fi fi-rr-sparkles"></i> <span data-th="โหลดข้อมูลเทมเพลตเริ่มต้น" data-en="Load Default Template">โหลดข้อมูลเทมเพลตเริ่มต้น</span>
           </button>
         </div>
       </div>
@@ -87,11 +87,11 @@
 
     <!-- Period filter pills (shown in Month view) -->
     <div class="class-period-filters hidden" id="classPeriodFilters">
-      <button type="button" class="period-filter-pill active" data-period="all" onclick="setClassPeriodFilter('all')">ทั้งหมด</button>
-      <button type="button" class="period-filter-pill pf-morning" data-period="morning" onclick="setClassPeriodFilter('morning')"><i class="fi fi-rr-sun"></i> ตอนเช้า</button>
-      <button type="button" class="period-filter-pill pf-afternoon" data-period="afternoon" onclick="setClassPeriodFilter('afternoon')"><i class="fi fi-rr-cloud-sun"></i> ตอนบ่าย</button>
-      <button type="button" class="period-filter-pill pf-evening" data-period="evening" onclick="setClassPeriodFilter('evening')"><i class="fi fi-rr-moon-stars"></i> ตอนเย็น</button>
-      <button type="button" class="period-filter-pill pf-exam" data-period="exam" onclick="setClassPeriodFilter('exam')"><i class="fi fi-rr-flame"></i> วันสอบ</button>
+      <button type="button" class="period-filter-pill active" data-period="all" onclick="setClassPeriodFilter('all')" data-th="ทั้งหมด" data-en="All">ทั้งหมด</button>
+      <button type="button" class="period-filter-pill pf-morning" data-period="morning" onclick="setClassPeriodFilter('morning')"><i class="fi fi-rr-sun"></i> <span data-th="ตอนเช้า" data-en="Morning">ตอนเช้า</span></button>
+      <button type="button" class="period-filter-pill pf-afternoon" data-period="afternoon" onclick="setClassPeriodFilter('afternoon')"><i class="fi fi-rr-cloud-sun"></i> <span data-th="ตอนบ่าย" data-en="Afternoon">ตอนบ่าย</span></button>
+      <button type="button" class="period-filter-pill pf-evening" data-period="evening" onclick="setClassPeriodFilter('evening')"><i class="fi fi-rr-moon-stars"></i> <span data-th="ตอนเย็น" data-en="Evening">ตอนเย็น</span></button>
+      <button type="button" class="period-filter-pill pf-exam" data-period="exam" onclick="setClassPeriodFilter('exam')"><i class="fi fi-rr-flame"></i> <span data-th="วันสอบ" data-en="Exam">วันสอบ</span></button>
     </div>
   </div>
 </div>
@@ -102,11 +102,11 @@
 <!-- ── VIEW 1: MONTHLY CLASS TIMETABLE BY PERIOD ── -->
 <div class="class-month-view hidden" id="classMonthView">
   <div class="class-month-legend">
-    <span class="cml-item"><span class="cm-period-dot morning"></span> ตอนเช้า (08.00–12.00 น.)</span>
-    <span class="cml-item"><span class="cm-period-dot afternoon"></span> ตอนบ่าย (12.00–17.00 น.)</span>
-    <span class="cml-item"><span class="cm-period-dot evening"></span> ตอนเย็น (17.00 น.+)</span>
-    <span class="cml-item"><span class="cm-period-dot exam"></span> วันสอบ / สัปดาห์สอบ</span>
-    <span class="cml-hint">คลิกที่วันใดก็ได้เพื่อดูรายละเอียด เพิ่ม แก้ไข หรือลบคาบเรียน</span>
+    <span class="cml-item"><span class="cm-period-dot morning"></span> <span data-th="ตอนเช้า (08:00–12:00)" data-en="Morning (08:00–12:00)">ตอนเช้า (08:00–12:00)</span></span>
+    <span class="cml-item"><span class="cm-period-dot afternoon"></span> <span data-th="ตอนบ่าย (12:00–17:00)" data-en="Afternoon (12:00–17:00)">ตอนบ่าย (12:00–17:00)</span></span>
+    <span class="cml-item"><span class="cm-period-dot evening"></span> <span data-th="ตอนเย็น (17:00+)" data-en="Evening (17:00+)">ตอนเย็น (17:00+)</span></span>
+    <span class="cml-item"><span class="cm-period-dot exam"></span> <span data-th="วันสอบ / สัปดาห์สอบ" data-en="Exam Day / Exam Week">วันสอบ / สัปดาห์สอบ</span></span>
+    <span class="cml-hint" data-th="คลิกที่วันใดก็ได้เพื่อดูรายละเอียด เพิ่ม แก้ไข หรือลบคาบเรียน" data-en="Click any day to view, add, edit, or delete classes">คลิกที่วันใดก็ได้เพื่อดูรายละเอียด เพิ่ม แก้ไข หรือลบคาบเรียน</span>
   </div>
   <div id="classMonthGridWrap"></div>
 </div>
@@ -275,9 +275,9 @@
         <div class="form-group">
           <label class="form-label">เลือกตอนเรียนด่วน (Period)</label>
           <div class="period-preset-row">
-            <button type="button" class="btn btn-sm btn-secondary" onclick="applyBlockPeriodPreset('09:00','12:00')"><i class="fi fi-rr-sun"></i> ตอนเช้า (09.00–12.00 น.)</button>
-            <button type="button" class="btn btn-sm btn-secondary" onclick="applyBlockPeriodPreset('13:00','16:00')"><i class="fi fi-rr-cloud-sun"></i> ตอนบ่าย (13.00–16.00 น.)</button>
-            <button type="button" class="btn btn-sm btn-secondary" onclick="applyBlockPeriodPreset('17:00','19:00')"><i class="fi fi-rr-moon-stars"></i> ตอนเย็น (17.00–19.00 น.)</button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="applyBlockPeriodPreset('09:00','12:00')"><i class="fi fi-rr-sun"></i> <span data-th="ตอนเช้า (09:00–12:00)" data-en="Morning (09:00–12:00)">ตอนเช้า (09:00–12:00)</span></button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="applyBlockPeriodPreset('13:00','16:00')"><i class="fi fi-rr-cloud-sun"></i> <span data-th="ตอนบ่าย (13:00–16:00)" data-en="Afternoon (13:00–16:00)">ตอนบ่าย (13:00–16:00)</span></button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="applyBlockPeriodPreset('17:00','19:00')"><i class="fi fi-rr-moon-stars"></i> <span data-th="ตอนเย็น (17:00–19:00)" data-en="Evening (17:00–19:00)">ตอนเย็น (17:00–19:00)</span></button>
           </div>
         </div>
 

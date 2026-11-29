@@ -242,7 +242,19 @@ h2 { font-size: 20px; letter-spacing: -0.01em; }
 }
 .menu-toggle:hover, .theme-btn:hover { background: var(--bg-card-hover); color: var(--text-primary); }
 .topbar-title { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; flex: 1; }
-.topbar-actions { display: flex; align-items: center; gap: 12px; }
+.topbar-actions { display: flex; align-items: center; gap: 10px; }
+.lang-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 11px !important;
+  font-size: 12px !important;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.lang-toggle-btn i { font-size: 15px; }
 
 /* Sync indicator */
 .sync-indicator {
@@ -2770,6 +2782,108 @@ html.modal-open, body.modal-open {
   color: var(--accent);
 }
 
+/* ── LIGHT MODE POLISH (HIGH CONTRAST ACROSS ALL 5 MODULES) ── */
+[data-theme="light"] .sidebar {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(15, 23, 42, 0.10);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+}
+[data-theme="light"] .card,
+[data-theme="light"] .stat-card,
+[data-theme="light"] .task-item,
+[data-theme="light"] .kanban-day-col,
+[data-theme="light"] .month-grid,
+[data-theme="light"] .cm-calendar-card,
+[data-theme="light"] .timetable-grid,
+[data-theme="light"] .duty-grid {
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(15, 23, 42, 0.10);
+}
+[data-theme="light"] .glance-card {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(15, 23, 42, 0.09);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+[data-theme="light"] .glance-item {
+  background: #f8fafc;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  border-left: 3px solid var(--accent);
+}
+[data-theme="light"] .exam-panel-hero {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.08), rgba(249, 115, 22, 0.06), rgba(99, 102, 241, 0.08));
+  border-color: rgba(220, 38, 38, 0.28);
+}
+[data-theme="light"] .exam-panel-hero.urg-week {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.10), rgba(99, 102, 241, 0.07));
+  border-color: rgba(217, 119, 6, 0.30);
+}
+[data-theme="light"] .exam-panel-hero.urg-later {
+  background: linear-gradient(135deg, rgba(79, 70, 229, 0.08), rgba(6, 182, 212, 0.06));
+  border-color: rgba(79, 70, 229, 0.25);
+}
+[data-theme="light"] .eph-next-lbl { color: #b45309; }
+[data-theme="light"] .eph-count-badge {
+  background: #ffffff;
+  color: #334155;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+[data-theme="light"] .eph-cd-sep { color: #64748b; }
+[data-theme="light"] .cm-weekdays,
+[data-theme="light"] .month-day-headers,
+[data-theme="light"] .tt-header-cell,
+[data-theme="light"] .tt-day-label,
+[data-theme="light"] .duty-head,
+[data-theme="light"] .duty-slot-label {
+  background: #f1f5f9;
+  color: #334155;
+}
+[data-theme="light"] .cm-cell {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(15, 23, 42, 0.09);
+}
+[data-theme="light"] .cm-cell:hover { background: #f1f5f9; }
+[data-theme="light"] .cm-cell.is-today { background: rgba(79, 70, 229, 0.10); }
+[data-theme="light"] .cm-cell.other-month { background: rgba(241, 245, 249, 0.65); opacity: 0.78; }
+[data-theme="light"] .period-filter-pill {
+  background: #ffffff;
+  color: #334155;
+  border-color: rgba(15, 23, 42, 0.14);
+}
+[data-theme="light"] .period-filter-pill.active { color: #ffffff; }
+[data-theme="light"] .class-day-card,
+[data-theme="light"] .manage-subj-row {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.10);
+}
+[data-theme="light"] .class-day-card:hover { background: #f1f5f9; }
+[data-theme="light"] .matrix-subject-block {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.10);
+}
+[data-theme="light"] .matrix-table thead th,
+[data-theme="light"] .matrix-row-label,
+[data-theme="light"] .matrix-grade-cell {
+  background: #f8fafc;
+}
+[data-theme="light"] .timer-status-badge.running {
+  background: rgba(5, 150, 105, 0.12);
+  color: #059669;
+  border-color: rgba(5, 150, 105, 0.35);
+}
+[data-theme="light"] .ecm-period.morning   { color: #b45309; }
+[data-theme="light"] .ecm-period.afternoon { color: #0369a1; }
+[data-theme="light"] .ecm-period.evening   { color: #6d28d9; }
+[data-theme="light"] .topbar-actions .theme-btn {
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(15, 23, 42, 0.10);
+  color: #1e293b;
+}
+[data-theme="light"] .topbar-actions .theme-btn:hover {
+  background: #ffffff;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 /* ── MOBILE: bottom dock ──────────────────────────── */
 @media (max-width: 900px) {
   .sidebar {
@@ -3048,31 +3162,31 @@ html.modal-open, body.modal-open {
     <li>
       <button class="nav-btn active" id="navHome" onclick="switchModule('home')">
         <span class="nav-icon"><i class="fi fi-rr-home"></i></span>
-        <span class="nav-label">Home</span>
+        <span class="nav-label" data-th="หน้าแรก" data-en="Home">หน้าแรก</span>
       </button>
     </li>
     <li>
       <button class="nav-btn" id="navTask" onclick="switchModule('task')">
         <span class="nav-icon"><i class="fi fi-rr-list-check"></i></span>
-        <span class="nav-label">Tasks</span>
+        <span class="nav-label" data-th="งาน" data-en="Tasks">งาน</span>
       </button>
     </li>
     <li>
       <button class="nav-btn" id="navDuty" onclick="switchModule('duty')">
         <span class="nav-icon"><i class="fi fi-rr-shield-check"></i></span>
-        <span class="nav-label">Duty</span>
+        <span class="nav-label" data-th="ตารางเวร" data-en="Duty">ตารางเวร</span>
       </button>
     </li>
     <li>
       <button class="nav-btn" id="navClass" onclick="switchModule('class')">
         <span class="nav-icon"><i class="fi fi-rr-calendar-lines"></i></span>
-        <span class="nav-label">Classes</span>
+        <span class="nav-label" data-th="ตารางเรียน" data-en="Classes">ตารางเรียน</span>
       </button>
     </li>
     <li>
       <button class="nav-btn" id="navStudy" onclick="switchModule('study')">
         <span class="nav-icon"><i class="fi fi-rr-graduation-cap"></i></span>
-        <span class="nav-label">Study</span>
+        <span class="nav-label" data-th="การเรียน" data-en="Study">การเรียน</span>
       </button>
     </li>
   </ul>
@@ -3088,21 +3202,25 @@ html.modal-open, body.modal-open {
   <!-- TOP BAR -->
   <div class="topbar">
     <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle menu"><i class="fi fi-rr-menu-burger"></i></button>
-    <div class="topbar-title" id="topbarTitle">Home</div>
+    <div class="topbar-title" id="topbarTitle">หน้าแรก</div>
     <div class="topbar-actions">
       <button class="topbar-timer-pill hidden" id="topbarTimerPill" onclick="switchModule('study')" title="Open Study & OSCE Timer">
         <i class="fi fi-rr-stopwatch"></i>
         <span id="topbarTimerMode">Pomodoro</span>
-        <strong id="topbarTimerClock">25.00</strong>
+        <strong id="topbarTimerClock">25:00</strong>
       </button>
       <div class="sync-indicator" id="syncIndicator" style="display:none">
         <span class="sync-dot saved" id="syncDot"></span>
-        <span class="syncText" id="syncText">All changes saved</span>
+        <span class="syncText" id="syncText" data-th="บันทึกแล้ว" data-en="All changes saved">บันทึกแล้ว</span>
       </div>
+      <button id="langToggleBtn" onclick="toggleLanguage()" title="สลับภาษา ไทย / อังกฤษ" class="btn-icon theme-btn lang-toggle-btn" aria-label="Switch language">
+        <i class="fi fi-rr-globe"></i>
+        <span id="langToggleLabel">TH</span>
+      </button>
       <button id="topbarRefreshBtn" onclick="refreshAppOnDevice()" title="รีเฟรชข้อมูลและอัปเดตหน้าเว็บ (สำหรับ iPad / Home Screen)" class="btn-icon theme-btn">
         <i class="fi fi-rr-refresh"></i>
       </button>
-      <button id="themeToggleBtn" onclick="toggleTheme()" title="Toggle theme" class="btn-icon theme-btn">
+      <button id="themeToggleBtn" onclick="toggleTheme()" title="สลับโหมดมืด / สว่าง" class="btn-icon theme-btn">
         <i class="fi fi-rr-sun"></i>
       </button>
     </div>
@@ -3119,13 +3237,13 @@ html.modal-open, body.modal-open {
     <section class="overview-hub card section-gap" id="overviewHub">
       <div class="overview-header">
         <div class="overview-title-group">
-          <span class="overview-badge"><i class="fi fi-rr-sparkles"></i> Today at a glance</span>
+          <span class="overview-badge"><i class="fi fi-rr-sparkles"></i> <span data-th="สรุปวันนี้" data-en="Today at a glance">สรุปวันนี้</span></span>
           <span class="overview-date" id="overviewTodayDate"></span>
         </div>
         <div class="overview-header-right">
           <button type="button" class="exam-quick-pill hidden" id="examHeaderPill" onclick="toggleExamPanel()" title="แสดง/ซ่อนตารางสัปดาห์สอบและนับถอยหลัง">
             <i class="fi fi-rr-flame"></i>
-            <span id="examHeaderPillText">สัปดาห์สอบ</span>
+            <span id="examHeaderPillText" data-th="สัปดาห์สอบ" data-en="Exam Week">สัปดาห์สอบ</span>
             <i class="fi fi-rr-angle-small-down" id="examHeaderPillArrow"></i>
           </button>
         </div>
@@ -3138,31 +3256,31 @@ html.modal-open, body.modal-open {
         <div class="glance-card" onclick="switchModule('class')" title="Go to Class schedule">
           <div class="glance-card-head">
             <span class="glance-icon glance-icon-class"><i class="fi fi-rr-graduation-cap"></i></span>
-            <span class="glance-label">Today's Classes</span>
+            <span class="glance-label" data-th="ตารางเรียนวันนี้" data-en="Today's Classes">ตารางเรียนวันนี้</span>
             <span class="glance-count" id="glanceClassCount">0</span>
           </div>
           <div class="glance-list" id="glanceClassList">
-            <div class="glance-empty">Loading classes...</div>
+            <div class="glance-empty" data-th="กำลังโหลดตารางเรียน..." data-en="Loading classes...">กำลังโหลดตารางเรียน...</div>
           </div>
         </div>
         <div class="glance-card" onclick="switchModule('duty')" title="Go to Duty rota">
           <div class="glance-card-head">
             <span class="glance-icon glance-icon-duty"><i class="fi fi-rr-shield-check"></i></span>
-            <span class="glance-label">Today's Duty</span>
+            <span class="glance-label" data-th="เวรวันนี้" data-en="Today's Duty">เวรวันนี้</span>
             <span class="glance-count" id="glanceDutyCount">0</span>
           </div>
           <div class="glance-list" id="glanceDutyList">
-            <div class="glance-empty">Loading duty rota...</div>
+            <div class="glance-empty" data-th="กำลังโหลดตารางเวร..." data-en="Loading duty rota...">กำลังโหลดตารางเวร...</div>
           </div>
         </div>
         <div class="glance-card" onclick="switchModule('task')" title="Go to Tasks">
           <div class="glance-card-head">
             <span class="glance-icon glance-icon-task"><i class="fi fi-rr-list-check"></i></span>
-            <span class="glance-label">Today's Tasks</span>
+            <span class="glance-label" data-th="งานวันนี้" data-en="Today's Tasks">งานวันนี้</span>
             <span class="glance-count" id="glanceTaskCount">0</span>
           </div>
           <div class="glance-list" id="glanceTaskList">
-            <div class="glance-empty">Loading tasks...</div>
+            <div class="glance-empty" data-th="กำลังโหลดรายการงาน..." data-en="Loading tasks...">กำลังโหลดรายการงาน...</div>
           </div>
         </div>
       </div>
@@ -3176,39 +3294,39 @@ html.modal-open, body.modal-open {
 <!-- ── WEEKLY STATS ─────────────────────────────────── -->
 <div class="card section-gap">
   <div class="card-header">
-    <div class="card-title"><i class="fi fi-rr-chart-pie"></i> This week</div>
+    <div class="card-title"><i class="fi fi-rr-chart-pie"></i> <span data-th="สรุปสัปดาห์นี้" data-en="This Week">สรุปสัปดาห์นี้</span></div>
   </div>
   <div class="stats-grid" id="statsGrid">
     <div class="stat-card accent">
       <div class="stat-icon-wrap"><i class="fi fi-rr-hourglass-end"></i></div>
       <div class="stat-value" id="statRemaining">—</div>
-      <div class="stat-label">Remaining</div>
+      <div class="stat-label" data-th="คงเหลือ" data-en="Remaining">คงเหลือ</div>
       <div class="progress-section">
         <div class="progress-bar-wrap">
           <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
         </div>
-        <div class="progress-label" id="progressLabel">0% done</div>
+        <div class="progress-label" id="progressLabel">0%</div>
       </div>
     </div>
     <div class="stat-card primary">
       <div class="stat-icon-wrap"><i class="fi fi-rr-clipboard-list"></i></div>
       <div class="stat-value" id="statTotal">—</div>
-      <div class="stat-label">Total this week</div>
+      <div class="stat-label" data-th="ทั้งหมดสัปดาห์นี้" data-en="Total This Week">ทั้งหมดสัปดาห์นี้</div>
     </div>
     <div class="stat-card danger">
       <div class="stat-icon-wrap"><i class="fi fi-rr-flame"></i></div>
       <div class="stat-value" id="statUrgent">—</div>
-      <div class="stat-label">Urgent</div>
+      <div class="stat-label" data-th="ด่วนมาก" data-en="Urgent">ด่วนมาก</div>
     </div>
     <div class="stat-card warning">
       <div class="stat-icon-wrap"><i class="fi fi-rr-exclamation"></i></div>
       <div class="stat-value" id="statHigh">—</div>
-      <div class="stat-label">High</div>
+      <div class="stat-label" data-th="สำคัญ" data-en="High">สำคัญ</div>
     </div>
     <div class="stat-card success">
       <div class="stat-icon-wrap"><i class="fi fi-rr-checkbox"></i></div>
       <div class="stat-value" id="statDone">—</div>
-      <div class="stat-label">Done</div>
+      <div class="stat-label" data-th="เสร็จแล้ว" data-en="Done">เสร็จแล้ว</div>
     </div>
   </div>
 </div>
@@ -3217,18 +3335,18 @@ html.modal-open, body.modal-open {
 <div class="card section-gap toolbar-card">
   <div class="toolbar-row">
     <div class="view-toggle" id="taskViewToggle">
-      <button class="active" onclick="setView('list')" id="viewList">List</button>
-      <button onclick="setView('day')" id="viewDay">Day</button>
-      <button onclick="setView('week')" id="viewWeek">Week</button>
-      <button onclick="setView('month')" id="viewMonth">Month</button>
+      <button class="active" onclick="setView('list')" id="viewList" data-th="รายการ" data-en="List">รายการ</button>
+      <button onclick="setView('day')" id="viewDay" data-th="วัน" data-en="Day">วัน</button>
+      <button onclick="setView('week')" id="viewWeek" data-th="สัปดาห์" data-en="Week">สัปดาห์</button>
+      <button onclick="setView('month')" id="viewMonth" data-th="เดือน" data-en="Month">เดือน</button>
     </div>
 
     <div class="toolbar-actions">
       <button class="btn btn-secondary" onclick="sortByPriority()" id="sortBtn">
-        <i class="fi fi-rr-sort-amount-up"></i> Sort by priority
+        <i class="fi fi-rr-sort-amount-up"></i> <span data-th="เรียงตามความสำคัญ" data-en="Sort by priority">เรียงตามความสำคัญ</span>
       </button>
       <button class="btn btn-primary" onclick="openAddTaskModal()" id="addTaskBtn">
-        <i class="fi fi-rr-plus"></i> New task
+        <i class="fi fi-rr-plus"></i> <span data-th="เพิ่มงานใหม่" data-en="New task">เพิ่มงานใหม่</span>
       </button>
     </div>
   </div>
@@ -3236,20 +3354,20 @@ html.modal-open, body.modal-open {
   <div class="toolbar-row filter-row">
     <div class="search-box">
       <i class="fi fi-rr-search"></i>
-      <input type="search" class="form-input" id="taskSearch" placeholder="Search tasks..." oninput="onTaskFilterChange()" autocomplete="off" />
+      <input type="search" class="form-input" id="taskSearch" placeholder="ค้นหางาน..." data-ph-th="ค้นหางาน..." data-ph-en="Search tasks..." oninput="onTaskFilterChange()" autocomplete="off" />
     </div>
     <select class="form-select filter-select" id="filterPriority" onchange="onTaskFilterChange()" aria-label="Filter by priority">
-      <option value="all">All priorities</option>
-      <option value="urgent">Urgent</option>
-      <option value="high">High</option>
-      <option value="normal">Normal</option>
-      <option value="low">Low</option>
+      <option value="all" data-th="ทุกระดับความสำคัญ" data-en="All priorities">ทุกระดับความสำคัญ</option>
+      <option value="urgent" data-th="ด่วนมาก (Urgent)" data-en="Urgent">ด่วนมาก (Urgent)</option>
+      <option value="high" data-th="สำคัญ (High)" data-en="High">สำคัญ (High)</option>
+      <option value="normal" data-th="ปกติ (Normal)" data-en="Normal">ปกติ (Normal)</option>
+      <option value="low" data-th="ต่ำ (Low)" data-en="Low">ต่ำ (Low)</option>
     </select>
     <select class="form-select filter-select" id="filterStatus" onchange="onTaskFilterChange()" aria-label="Filter by status">
-      <option value="all">All statuses</option>
-      <option value="active">Active</option>
-      <option value="done">Done</option>
-      <option value="holiday">Holidays</option>
+      <option value="all" data-th="ทุกสถานะ" data-en="All statuses">ทุกสถานะ</option>
+      <option value="active" data-th="ยังไม่เสร็จ" data-en="Active">ยังไม่เสร็จ</option>
+      <option value="done" data-th="เสร็จแล้ว" data-en="Done">เสร็จแล้ว</option>
+      <option value="holiday" data-th="วันหยุด" data-en="Holidays">วันหยุด</option>
     </select>
   </div>
 </div>
@@ -3258,9 +3376,9 @@ html.modal-open, body.modal-open {
 <div class="date-nav-row">
   <div class="date-range-label" id="dateRangeLabel"></div>
   <div class="week-nav" id="dateNav">
-    <button class="btn btn-secondary btn-icon" onclick="navigateDate(-1)" title="Previous"><i class="fi fi-rr-angle-small-left"></i></button>
-    <button class="btn btn-secondary" onclick="goToday()">Today</button>
-    <button class="btn btn-secondary btn-icon" onclick="navigateDate(1)" title="Next"><i class="fi fi-rr-angle-small-right"></i></button>
+    <button class="btn btn-secondary btn-icon" onclick="navigateDate(-1)" title="ก่อนหน้า"><i class="fi fi-rr-angle-small-left"></i></button>
+    <button class="btn btn-secondary" onclick="goToday()" data-th="วันนี้" data-en="Today">วันนี้</button>
+    <button class="btn btn-secondary btn-icon" onclick="navigateDate(1)" title="ถัดไป"><i class="fi fi-rr-angle-small-right"></i></button>
     <input type="date" class="date-input" id="datePicker" onchange="onDateChange()" />
   </div>
 </div>
@@ -3274,7 +3392,7 @@ html.modal-open, body.modal-open {
 <div class="modal-overlay hidden" id="taskModal" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
   <div class="modal-content">
     <div class="modal-head">
-      <h2 class="card-title" id="taskModalTitle">New task</h2>
+      <h2 class="card-title" id="taskModalTitle" data-th="เพิ่มงานใหม่" data-en="New task">เพิ่มงานใหม่</h2>
       <button class="btn btn-secondary btn-icon" onclick="closeTaskModal()" aria-label="Close"><i class="fi fi-rr-cross-small"></i></button>
     </div>
 
@@ -3283,62 +3401,62 @@ html.modal-open, body.modal-open {
       <input type="hidden" id="editEventDone" value="" />
 
       <div class="form-group">
-        <label class="form-label" for="taskTitle">Title *</label>
-        <input type="text" class="form-input" id="taskTitle" placeholder="What needs to be done?" maxlength="200" required />
+        <label class="form-label" for="taskTitle" data-th="ชื่องาน *" data-en="Title *">ชื่องาน *</label>
+        <input type="text" class="form-input" id="taskTitle" placeholder="ต้องทำอะไรบ้าง..." data-ph-th="ต้องทำอะไรบ้าง..." data-ph-en="What needs to be done?" maxlength="200" required />
       </div>
 
       <div class="form-grid-2">
         <div class="form-group">
-          <label class="form-label" for="taskStartDate">Start date *</label>
+          <label class="form-label" for="taskStartDate" data-th="วันเริ่ม *" data-en="Start date *">วันเริ่ม *</label>
           <input type="date" class="form-input" id="taskStartDate" required />
         </div>
         <div class="form-group">
-          <label class="form-label" for="taskEndDate">Due date *</label>
+          <label class="form-label" for="taskEndDate" data-th="วันครบกำหนด *" data-en="Due date *">วันครบกำหนด *</label>
           <input type="date" class="form-input" id="taskEndDate" required />
         </div>
       </div>
 
       <div class="form-grid-2">
         <div class="form-group">
-          <label class="form-label" for="taskStartTime">Start time</label>
+          <label class="form-label" for="taskStartTime" data-th="เวลาเริ่ม" data-en="Start time">เวลาเริ่ม</label>
           <input type="time" class="form-input" id="taskStartTime" value="09:00" />
         </div>
         <div class="form-group">
-          <label class="form-label" for="taskEndTime">End time</label>
+          <label class="form-label" for="taskEndTime" data-th="เวลาสิ้นสุด" data-en="End time">เวลาสิ้นสุด</label>
           <input type="time" class="form-input" id="taskEndTime" value="10:00" />
         </div>
       </div>
 
       <div class="form-group">
-        <label class="form-label">Priority</label>
+        <label class="form-label" data-th="ระดับความสำคัญ" data-en="Priority">ระดับความสำคัญ</label>
         <div class="priority-picker">
           <label class="priority-option p-urgent">
             <input type="radio" name="taskPriority" id="pUrgent" value="urgent" />
-            <span><i class="fi fi-rr-flame"></i> Urgent</span>
+            <span><i class="fi fi-rr-flame"></i> <span data-th="ด่วนมาก" data-en="Urgent">ด่วนมาก</span></span>
           </label>
           <label class="priority-option p-high">
             <input type="radio" name="taskPriority" id="pHigh" value="high" />
-            <span><i class="fi fi-rr-exclamation"></i> High</span>
+            <span><i class="fi fi-rr-exclamation"></i> <span data-th="สำคัญ" data-en="High">สำคัญ</span></span>
           </label>
           <label class="priority-option p-normal">
             <input type="radio" name="taskPriority" id="pNormal" value="normal" checked />
-            <span><i class="fi fi-rr-circle"></i> Normal</span>
+            <span><i class="fi fi-rr-circle"></i> <span data-th="ปกติ" data-en="Normal">ปกติ</span></span>
           </label>
           <label class="priority-option p-low">
             <input type="radio" name="taskPriority" id="pLow" value="low" />
-            <span><i class="fi fi-rr-circle"></i> Low</span>
+            <span><i class="fi fi-rr-circle"></i> <span data-th="ต่ำ" data-en="Low">ต่ำ</span></span>
           </label>
         </div>
       </div>
 
       <div class="form-group">
-        <label class="form-label" for="taskDesc">Description</label>
-        <textarea class="form-textarea" id="taskDesc" rows="3" placeholder="Additional details..."></textarea>
+        <label class="form-label" for="taskDesc" data-th="รายละเอียด" data-en="Description">รายละเอียด</label>
+        <textarea class="form-textarea" id="taskDesc" rows="3" placeholder="รายละเอียดเพิ่มเติม..." data-ph-th="รายละเอียดเพิ่มเติม..." data-ph-en="Additional details..."></textarea>
       </div>
 
       <div class="modal-actions">
-        <button type="button" class="btn btn-secondary" onclick="closeTaskModal()">Cancel</button>
-        <button type="submit" class="btn btn-primary" id="taskSubmitBtn"><i class="fi fi-rr-disk"></i> Save task</button>
+        <button type="button" class="btn btn-secondary" onclick="closeTaskModal()" data-th="ยกเลิก" data-en="Cancel">ยกเลิก</button>
+        <button type="submit" class="btn btn-primary" id="taskSubmitBtn"><i class="fi fi-rr-disk"></i> <span data-th="บันทึกงาน" data-en="Save task">บันทึกงาน</span></button>
       </div>
     </form>
   </div>
@@ -3348,7 +3466,7 @@ html.modal-open, body.modal-open {
 <div class="modal-overlay hidden" id="dayTasksModal" onclick="if(event.target===this) closeDayTasksModal()">
   <div class="modal-content">
     <div class="modal-head">
-      <h2 class="card-title" id="dayTasksModalTitle">Tasks of the day</h2>
+      <h2 class="card-title" id="dayTasksModalTitle" data-th="งานประจำวัน" data-en="Tasks of the day">งานประจำวัน</h2>
       <div class="modal-head-actions">
         <button class="btn btn-primary btn-icon" title="New task" onclick="openAddTaskModalFromDay()">
           <i class="fi fi-rr-plus"></i>
@@ -3370,69 +3488,69 @@ html.modal-open, body.modal-open {
 <div class="card section-gap toolbar-card" id="dutyControls">
   <div class="toolbar-row">
     <div class="toolbar-title">
-      <h2><i class="fi fi-rr-shield-check"></i> ตารางเวร (Duty)</h2>
+      <h2><i class="fi fi-rr-shield-check"></i> <span data-th="ตารางเวร" data-en="Duty Rota">ตารางเวร</span></h2>
       <div class="view-toggle" id="dutyViewToggle">
         <button type="button" class="active" id="dutyViewMonthBtn" onclick="setDutyViewMode('month')">
-          <i class="fi fi-rr-calendar"></i> เดือน
+          <i class="fi fi-rr-calendar"></i> <span data-th="เดือน" data-en="Month">เดือน</span>
         </button>
         <button type="button" id="dutyViewWeekBtn" onclick="setDutyViewMode('week')">
-          <i class="fi fi-rr-table-columns"></i> สัปดาห์
+          <i class="fi fi-rr-table-columns"></i> <span data-th="สัปดาห์" data-en="Week">สัปดาห์</span>
         </button>
       </div>
     </div>
 
     <div class="toolbar-actions">
-      <span class="dirty-note hidden" id="dutyDirtyNote"><i class="fi fi-rr-exclamation"></i> ยังไม่ได้บันทึก</span>
+      <span class="dirty-note hidden" id="dutyDirtyNote"><i class="fi fi-rr-exclamation"></i> <span data-th="ยังไม่ได้บันทึก" data-en="Unsaved">ยังไม่ได้บันทึก</span></span>
       <button type="button" class="btn btn-sm btn-primary edit-only" onclick="saveRota()" id="dutySaveBtn">
-        <i class="fi fi-rr-disk"></i> บันทึกเวร
+        <i class="fi fi-rr-disk"></i> <span data-th="บันทึกเวร" data-en="Save Rota">บันทึกเวร</span>
       </button>
       <button type="button" class="btn btn-sm btn-secondary edit-only" onclick="toggleDutyEditMode()" id="dutyDoneEditBtn">
-        <i class="fi fi-rr-check"></i> เสร็จสิ้น
+        <i class="fi fi-rr-check"></i> <span data-th="เสร็จสิ้น" data-en="Done">เสร็จสิ้น</span>
       </button>
       <button type="button" class="btn btn-sm btn-primary" onclick="openAddDutyModal()" id="addDutyQuickBtn">
-        <i class="fi fi-rr-plus"></i> เพิ่มเวร
+        <i class="fi fi-rr-plus"></i> <span data-th="เพิ่มเวร" data-en="Add Shift">เพิ่มเวร</span>
       </button>
 
       <!-- Clean Action Dropdown for Add/Edit/Delete & Tools -->
       <div class="action-dropdown" id="dutyToolsDropdown">
         <button type="button" class="btn btn-sm btn-secondary" onclick="toggleActionMenu(this, event)" aria-haspopup="true" aria-expanded="false">
-          <i class="fi fi-rr-settings-sliders"></i> จัดการ <i class="fi fi-rr-angle-small-down"></i>
+          <i class="fi fi-rr-settings-sliders"></i> <span data-th="จัดการ" data-en="Manage">จัดการ</span> <i class="fi fi-rr-angle-small-down"></i>
         </button>
         <div class="action-menu align-right">
           <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); openAddDutyModal()">
-            <i class="fi fi-rr-plus"></i> เพิ่มตารางเวรใหม่
+            <i class="fi fi-rr-plus"></i> <span data-th="เพิ่มตารางเวรใหม่" data-en="Add New Duty Shift">เพิ่มตารางเวรใหม่</span>
           </button>
           <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); openManageDutyModal()">
-            <i class="fi fi-rr-users-gear"></i> จัดการสมาชิก &amp; กะเวร
+            <i class="fi fi-rr-users-gear"></i> <span data-th="จัดการสมาชิก & กะเวร" data-en="Manage Members & Shifts">จัดการสมาชิก &amp; กะเวร</span>
           </button>
           <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); resetDutyStandardSlots()">
-            <i class="fi fi-rr-rotate-right"></i> ตั้งค่า 5 กะมาตรฐาน (รามาฯ / นอกรามาฯ)
+            <i class="fi fi-rr-rotate-right"></i> <span data-th="ตั้งค่า 5 กะมาตรฐาน (รามาฯ / นอกรามาฯ)" data-en="Reset to 5 Standard Shifts (Rama / External)">ตั้งค่า 5 กะมาตรฐาน (รามาฯ / นอกรามาฯ)</span>
           </button>
           <button type="button" class="action-menu-item" id="dutyEditToggleBtn" onclick="closeAllActionMenus(); toggleDutyEditMode()">
-            <i class="fi fi-rr-pencil"></i> โหมดจัดเวรสัปดาห์ (ลากวาง)
+            <i class="fi fi-rr-pencil"></i> <span data-th="โหมดจัดเวรสัปดาห์ (ลากวาง)" data-en="Weekly Drag & Drop Mode">โหมดจัดเวรสัปดาห์ (ลากวาง)</span>
           </button>
           <button type="button" class="action-menu-item hidden" id="dutyCopyPrevBtn" onclick="closeAllActionMenus(); copyFromPrevDutyWeek()">
-            <i class="fi fi-rr-copy-alt"></i> คัดลอกเวรจากสัปดาห์ก่อน
+            <i class="fi fi-rr-copy-alt"></i> <span data-th="คัดลอกเวรจากสัปดาห์ก่อน" data-en="Copy from Previous Week">คัดลอกเวรจากสัปดาห์ก่อน</span>
           </button>
           <div class="action-menu-divider"></div>
           <button type="button" class="action-menu-item" id="dutySyncCalBtn" onclick="closeAllActionMenus(); syncDutyToCalendarPrompt()">
-            <i class="fi fi-rr-calendar-check"></i> ซิงค์เข้า Google Calendar
+            <i class="fi fi-rr-calendar-check"></i> <span data-th="ซิงค์เข้า Google Calendar" data-en="Sync to Google Calendar">ซิงค์เข้า Google Calendar</span>
           </button>
           <button type="button" class="action-menu-item" id="dutyDiscordBtn" onclick="closeAllActionMenus(); sendDutyToDiscordPrompt()">
-            <i class="fi fi-rr-paper-plane"></i> ส่งเวรเข้า Discord
+            <i class="fi fi-rr-paper-plane"></i> <span data-th="ส่งเวรเข้า Discord" data-en="Send Rota to Discord">ส่งเวรเข้า Discord</span>
           </button>
           <button type="button" class="action-menu-item" id="dutyExportBtn" onclick="closeAllActionMenus(); exportDutyImage()">
-            <i class="fi fi-rr-download"></i> บันทึกเป็นรูปภาพ (PNG)
+            <i class="fi fi-rr-download"></i> <span data-th="บันทึกเป็นรูปภาพ (PNG)" data-en="Export as Image (PNG)">บันทึกเป็นรูปภาพ (PNG)</span>
           </button>
           <button type="button" class="action-menu-item" id="dutyCopyBtn" onclick="closeAllActionMenus(); copyDutyToClipboard()">
-            <i class="fi fi-rr-copy"></i> คัดลอกตารางเวร
+            <i class="fi fi-rr-copy"></i> <span data-th="คัดลอกตารางเวร" data-en="Copy Rota">คัดลอกตารางเวร</span>
           </button>
           <div class="action-menu-divider"></div>
           <a class="action-menu-item" id="dutyOpenSheetBtn" href="#" target="_blank" rel="noopener noreferrer" onclick="closeAllActionMenus()">
-            <i class="fi fi-rr-file-spreadsheet"></i> เปิด Google Sheet
+            <i class="fi fi-rr-file-spreadsheet"></i> <span data-th="เปิด Google Sheet" data-en="Open Google Sheet">เปิด Google Sheet</span>
           </a>
           <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); seedSampleDataPrompt()">
-            <i class="fi fi-rr-sparkles"></i> โหลดข้อมูลเทมเพลต
+            <i class="fi fi-rr-sparkles"></i> <span data-th="โหลดข้อมูลเทมเพลต" data-en="Load Sample Template">โหลดข้อมูลเทมเพลต</span>
           </button>
         </div>
       </div>
@@ -3443,7 +3561,7 @@ html.modal-open, body.modal-open {
   <div class="toolbar-row edit-only" id="dutyEditActions">
     <div class="toolbar-actions">
       <button type="button" class="btn btn-sm btn-secondary" onclick="addTimeSlot()" id="dutyAddSlotBtn">
-        <i class="fi fi-rr-plus"></i> เพิ่มช่วงเวลาเวร
+        <i class="fi fi-rr-plus"></i> <span data-th="เพิ่มช่วงเวลาเวร" data-en="Add Shift Slot">เพิ่มช่วงเวลาเวร</span>
       </button>
     </div>
   </div>
@@ -3466,12 +3584,12 @@ html.modal-open, body.modal-open {
     <!-- Site, Shift Period & Member Filters (Month View) -->
     <div class="duty-month-filters" id="dutyMonthFilters">
       <div class="class-period-filters" id="dutyPeriodFilters">
-        <button type="button" class="period-filter-pill active" data-period="all" onclick="setDutyPeriodFilter('all')">ทั้งหมด</button>
-        <button type="button" class="period-filter-pill pf-rama" data-period="rama" onclick="setDutyPeriodFilter('rama')"><i class="fi fi-rr-hospital"></i> รามาฯ</button>
-        <button type="button" class="period-filter-pill pf-external" data-period="external" onclick="setDutyPeriodFilter('external')"><i class="fi fi-rr-ambulance"></i> นอกรามาฯ</button>
-        <button type="button" class="period-filter-pill pf-morning" data-period="morning" onclick="setDutyPeriodFilter('morning')"><i class="fi fi-rr-sun"></i> เวรเช้า</button>
-        <button type="button" class="period-filter-pill pf-afternoon" data-period="afternoon" onclick="setDutyPeriodFilter('afternoon')"><i class="fi fi-rr-cloud-sun"></i> เวรบ่าย</button>
-        <button type="button" class="period-filter-pill pf-evening" data-period="night" onclick="setDutyPeriodFilter('night')"><i class="fi fi-rr-moon-stars"></i> เวรดึก</button>
+        <button type="button" class="period-filter-pill active" data-period="all" onclick="setDutyPeriodFilter('all')" data-th="ทั้งหมด" data-en="All">ทั้งหมด</button>
+        <button type="button" class="period-filter-pill pf-rama" data-period="rama" onclick="setDutyPeriodFilter('rama')"><i class="fi fi-rr-hospital"></i> <span data-th="รามาฯ" data-en="Rama">รามาฯ</span></button>
+        <button type="button" class="period-filter-pill pf-external" data-period="external" onclick="setDutyPeriodFilter('external')"><i class="fi fi-rr-ambulance"></i> <span data-th="นอกรามาฯ" data-en="External">นอกรามาฯ</span></button>
+        <button type="button" class="period-filter-pill pf-morning" data-period="morning" onclick="setDutyPeriodFilter('morning')"><i class="fi fi-rr-sun"></i> <span data-th="เวรเช้า" data-en="Morning">เวรเช้า</span></button>
+        <button type="button" class="period-filter-pill pf-afternoon" data-period="afternoon" onclick="setDutyPeriodFilter('afternoon')"><i class="fi fi-rr-cloud-sun"></i> <span data-th="เวรบ่าย" data-en="Afternoon">เวรบ่าย</span></button>
+        <button type="button" class="period-filter-pill pf-evening" data-period="night" onclick="setDutyPeriodFilter('night')"><i class="fi fi-rr-moon-stars"></i> <span data-th="เวรดึก" data-en="Night">เวรดึก</span></button>
       </div>
       <select class="form-select duty-member-filter" id="dutyMemberFilterSelect" onchange="setDutyMemberFilter(this.value)" aria-label="Filter by member">
         <option value="all">สมาชิกทุกคน</option>
@@ -3483,12 +3601,12 @@ html.modal-open, body.modal-open {
 <!-- ── VIEW 1 (DEFAULT): MONTHLY DUTY CALENDAR BY SHIFT ── -->
 <div class="duty-month-view" id="dutyMonthView">
   <div class="class-month-legend duty-shift-legend">
-    <span class="cml-item"><span class="cm-period-dot rama-morning"></span> เวรเช้า (รามาฯ) 07.00 – 15.00 น.</span>
-    <span class="cml-item"><span class="cm-period-dot rama-afternoon"></span> เวรบ่าย (รามาฯ) 15.00 – 23.00 น.</span>
-    <span class="cml-item"><span class="cm-period-dot ext-morning"></span> เวรเช้า (นอกรามาฯ) 08.00 – 16.00 น.</span>
-    <span class="cml-item"><span class="cm-period-dot ext-afternoon"></span> เวรบ่าย (นอกรามาฯ) 16.00 – 00.00 น.</span>
-    <span class="cml-item"><span class="cm-period-dot ext-night"></span> เวรดึก (นอกรามาฯ) 00.00 – 08.00 น.</span>
-    <span class="cml-hint">คลิกที่วันใดก็ได้เพื่อดูรายละเอียด เพิ่ม แก้ไข หรือลบเวร</span>
+    <span class="cml-item"><span class="cm-period-dot rama-morning"></span> <span data-th="เวรเช้า (รามาฯ) 07:00 – 15:00" data-en="Morning (Rama) 07:00 – 15:00">เวรเช้า (รามาฯ) 07:00 – 15:00</span></span>
+    <span class="cml-item"><span class="cm-period-dot rama-afternoon"></span> <span data-th="เวรบ่าย (รามาฯ) 15:00 – 23:00" data-en="Afternoon (Rama) 15:00 – 23:00">เวรบ่าย (รามาฯ) 15:00 – 23:00</span></span>
+    <span class="cml-item"><span class="cm-period-dot ext-morning"></span> <span data-th="เวรเช้า (นอกรามาฯ) 08:00 – 16:00" data-en="Morning (External) 08:00 – 16:00">เวรเช้า (นอกรามาฯ) 08:00 – 16:00</span></span>
+    <span class="cml-item"><span class="cm-period-dot ext-afternoon"></span> <span data-th="เวรบ่าย (นอกรามาฯ) 16:00 – 00:00" data-en="Afternoon (External) 16:00 – 00:00">เวรบ่าย (นอกรามาฯ) 16:00 – 00:00</span></span>
+    <span class="cml-item"><span class="cm-period-dot ext-night"></span> <span data-th="เวรดึก (นอกรามาฯ) 00:00 – 08:00" data-en="Night (External) 00:00 – 08:00">เวรดึก (นอกรามาฯ) 00:00 – 08:00</span></span>
+    <span class="cml-hint" data-th="คลิกที่วันใดก็ได้เพื่อดูรายละเอียด เพิ่ม แก้ไข หรือลบเวร" data-en="Click any day to view, add, edit, or delete shifts">คลิกที่วันใดก็ได้เพื่อดูรายละเอียด เพิ่ม แก้ไข หรือลบเวร</span>
   </div>
   <div id="dutyMonthGridWrap"></div>
 </div>
@@ -3499,11 +3617,11 @@ html.modal-open, body.modal-open {
   <!-- Member Pool -->
   <aside class="card pool-card" id="memberPool">
     <div class="pool-head">
-      <div class="card-title"><i class="fi fi-rr-users"></i> สมาชิก</div>
+      <div class="card-title"><i class="fi fi-rr-users"></i> <span data-th="สมาชิก" data-en="Members">สมาชิก</span></div>
       <span class="count-pill" id="memberCount">0 คน</span>
     </div>
     <form class="member-add" onsubmit="event.preventDefault(); addMember();">
-      <input type="text" class="form-input" id="memberNameInput" placeholder="เพิ่มชื่อสมาชิก..." maxlength="60" autocomplete="off" />
+      <input type="text" class="form-input" id="memberNameInput" placeholder="เพิ่มชื่อสมาชิก..." data-ph-th="เพิ่มชื่อสมาชิก..." data-ph-en="Add member name..." maxlength="60" autocomplete="off" />
       <button type="submit" class="btn btn-primary btn-icon" title="เพิ่มสมาชิก" aria-label="Add member"><i class="fi fi-rr-user-add"></i></button>
     </form>
     <div class="pool-body" id="memberPoolBody"></div>
@@ -3520,12 +3638,12 @@ html.modal-open, body.modal-open {
   <div class="modal-content" style="max-width: 600px;">
     <div class="modal-head" style="margin-bottom: 14px;">
       <div>
-        <div class="cdm-subtitle" id="dutyDayModalSub">ตารางเวรประจำวัน</div>
+        <div class="cdm-subtitle" id="dutyDayModalSub" data-th="ตารางเวรประจำวัน" data-en="Daily Duty Shifts">ตารางเวรประจำวัน</div>
         <h2 class="card-title" id="dutyDayModalTitle" style="margin: 2px 0 0;">วันจันทร์ที่ 2 พฤศจิกายน 2569</h2>
       </div>
       <div class="modal-head-actions">
         <button type="button" class="btn btn-sm btn-primary" onclick="openAddDutyModalFromDay()" title="เพิ่มเวรในวันนี้">
-          <i class="fi fi-rr-plus"></i> เพิ่มเวร
+          <i class="fi fi-rr-plus"></i> <span data-th="เพิ่มเวร" data-en="Add Shift">เพิ่มเวร</span>
         </button>
         <button type="button" class="btn btn-secondary btn-icon" onclick="closeDutyDayModal()" aria-label="Close">
           <i class="fi fi-rr-cross-small"></i>
@@ -3542,8 +3660,8 @@ html.modal-open, body.modal-open {
   <div class="modal-content" style="max-width: 560px;">
     <div class="modal-head" style="margin-bottom: 14px;">
       <div>
-        <h2 class="card-title" id="manageDutyModalTitle"><i class="fi fi-rr-users-gear"></i> จัดการสมาชิก &amp; กะเวร</h2>
-        <p class="study-sub" style="margin: 2px 0 0;">เพิ่มหรือลบรายชื่อสมาชิกและช่วงเวลากะเวร (รามาฯ / นอกรามาฯ)</p>
+        <h2 class="card-title" id="manageDutyModalTitle"><i class="fi fi-rr-users-gear"></i> <span data-th="จัดการสมาชิก & กะเวร" data-en="Manage Members & Shifts">จัดการสมาชิก &amp; กะเวร</span></h2>
+        <p class="study-sub" style="margin: 2px 0 0;" data-th="เพิ่มหรือลบรายชื่อสมาชิกและช่วงเวลากะเวร (รามาฯ / นอกรามาฯ)" data-en="Add or remove members and clinical shift slots (Rama / External)">เพิ่มหรือลบรายชื่อสมาชิกและช่วงเวลากะเวร (รามาฯ / นอกรามาฯ)</p>
       </div>
       <button type="button" class="btn btn-secondary btn-icon" onclick="closeManageDutyModal()" aria-label="Close">
         <i class="fi fi-rr-cross-small"></i>
@@ -3555,12 +3673,12 @@ html.modal-open, body.modal-open {
       <div style="margin-bottom: 18px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
           <h3 style="font-size:13px; font-weight:800; margin:0; display:flex; align-items:center; gap:6px;">
-            <i class="fi fi-rr-users"></i> สมาชิกเวร (Members)
+            <i class="fi fi-rr-users"></i> <span data-th="สมาชิกเวร" data-en="Duty Members">สมาชิกเวร</span>
           </h3>
         </div>
         <form style="display:flex; gap:8px; margin-bottom:10px;" onsubmit="event.preventDefault(); addMemberFromPopup();">
-          <input type="text" class="form-input" id="popupMemberNameInput" placeholder="พิมพ์ชื่อสมาชิกใหม่..." maxlength="60" autocomplete="off" />
-          <button type="submit" class="btn btn-sm btn-primary" style="white-space:nowrap;"><i class="fi fi-rr-user-add"></i> เพิ่ม</button>
+          <input type="text" class="form-input" id="popupMemberNameInput" placeholder="พิมพ์ชื่อสมาชิกใหม่..." data-ph-th="พิมพ์ชื่อสมาชิกใหม่..." data-ph-en="Enter new member name..." maxlength="60" autocomplete="off" />
+          <button type="submit" class="btn btn-sm btn-primary" style="white-space:nowrap;"><i class="fi fi-rr-user-add"></i> <span data-th="เพิ่ม" data-en="Add">เพิ่ม</span></button>
         </form>
         <div id="manageDutyMembersList" class="manage-subj-list"></div>
       </div>
@@ -3569,14 +3687,14 @@ html.modal-open, body.modal-open {
       <div>
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
           <h3 style="font-size:13px; font-weight:800; margin:0; display:flex; align-items:center; gap:6px;">
-            <i class="fi fi-rr-clock"></i> กะเวร &amp; ช่วงเวลา (Shifts)
+            <i class="fi fi-rr-clock"></i> <span data-th="กะเวร & ช่วงเวลา" data-en="Shifts & Time Slots">กะเวร &amp; ช่วงเวลา</span>
           </h3>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="btn btn-sm btn-secondary" onclick="resetDutyStandardSlots()" title="ตั้งค่า 5 กะมาตรฐาน">
-              <i class="fi fi-rr-rotate-right"></i> 5 กะมาตรฐาน
+              <i class="fi fi-rr-rotate-right"></i> <span data-th="5 กะมาตรฐาน" data-en="5 Standard Shifts">5 กะมาตรฐาน</span>
             </button>
             <button type="button" class="btn btn-sm btn-secondary" onclick="addTimeSlot()">
-              <i class="fi fi-rr-plus"></i> เพิ่มช่วงเวลา
+              <i class="fi fi-rr-plus"></i> <span data-th="เพิ่มช่วงเวลา" data-en="Add Slot">เพิ่มช่วงเวลา</span>
             </button>
           </div>
         </div>
@@ -3590,7 +3708,7 @@ html.modal-open, body.modal-open {
 <div class="modal-overlay hidden" id="dutyModal" role="dialog" aria-modal="true" aria-labelledby="dutyModalTitle">
   <div class="modal-content modal-sm" style="max-width: 480px;">
     <div class="modal-head">
-      <h2 class="card-title" id="dutyModalTitle"><i class="fi fi-rr-shield-check"></i> รายละเอียดเวร</h2>
+      <h2 class="card-title" id="dutyModalTitle"><i class="fi fi-rr-shield-check"></i> <span data-th="รายละเอียดเวร" data-en="Duty Details">รายละเอียดเวร</span></h2>
       <button type="button" class="btn btn-secondary btn-icon" onclick="closeDutyModal()" aria-label="Close"><i class="fi fi-rr-cross-small"></i></button>
     </div>
 
@@ -3598,37 +3716,37 @@ html.modal-open, body.modal-open {
       <input type="hidden" id="dutyEditId" />
 
       <div class="form-group">
-        <label class="form-label" for="dutyPersonSelect"><i class="fi fi-rr-user"></i> ผู้รับผิดชอบเวร (Person) *</label>
+        <label class="form-label" for="dutyPersonSelect"><i class="fi fi-rr-user"></i> <span data-th="ผู้รับผิดชอบเวร *" data-en="Assigned Person *">ผู้รับผิดชอบเวร *</span></label>
         <select class="form-input" id="dutyPersonSelect" required></select>
       </div>
       <div class="form-grid-2">
         <div class="form-group">
-          <label class="form-label" for="dutyDateInput"><i class="fi fi-rr-calendar"></i> วันที่ (Date) *</label>
+          <label class="form-label" for="dutyDateInput"><i class="fi fi-rr-calendar"></i> <span data-th="วันที่ *" data-en="Date *">วันที่ *</span></label>
           <input type="date" class="form-input" id="dutyDateInput" required />
         </div>
         <div class="form-group">
-          <label class="form-label" for="dutySlotSelect"><i class="fi fi-rr-clock"></i> กะเวร / ช่วงเวลา *</label>
+          <label class="form-label" for="dutySlotSelect"><i class="fi fi-rr-clock"></i> <span data-th="กะเวร / ช่วงเวลา *" data-en="Shift / Time Slot *">กะเวร / ช่วงเวลา *</span></label>
           <select class="form-input" id="dutySlotSelect" onchange="onDutySlotSelectChange()" required></select>
         </div>
       </div>
       <div class="form-group">
-        <label class="form-label" for="dutyNameInput"><i class="fi fi-rr-clipboard-list"></i> ชื่อเวร / หน่วยงาน (Duty name)</label>
-        <input type="text" class="form-input" id="dutyNameInput" placeholder="เช่น เวรเช้า (รามาฯ), ER, หน่วยกู้ชีพนอกรามาฯ" maxlength="200" />
+        <label class="form-label" for="dutyNameInput"><i class="fi fi-rr-clipboard-list"></i> <span data-th="ชื่อเวร / หน่วยงาน" data-en="Shift / Station Name">ชื่อเวร / หน่วยงาน</span></label>
+        <input type="text" class="form-input" id="dutyNameInput" placeholder="เช่น เวรเช้า (รามาฯ), ER, หน่วยกู้ชีพนอกรามาฯ" data-ph-th="เช่น เวรเช้า (รามาฯ), ER, หน่วยกู้ชีพนอกรามาฯ" data-ph-en="e.g. Morning (Rama), ER, External EMS" maxlength="200" />
       </div>
       <div class="form-group">
-        <label class="form-label" for="dutyNotesInput"><i class="fi fi-rr-notebook"></i> บันทึกเพิ่มเติม (Notes)</label>
-        <textarea class="form-textarea" id="dutyNotesInput" rows="2" placeholder="รายละเอียดเพิ่มเติม..." maxlength="1000"></textarea>
+        <label class="form-label" for="dutyNotesInput"><i class="fi fi-rr-notebook"></i> <span data-th="บันทึกเพิ่มเติม" data-en="Notes">บันทึกเพิ่มเติม</span></label>
+        <textarea class="form-textarea" id="dutyNotesInput" rows="2" placeholder="รายละเอียดเพิ่มเติม..." data-ph-th="รายละเอียดเพิ่มเติม..." data-ph-en="Additional notes..." maxlength="1000"></textarea>
       </div>
 
       <div class="modal-actions split">
         <div>
           <button type="button" class="btn btn-danger hidden" id="dutyDeleteBtn" onclick="removeDutyFromModal()">
-            <i class="fi fi-rr-trash"></i> ลบเวรนี้
+            <i class="fi fi-rr-trash"></i> <span data-th="ลบเวรนี้" data-en="Delete Shift">ลบเวรนี้</span>
           </button>
         </div>
         <div class="modal-actions-right">
-          <button type="button" class="btn btn-secondary" onclick="closeDutyModal()">ยกเลิก</button>
-          <button type="submit" class="btn btn-primary" id="dutySubmitBtn"><i class="fi fi-rr-disk"></i> บันทึกเวร</button>
+          <button type="button" class="btn btn-secondary" onclick="closeDutyModal()" data-th="ยกเลิก" data-en="Cancel">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary" id="dutySubmitBtn"><i class="fi fi-rr-disk"></i> <span data-th="บันทึกเวร" data-en="Save Shift">บันทึกเวร</span></button>
         </div>
       </div>
     </form>
@@ -3645,66 +3763,66 @@ html.modal-open, body.modal-open {
 <div class="card section-gap toolbar-card" id="classControls">
   <div class="toolbar-row">
     <div class="toolbar-title">
-      <h2><i class="fi fi-rr-calendar-lines"></i> ตารางเรียน</h2>
+      <h2><i class="fi fi-rr-calendar-lines"></i> <span data-th="ตารางเรียน" data-en="Class Schedule">ตารางเรียน</span></h2>
       <div class="view-toggle" id="classViewToggle">
         <button type="button" class="active" id="classViewWeekBtn" onclick="setClassViewMode('week')">
-          <i class="fi fi-rr-table-columns"></i> สัปดาห์
+          <i class="fi fi-rr-table-columns"></i> <span data-th="สัปดาห์" data-en="Week">สัปดาห์</span>
         </button>
         <button type="button" id="classViewMonthBtn" onclick="setClassViewMode('month')">
-          <i class="fi fi-rr-calendar"></i> เดือน
+          <i class="fi fi-rr-calendar"></i> <span data-th="เดือน" data-en="Month">เดือน</span>
         </button>
       </div>
     </div>
 
     <div class="toolbar-actions">
-      <span class="dirty-note hidden" id="classDirtyNote"><i class="fi fi-rr-exclamation"></i> ยังไม่ได้บันทึก</span>
+      <span class="dirty-note hidden" id="classDirtyNote"><i class="fi fi-rr-exclamation"></i> <span data-th="ยังไม่ได้บันทึก" data-en="Unsaved">ยังไม่ได้บันทึก</span></span>
       <button type="button" class="btn btn-sm btn-primary edit-only" onclick="saveTimetable()" id="saveNowBtn">
-        <i class="fi fi-rr-disk"></i> บันทึกตาราง
+        <i class="fi fi-rr-disk"></i> <span data-th="บันทึกตาราง" data-en="Save Timetable">บันทึกตาราง</span>
       </button>
       <button type="button" class="btn btn-sm btn-secondary edit-only" onclick="toggleTimetableEditMode()" id="doneEditTimetableBtn">
-        <i class="fi fi-rr-check"></i> เสร็จสิ้น
+        <i class="fi fi-rr-check"></i> <span data-th="เสร็จสิ้น" data-en="Done">เสร็จสิ้น</span>
       </button>
       <button type="button" class="btn btn-sm btn-primary" onclick="openAddClassBlockModal()" id="addClassQuickBtn">
-        <i class="fi fi-rr-plus"></i> เพิ่มคาบเรียน
+        <i class="fi fi-rr-plus"></i> <span data-th="เพิ่มคาบเรียน" data-en="Add Class">เพิ่มคาบเรียน</span>
       </button>
 
       <!-- Clean Dropdown Menu for Add/Edit/Delete & Tools -->
       <div class="action-dropdown" id="classToolsDropdown">
         <button type="button" class="btn btn-sm btn-secondary" onclick="toggleActionMenu(this, event)" aria-haspopup="true" aria-expanded="false">
-          <i class="fi fi-rr-settings-sliders"></i> จัดการ <i class="fi fi-rr-angle-small-down"></i>
+          <i class="fi fi-rr-settings-sliders"></i> <span data-th="จัดการ" data-en="Manage">จัดการ</span> <i class="fi fi-rr-angle-small-down"></i>
         </button>
         <div class="action-menu align-right">
           <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); openAddClassBlockModal()">
-            <i class="fi fi-rr-plus"></i> เพิ่มคาบเรียน / วันสอบ
+            <i class="fi fi-rr-plus"></i> <span data-th="เพิ่มคาบเรียน / วันสอบ" data-en="Add Class / Exam">เพิ่มคาบเรียน / วันสอบ</span>
           </button>
           <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); openManageSubjectsModal()">
-            <i class="fi fi-rr-books"></i> จัดการรายวิชา (เพิ่ม / แก้ไข / ลบ)
+            <i class="fi fi-rr-books"></i> <span data-th="จัดการรายวิชา (เพิ่ม / แก้ไข / ลบ)" data-en="Manage Subjects (Add / Edit / Delete)">จัดการรายวิชา (เพิ่ม / แก้ไข / ลบ)</span>
           </button>
           <button type="button" class="action-menu-item" id="editTimetableToggleBtn" onclick="closeAllActionMenus(); toggleTimetableEditMode()">
-            <i class="fi fi-rr-pencil"></i> โหมดแก้ไขตารางสัปดาห์ (ลากวาง)
+            <i class="fi fi-rr-pencil"></i> <span data-th="โหมดแก้ไขตารางสัปดาห์ (ลากวาง)" data-en="Weekly Drag & Drop Mode">โหมดแก้ไขตารางสัปดาห์ (ลากวาง)</span>
           </button>
           <button type="button" class="action-menu-item" id="classCopyPrevBtn" onclick="closeAllActionMenus(); copyFromPrevClassWeek()">
-            <i class="fi fi-rr-copy-alt"></i> คัดลอกตารางจากสัปดาห์ก่อน
+            <i class="fi fi-rr-copy-alt"></i> <span data-th="คัดลอกตารางจากสัปดาห์ก่อน" data-en="Copy from Previous Week">คัดลอกตารางจากสัปดาห์ก่อน</span>
           </button>
           <div class="action-menu-divider"></div>
           <button type="button" class="action-menu-item" id="classSyncCalBtn" onclick="closeAllActionMenus(); syncClassesToCalendarPrompt()">
-            <i class="fi fi-rr-calendar-plus"></i> ซิงค์เข้า Google Calendar
+            <i class="fi fi-rr-calendar-plus"></i> <span data-th="ซิงค์เข้า Google Calendar" data-en="Sync to Google Calendar">ซิงค์เข้า Google Calendar</span>
           </button>
           <button type="button" class="action-menu-item" id="classDiscordBtn" onclick="closeAllActionMenus(); sendClassesToDiscordPrompt()">
-            <i class="fi fi-rr-paper-plane"></i> ส่งตารางเข้า Discord
+            <i class="fi fi-rr-paper-plane"></i> <span data-th="ส่งตารางเข้า Discord" data-en="Send Schedule to Discord">ส่งตารางเข้า Discord</span>
           </button>
           <button type="button" class="action-menu-item" id="classExportBtn" onclick="closeAllActionMenus(); exportClassImage()">
-            <i class="fi fi-rr-download"></i> บันทึกตารางเป็นรูปภาพ (PNG)
+            <i class="fi fi-rr-download"></i> <span data-th="บันทึกตารางเป็นรูปภาพ (PNG)" data-en="Export as Image (PNG)">บันทึกตารางเป็นรูปภาพ (PNG)</span>
           </button>
           <button type="button" class="action-menu-item" id="classCopyBtn" onclick="closeAllActionMenus(); copyClassToClipboard()">
-            <i class="fi fi-rr-copy"></i> คัดลอกตาราง
+            <i class="fi fi-rr-copy"></i> <span data-th="คัดลอกตาราง" data-en="Copy Timetable">คัดลอกตาราง</span>
           </button>
           <div class="action-menu-divider"></div>
           <a class="action-menu-item" id="classOpenSheetBtn" href="#" target="_blank" rel="noopener noreferrer" onclick="closeAllActionMenus()">
-            <i class="fi fi-rr-file-spreadsheet"></i> เปิด Google Sheet
+            <i class="fi fi-rr-file-spreadsheet"></i> <span data-th="เปิด Google Sheet" data-en="Open Google Sheet">เปิด Google Sheet</span>
           </a>
           <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); seedSampleDataPrompt()">
-            <i class="fi fi-rr-sparkles"></i> โหลดข้อมูลเทมเพลตเริ่มต้น
+            <i class="fi fi-rr-sparkles"></i> <span data-th="โหลดข้อมูลเทมเพลตเริ่มต้น" data-en="Load Default Template">โหลดข้อมูลเทมเพลตเริ่มต้น</span>
           </button>
         </div>
       </div>
@@ -3728,11 +3846,11 @@ html.modal-open, body.modal-open {
 
     <!-- Period filter pills (shown in Month view) -->
     <div class="class-period-filters hidden" id="classPeriodFilters">
-      <button type="button" class="period-filter-pill active" data-period="all" onclick="setClassPeriodFilter('all')">ทั้งหมด</button>
-      <button type="button" class="period-filter-pill pf-morning" data-period="morning" onclick="setClassPeriodFilter('morning')"><i class="fi fi-rr-sun"></i> ตอนเช้า</button>
-      <button type="button" class="period-filter-pill pf-afternoon" data-period="afternoon" onclick="setClassPeriodFilter('afternoon')"><i class="fi fi-rr-cloud-sun"></i> ตอนบ่าย</button>
-      <button type="button" class="period-filter-pill pf-evening" data-period="evening" onclick="setClassPeriodFilter('evening')"><i class="fi fi-rr-moon-stars"></i> ตอนเย็น</button>
-      <button type="button" class="period-filter-pill pf-exam" data-period="exam" onclick="setClassPeriodFilter('exam')"><i class="fi fi-rr-flame"></i> วันสอบ</button>
+      <button type="button" class="period-filter-pill active" data-period="all" onclick="setClassPeriodFilter('all')" data-th="ทั้งหมด" data-en="All">ทั้งหมด</button>
+      <button type="button" class="period-filter-pill pf-morning" data-period="morning" onclick="setClassPeriodFilter('morning')"><i class="fi fi-rr-sun"></i> <span data-th="ตอนเช้า" data-en="Morning">ตอนเช้า</span></button>
+      <button type="button" class="period-filter-pill pf-afternoon" data-period="afternoon" onclick="setClassPeriodFilter('afternoon')"><i class="fi fi-rr-cloud-sun"></i> <span data-th="ตอนบ่าย" data-en="Afternoon">ตอนบ่าย</span></button>
+      <button type="button" class="period-filter-pill pf-evening" data-period="evening" onclick="setClassPeriodFilter('evening')"><i class="fi fi-rr-moon-stars"></i> <span data-th="ตอนเย็น" data-en="Evening">ตอนเย็น</span></button>
+      <button type="button" class="period-filter-pill pf-exam" data-period="exam" onclick="setClassPeriodFilter('exam')"><i class="fi fi-rr-flame"></i> <span data-th="วันสอบ" data-en="Exam">วันสอบ</span></button>
     </div>
   </div>
 </div>
@@ -3743,11 +3861,11 @@ html.modal-open, body.modal-open {
 <!-- ── VIEW 1: MONTHLY CLASS TIMETABLE BY PERIOD ── -->
 <div class="class-month-view hidden" id="classMonthView">
   <div class="class-month-legend">
-    <span class="cml-item"><span class="cm-period-dot morning"></span> ตอนเช้า (08.00–12.00 น.)</span>
-    <span class="cml-item"><span class="cm-period-dot afternoon"></span> ตอนบ่าย (12.00–17.00 น.)</span>
-    <span class="cml-item"><span class="cm-period-dot evening"></span> ตอนเย็น (17.00 น.+)</span>
-    <span class="cml-item"><span class="cm-period-dot exam"></span> วันสอบ / สัปดาห์สอบ</span>
-    <span class="cml-hint">คลิกที่วันใดก็ได้เพื่อดูรายละเอียด เพิ่ม แก้ไข หรือลบคาบเรียน</span>
+    <span class="cml-item"><span class="cm-period-dot morning"></span> <span data-th="ตอนเช้า (08:00–12:00)" data-en="Morning (08:00–12:00)">ตอนเช้า (08:00–12:00)</span></span>
+    <span class="cml-item"><span class="cm-period-dot afternoon"></span> <span data-th="ตอนบ่าย (12:00–17:00)" data-en="Afternoon (12:00–17:00)">ตอนบ่าย (12:00–17:00)</span></span>
+    <span class="cml-item"><span class="cm-period-dot evening"></span> <span data-th="ตอนเย็น (17:00+)" data-en="Evening (17:00+)">ตอนเย็น (17:00+)</span></span>
+    <span class="cml-item"><span class="cm-period-dot exam"></span> <span data-th="วันสอบ / สัปดาห์สอบ" data-en="Exam Day / Exam Week">วันสอบ / สัปดาห์สอบ</span></span>
+    <span class="cml-hint" data-th="คลิกที่วันใดก็ได้เพื่อดูรายละเอียด เพิ่ม แก้ไข หรือลบคาบเรียน" data-en="Click any day to view, add, edit, or delete classes">คลิกที่วันใดก็ได้เพื่อดูรายละเอียด เพิ่ม แก้ไข หรือลบคาบเรียน</span>
   </div>
   <div id="classMonthGridWrap"></div>
 </div>
@@ -3916,9 +4034,9 @@ html.modal-open, body.modal-open {
         <div class="form-group">
           <label class="form-label">เลือกตอนเรียนด่วน (Period)</label>
           <div class="period-preset-row">
-            <button type="button" class="btn btn-sm btn-secondary" onclick="applyBlockPeriodPreset('09:00','12:00')"><i class="fi fi-rr-sun"></i> ตอนเช้า (09.00–12.00 น.)</button>
-            <button type="button" class="btn btn-sm btn-secondary" onclick="applyBlockPeriodPreset('13:00','16:00')"><i class="fi fi-rr-cloud-sun"></i> ตอนบ่าย (13.00–16.00 น.)</button>
-            <button type="button" class="btn btn-sm btn-secondary" onclick="applyBlockPeriodPreset('17:00','19:00')"><i class="fi fi-rr-moon-stars"></i> ตอนเย็น (17.00–19.00 น.)</button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="applyBlockPeriodPreset('09:00','12:00')"><i class="fi fi-rr-sun"></i> <span data-th="ตอนเช้า (09:00–12:00)" data-en="Morning (09:00–12:00)">ตอนเช้า (09:00–12:00)</span></button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="applyBlockPeriodPreset('13:00','16:00')"><i class="fi fi-rr-cloud-sun"></i> <span data-th="ตอนบ่าย (13:00–16:00)" data-en="Afternoon (13:00–16:00)">ตอนบ่าย (13:00–16:00)</span></button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="applyBlockPeriodPreset('17:00','19:00')"><i class="fi fi-rr-moon-stars"></i> <span data-th="ตอนเย็น (17:00–19:00)" data-en="Evening (17:00–19:00)">ตอนเย็น (17:00–19:00)</span></button>
           </div>
         </div>
 
@@ -3973,10 +4091,10 @@ html.modal-open, body.modal-open {
     <div class="study-top-header">
       <div>
         <h2 class="module-title" style="margin-bottom: 2px;">
-          <i class="fi fi-rr-graduation-cap"></i> Study Hub &amp; Grade Tracker
+          <i class="fi fi-rr-graduation-cap"></i> <span data-th="ศูนย์การเรียน & ติดตามเกรด" data-en="Study Hub & Grade Tracker">ศูนย์การเรียน &amp; ติดตามเกรด</span>
         </h2>
-        <p class="study-sub" style="margin: 0;">
-          กล่องรายวิชา แสดงเกรด &amp; คะแนนสะสมสุทธิ พร้อมตัวคำนวณเป้าหมายคะแนนสอบไฟนอล
+        <p class="study-sub" style="margin: 0;" data-th="กล่องรายวิชา แสดงเกรดและคะแนนสะสมสุทธิ พร้อมตัวคำนวณเป้าหมายคะแนนสอบไฟนอล" data-en="Course cards with net score, current GPA, and final exam target calculator">
+          กล่องรายวิชา แสดงเกรดและคะแนนสะสมสุทธิ พร้อมตัวคำนวณเป้าหมายคะแนนสอบไฟนอล
         </p>
       </div>
 
@@ -3984,41 +4102,41 @@ html.modal-open, body.modal-open {
         <!-- Sub-tab view toggle -->
         <div class="study-view-tabs">
           <button type="button" class="study-tab-btn active" id="tabStudyCards" onclick="switchStudySubTab('cards')" title="แสดงแบบกล่องวิชา">
-            <i class="fi fi-rr-apps"></i> กล่องวิชา
+            <i class="fi fi-rr-apps"></i> <span data-th="กล่องวิชา" data-en="Courses">กล่องวิชา</span>
           </button>
           <button type="button" class="study-tab-btn" id="tabStudyMatrix" onclick="switchStudySubTab('matrix')" title="แสดงตารางสเปรดชีต Matrix">
-            <i class="fi fi-rr-table-list"></i> ตาราง
+            <i class="fi fi-rr-table-list"></i> <span data-th="ตาราง" data-en="Matrix">ตาราง</span>
           </button>
           <button type="button" class="study-tab-btn" id="tabStudyTimer" onclick="switchStudySubTab('timer')" title="นาฬิกาจับเวลา Focus &amp; OSCE">
-            <i class="fi fi-rr-stopwatch"></i> Focus/OSCE
+            <i class="fi fi-rr-stopwatch"></i> <span data-th="จับเวลา" data-en="Focus/OSCE">จับเวลา</span>
           </button>
         </div>
 
         <!-- Action buttons -->
         <div class="study-top-actions" style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
           <button type="button" class="btn btn-sm btn-primary" onclick="addCustomStudySubjectPrompt()" title="เพิ่มรายวิชาใหม่">
-            <i class="fi fi-rr-plus"></i> เพิ่มวิชา
+            <i class="fi fi-rr-plus"></i> <span data-th="เพิ่มวิชา" data-en="Add Course">เพิ่มวิชา</span>
           </button>
           <div class="action-dropdown" id="studyToolsDropdown">
             <button type="button" class="btn btn-sm btn-secondary" onclick="toggleActionMenu(this, event)" aria-haspopup="true" aria-expanded="false">
-              <i class="fi fi-rr-settings-sliders"></i> จัดการ <i class="fi fi-rr-angle-small-down"></i>
+              <i class="fi fi-rr-settings-sliders"></i> <span data-th="จัดการ" data-en="Manage">จัดการ</span> <i class="fi fi-rr-angle-small-down"></i>
             </button>
             <div class="action-menu align-right">
               <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); toggleRefCutoffs()">
-                <i class="fi fi-rr-info"></i> ดูเกณฑ์การตัดเกรดอ้างอิง
+                <i class="fi fi-rr-info"></i> <span data-th="ดูเกณฑ์การตัดเกรดอ้างอิง" data-en="Reference Grade Cutoffs">ดูเกณฑ์การตัดเกรดอ้างอิง</span>
               </button>
               <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); openGradeCutoffsModal()">
-                <i class="fi fi-rr-settings-sliders"></i> ปรับแก้เกณฑ์เกรด (Cutoffs)
+                <i class="fi fi-rr-settings-sliders"></i> <span data-th="ปรับแก้เกณฑ์เกรด (Cutoffs)" data-en="Edit Grade Cutoffs">ปรับแก้เกณฑ์เกรด (Cutoffs)</span>
               </button>
               <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); loadOfficialParamedicScoreTemplatePrompt()">
-                <i class="fi fi-rr-magic-wand"></i> โหลดโครงสร้างคะแนน RAPM
+                <i class="fi fi-rr-magic-wand"></i> <span data-th="โหลดโครงสร้างคะแนน RAPM" data-en="Load RAPM Score Template">โหลดโครงสร้างคะแนน RAPM</span>
               </button>
               <div class="action-menu-divider"></div>
               <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); syncStudyWithGoogleSheet(true)">
-                <i class="fi fi-rr-refresh"></i> ซิงค์ข้อมูลจาก Google Sheet
+                <i class="fi fi-rr-refresh"></i> <span data-th="ซิงค์ข้อมูลจาก Google Sheet" data-en="Sync from Google Sheet">ซิงค์ข้อมูลจาก Google Sheet</span>
               </button>
               <a class="action-menu-item" id="studyOpenSheetBtn" href="#" target="_blank" rel="noopener noreferrer" onclick="closeAllActionMenus()">
-                <i class="fi fi-rr-file-spreadsheet"></i> เปิด Google Sheet
+                <i class="fi fi-rr-file-spreadsheet"></i> <span data-th="เปิด Google Sheet" data-en="Open Google Sheet">เปิด Google Sheet</span>
               </a>
             </div>
           </div>
@@ -4029,31 +4147,31 @@ html.modal-open, body.modal-open {
     <!-- Executive GPA & Credit Summary Bar -->
     <div class="study-gpa-summary-bar">
       <div class="study-gpa-stat-card">
-        <span class="sg-lbl">หน่วยกิตรวม (Total Credits)</span>
+        <span class="sg-lbl" data-th="หน่วยกิตรวม" data-en="Total Credits">หน่วยกิตรวม</span>
         <strong class="sg-val" id="gpaTotalCreditsVal">0</strong>
-        <span class="sg-sub" id="gpaGradedCreditsSub">สะสมจากทุกวิชาในเทอม</span>
+        <span class="sg-sub" id="gpaGradedCreditsSub" data-th="สะสมจากทุกวิชาในเทอม" data-en="Across all courses">สะสมจากทุกวิชาในเทอม</span>
       </div>
       <div class="study-gpa-stat-card">
-        <span class="sg-lbl">คะแนนเฉลี่ยรวม (Avg Score)</span>
+        <span class="sg-lbl" data-th="คะแนนเฉลี่ยรวม" data-en="Avg Score">คะแนนเฉลี่ยรวม</span>
         <strong class="sg-val" id="gpaAvgScoreVal">0.0%</strong>
-        <span class="sg-sub">ถ่วงน้ำหนักตามหน่วยกิต</span>
+        <span class="sg-sub" data-th="ถ่วงน้ำหนักตามหน่วยกิต" data-en="Credit-weighted average">ถ่วงน้ำหนักตามหน่วยกิต</span>
       </div>
       <div class="study-gpa-stat-card accent">
-        <span class="sg-lbl">เกรดเฉลี่ยสะสม (Estimated GPA)</span>
+        <span class="sg-lbl" data-th="เกรดเฉลี่ยสะสม (GPA)" data-en="Estimated GPA">เกรดเฉลี่ยสะสม (GPA)</span>
         <strong class="sg-val" id="gpaEstVal" style="color: var(--accent);">0.00</strong>
-        <span class="sg-sub">คำนวณจากเกรดแนวโน้ม</span>
+        <span class="sg-sub" data-th="คำนวณจากเกรดแนวโน้ม" data-en="Based on projected grades">คำนวณจากเกรดแนวโน้ม</span>
       </div>
       <div class="study-gpa-stat-card">
-        <span class="sg-lbl">จำนวนวิชา (Enrolled Courses)</span>
+        <span class="sg-lbl" data-th="จำนวนวิชา" data-en="Enrolled Courses">จำนวนวิชา</span>
         <strong class="sg-val" id="studyTotalCoursesVal">0</strong>
-        <span class="sg-sub">คลิกที่กล่องเพื่อดูรายละเอียด</span>
+        <span class="sg-sub" data-th="คลิกที่กล่องเพื่อดูรายละเอียด" data-en="Click any card for details">คลิกที่กล่องเพื่อดูรายละเอียด</span>
       </div>
     </div>
 
     <!-- Collapsible Reference Grade Cutoff Table (เกณฑ์การตัดเกรดอ้างอิง) -->
     <div class="ref-cutoff-box hidden" id="refCutoffBox" style="margin-bottom: 20px;">
       <div class="ref-cutoff-title" style="display:flex; justify-content:space-between; align-items:center;">
-        <span><i class="fi fi-rr-info"></i> เกณฑ์การตัดเกรดอ้างอิง (Reference Grading Scale)</span>
+        <span><i class="fi fi-rr-info"></i> <span data-th="เกณฑ์การตัดเกรดอ้างอิง" data-en="Reference Grading Scale">เกณฑ์การตัดเกรดอ้างอิง</span></span>
         <button type="button" class="btn btn-secondary btn-icon btn-sm" onclick="toggleRefCutoffs()" style="width:24px;height:24px;"><i class="fi fi-rr-cross" style="font-size:10px;"></i></button>
       </div>
       <div class="ref-cutoff-grid">
@@ -4078,16 +4196,16 @@ html.modal-open, body.modal-open {
       <div class="card study-card study-card-wide" style="padding: 18px;">
         <div class="study-card-head" style="margin-bottom: 12px;">
           <div>
-            <h2 class="card-title" style="font-size: 16px;"><i class="fi fi-rr-table-list"></i> ตารางสเปรดชีตสัดส่วนคะแนนรวม (Score Matrix Sheet)</h2>
-            <p class="study-sub">กรอกคะแนนสุทธิลงในช่องตารางได้ทันที หรือคลิกชื่อวิชาเพื่อเปิดดูรายละเอียด</p>
+            <h2 class="card-title" style="font-size: 16px;"><i class="fi fi-rr-table-list"></i> <span data-th="ตารางสัดส่วนคะแนนรวม" data-en="Score Matrix Sheet">ตารางสัดส่วนคะแนนรวม</span></h2>
+            <p class="study-sub" data-th="กรอกคะแนนสุทธิลงในช่องตารางได้ทันที หรือคลิกชื่อวิชาเพื่อเปิดดูรายละเอียด" data-en="Enter scores directly in the table or click a course to open full details">กรอกคะแนนสุทธิลงในช่องตารางได้ทันที หรือคลิกชื่อวิชาเพื่อเปิดดูรายละเอียด</p>
           </div>
           <button type="button" class="btn btn-sm btn-secondary" onclick="loadOfficialParamedicScoreTemplatePrompt()" title="Load official RAPM 201, 202, 203, 208 score structure">
-            <i class="fi fi-rr-refresh"></i> โหลดโครงสร้างคะแนน RAPM
+            <i class="fi fi-rr-refresh"></i> <span data-th="โหลดโครงสร้างคะแนน RAPM" data-en="Load RAPM Template">โหลดโครงสร้างคะแนน RAPM</span>
           </button>
         </div>
 
         <div class="matrix-filter-bar">
-          <div class="matrix-filter-label"><i class="fi fi-rr-eye"></i> แสดงผลตารางคะแนน</div>
+          <div class="matrix-filter-label"><i class="fi fi-rr-eye"></i> <span data-th="แสดงผลตารางคะแนน" data-en="Show Score Matrix">แสดงผลตารางคะแนน</span></div>
           <div class="matrix-filter-pills" id="matrixFilterPills"></div>
         </div>
         <div class="score-matrix-list" id="scoreMatrixContainer"></div>
@@ -4096,13 +4214,13 @@ html.modal-open, body.modal-open {
           <table class="gpa-table">
             <thead>
               <tr>
-                <th>รายวิชา (Subject)</th>
-                <th>หน่วยกิต (Credits)</th>
-                <th>น้ำหนักที่ประกาศผลแล้ว</th>
-                <th>คะแนนรวมสุทธิ (100%)</th>
-                <th>แต้มประจำ / เกรดปัจจุบัน</th>
-                <th>เกรดแนวโน้ม (Projected)</th>
-                <th>ต้องทำเพิ่มเพื่อผ่าน C (≥50.00%)</th>
+                <th data-th="รายวิชา" data-en="Course">รายวิชา</th>
+                <th data-th="หน่วยกิต" data-en="Credits">หน่วยกิต</th>
+                <th data-th="น้ำหนักที่ประกาศแล้ว" data-en="Graded Weight">น้ำหนักที่ประกาศแล้ว</th>
+                <th data-th="คะแนนรวมสุทธิ (100%)" data-en="Net Score (100%)">คะแนนรวมสุทธิ (100%)</th>
+                <th data-th="แต้มประจำ / เกรดปัจจุบัน" data-en="Grade Point / Current">แต้มประจำ / เกรดปัจจุบัน</th>
+                <th data-th="เกรดแนวโน้ม" data-en="Projected">เกรดแนวโน้ม</th>
+                <th data-th="ต้องทำเพิ่มเพื่อผ่าน C (≥50.00%)" data-en="Needed for C (≥50.00%)">ต้องทำเพิ่มเพื่อผ่าน C (≥50.00%)</th>
               </tr>
             </thead>
             <tbody id="gpaOverviewTableBody"></tbody>
@@ -4116,14 +4234,14 @@ html.modal-open, body.modal-open {
       <div class="card study-card" id="studyTimerCard" style="max-width: 680px; margin: 0 auto;">
         <div class="study-card-head">
           <div>
-            <h2 class="card-title"><i class="fi fi-rr-stopwatch"></i> Focus &amp; OSCE Station Timer</h2>
-            <p class="study-sub">Pomodoro study sessions &amp; OSCE station simulation with 1-minute warning chime</p>
+            <h2 class="card-title"><i class="fi fi-rr-stopwatch"></i> <span data-th="นาฬิกาจับเวลา Focus & OSCE" data-en="Focus & OSCE Station Timer">นาฬิกาจับเวลา Focus &amp; OSCE</span></h2>
+            <p class="study-sub" data-th="จับเวลาอ่านหนังสือ Pomodoro และจำลองสถานีสอบ OSCE พร้อมเสียงเตือน 1 นาทีสุดท้าย" data-en="Pomodoro study sessions & OSCE station simulation with 1-minute warning chime">จับเวลาอ่านหนังสือ Pomodoro และจำลองสถานีสอบ OSCE พร้อมเสียงเตือน 1 นาทีสุดท้าย</p>
           </div>
-          <span class="timer-status-badge" id="timerStatusBadge">Ready</span>
+          <span class="timer-status-badge" id="timerStatusBadge" data-th="พร้อมใช้งาน" data-en="Ready">พร้อมใช้งาน</span>
         </div>
 
         <div class="timer-preset-group">
-          <div class="timer-preset-label"><i class="fi fi-rr-book-alt"></i> Study / Pomodoro</div>
+          <div class="timer-preset-label"><i class="fi fi-rr-book-alt"></i> <span data-th="อ่านหนังสือ / Pomodoro" data-en="Study / Pomodoro">อ่านหนังสือ / Pomodoro</span></div>
           <div class="timer-preset-row">
             <button type="button" class="btn btn-sm timer-preset-btn active" id="preset_pomo25" onclick="selectTimerPreset('pomo25', 25, 'study', 'Pomodoro 25m')">25m Focus</button>
             <button type="button" class="btn btn-sm timer-preset-btn" id="preset_pomo50" onclick="selectTimerPreset('pomo50', 50, 'study', 'Deep Focus 50m')">50m Deep</button>
@@ -4133,7 +4251,7 @@ html.modal-open, body.modal-open {
         </div>
 
         <div class="timer-preset-group">
-          <div class="timer-preset-label"><i class="fi fi-rr-stethoscope"></i> OSCE Station Simulation (เตือนก่อนหมดเวลา 1 นาที)</div>
+          <div class="timer-preset-label"><i class="fi fi-rr-stethoscope"></i> <span data-th="จำลองสถานี OSCE (เตือนเมื่อเหลือ 01:00 และหมดเวลา)" data-en="OSCE Station Simulation (Chimes at 01:00 left & Time Up)">จำลองสถานี OSCE (เตือนเมื่อเหลือ 01:00 และหมดเวลา)</span></div>
           <div class="timer-preset-row">
             <button type="button" class="btn btn-sm timer-preset-btn osce-btn" id="preset_osce5" onclick="selectTimerPreset('osce5', 5, 'osce', 'OSCE Station 5m')">OSCE 5m</button>
             <button type="button" class="btn btn-sm timer-preset-btn osce-btn" id="preset_osce7" onclick="selectTimerPreset('osce7', 7, 'osce', 'OSCE Station 7m')">OSCE 7m</button>
@@ -4143,13 +4261,13 @@ html.modal-open, body.modal-open {
         </div>
 
         <div class="timer-subject-row">
-          <label class="form-label" for="timerSubjectSelect">Studying Subject / Station</label>
+          <label class="form-label" for="timerSubjectSelect" data-th="รายวิชา / สถานีที่กำลังฝึก" data-en="Studying Subject / Station">รายวิชา / สถานีที่กำลังฝึก</label>
           <select class="form-input" id="timerSubjectSelect" onchange="onTimerSubjectChange(this.value)"></select>
         </div>
 
         <div class="timer-display-box" id="timerDisplayBox">
           <div class="timer-mode-caption" id="timerModeCaption">Pomodoro 25m</div>
-          <div class="timer-digits" id="studyTimerDisplay">25.00</div>
+          <div class="timer-digits" id="studyTimerDisplay">25:00</div>
           <div class="timer-progress-track">
             <div class="timer-progress-bar" id="studyTimerBar" style="width: 100%;"></div>
           </div>
@@ -4346,11 +4464,11 @@ var CONFIG = {
   DAY_KEYS: ['monday','tuesday','wednesday','thursday','friday','saturday','sunday'],
   DUTY_DAYS: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
   DUTY_SHIFTS: [
-    { start: '07:00', end: '15:00', name: 'เวรเช้า (รามาฯ)',      shortTag: 'เช้า รามาฯ', site: 'rama',     siteLabel: 'รามาฯ',     periodKey: 'morning',   icon: 'fi-rr-sun',        tagClass: 'rama-morning',   order: 1 },
-    { start: '15:00', end: '23:00', name: 'เวรบ่าย (รามาฯ)',      shortTag: 'บ่าย รามาฯ', site: 'rama',     siteLabel: 'รามาฯ',     periodKey: 'afternoon', icon: 'fi-rr-cloud-sun',  tagClass: 'rama-afternoon', order: 2 },
-    { start: '08:00', end: '16:00', name: 'เวรเช้า (นอกรามาฯ)',   shortTag: 'เช้า นอกฯ',  site: 'external', siteLabel: 'นอกรามาฯ',  periodKey: 'morning',   icon: 'fi-rr-sun',        tagClass: 'ext-morning',    order: 3 },
-    { start: '16:00', end: '24:00', name: 'เวรบ่าย (นอกรามาฯ)',   shortTag: 'บ่าย นอกฯ',  site: 'external', siteLabel: 'นอกรามาฯ',  periodKey: 'afternoon', icon: 'fi-rr-cloud-sun',  tagClass: 'ext-afternoon',  order: 4 },
-    { start: '00:00', end: '08:00', name: 'เวรดึก (นอกรามาฯ)',    shortTag: 'ดึก นอกฯ',   site: 'external', siteLabel: 'นอกรามาฯ',  periodKey: 'night',     icon: 'fi-rr-moon-stars', tagClass: 'ext-night',      order: 5 }
+    { start: '07:00', end: '15:00', name: 'เวรเช้า (รามาฯ)',    nameEn: 'Morning (Rama)',      shortTag: 'เช้า รามาฯ', shortTagEn: 'AM Rama', site: 'rama',     siteLabel: 'รามาฯ',    siteLabelEn: 'Rama',     periodKey: 'morning',   icon: 'fi-rr-sun',        tagClass: 'rama-morning',   order: 1 },
+    { start: '15:00', end: '23:00', name: 'เวรบ่าย (รามาฯ)',    nameEn: 'Afternoon (Rama)',    shortTag: 'บ่าย รามาฯ', shortTagEn: 'PM Rama', site: 'rama',     siteLabel: 'รามาฯ',    siteLabelEn: 'Rama',     periodKey: 'afternoon', icon: 'fi-rr-cloud-sun',  tagClass: 'rama-afternoon', order: 2 },
+    { start: '08:00', end: '16:00', name: 'เวรเช้า (นอกรามาฯ)', nameEn: 'Morning (External)',  shortTag: 'เช้า นอกฯ',  shortTagEn: 'AM Ext',  site: 'external', siteLabel: 'นอกรามาฯ', siteLabelEn: 'External', periodKey: 'morning',   icon: 'fi-rr-sun',        tagClass: 'ext-morning',    order: 3 },
+    { start: '16:00', end: '24:00', name: 'เวรบ่าย (นอกรามาฯ)', nameEn: 'Afternoon (External)',shortTag: 'บ่าย นอกฯ',  shortTagEn: 'PM Ext',  site: 'external', siteLabel: 'นอกรามาฯ', siteLabelEn: 'External', periodKey: 'afternoon', icon: 'fi-rr-cloud-sun',  tagClass: 'ext-afternoon',  order: 4 },
+    { start: '00:00', end: '08:00', name: 'เวรดึก (นอกรามาฯ)',  nameEn: 'Night (External)',    shortTag: 'ดึก นอกฯ',   shortTagEn: 'Night Ext',site: 'external', siteLabel: 'นอกรามาฯ', siteLabelEn: 'External', periodKey: 'night',     icon: 'fi-rr-moon-stars', tagClass: 'ext-night',      order: 5 }
   ],
   DUTY_DEFAULT_SLOTS: [
     { start: '07:00', end: '15:00' },
@@ -4367,6 +4485,7 @@ var CONFIG = {
 // ── STATE ─────────────────────────────────────────────────
 var STATE = {
   currentModule: 'home',
+  lang: 'th',                // 'th' | 'en'
 
   // Tasks
   currentDate: new Date(),
@@ -4448,6 +4567,7 @@ document.addEventListener('DOMContentLoaded', function() {
 function initApp() {
   loadUserEmail();
   initTheme();
+  initLanguage();
   initSidebar();
   initOverviewHub();
   initSpreadsheetUrl();
@@ -4787,15 +4907,15 @@ function formatDateShort(d) {
   return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }
 function formatTimeHHMM(d) { return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
-/** Display time on UI without colon (AGENTS.md Rule 1: 07:00 -> 07.00, 24:00 -> 00.00) */
+/** Display time on UI with ':' (allowed ONLY in time/clocks per AGENTS.md Rule 1; 24:00 -> 00:00) */
 function formatTimeUI(hhmm) {
   if (!hhmm) return '';
   var s = String(hhmm).trim();
-  if (s === '24:00') return '00.00';
-  return s.replace(/:/g, '.');
+  if (s === '24:00') return '00:00';
+  return s;
 }
 function formatTimeRangeUI(start, end) {
-  return formatTimeUI(start) + ' – ' + formatTimeUI(end) + ' น.';
+  return formatTimeUI(start) + ' – ' + formatTimeUI(end);
 }
 function normalizeDutyEndTime(start, end) {
   if (!end) return '';
@@ -4826,6 +4946,74 @@ function decimalToTime(decimal) {
   return pad2(h) + ':' + pad2(m);
 }
 function timeToMin(hhmm) { return Math.round(parseTimeToDecimal(hhmm) * 60); }
+
+// ── Language Switcher (TH / EN) ───────────────────────────
+function isThai() { return STATE.lang !== 'en'; }
+function t(th, en) { return STATE.lang === 'en' ? en : th; }
+
+function initLanguage() {
+  var saved = localStorage.getItem('uniplan_lang') || 'th';
+  STATE.lang = (saved === 'en') ? 'en' : 'th';
+  applyLanguage(false);
+}
+
+function toggleLanguage() {
+  STATE.lang = (STATE.lang === 'en') ? 'th' : 'en';
+  localStorage.setItem('uniplan_lang', STATE.lang);
+  applyLanguage(true);
+}
+
+function applyLanguage(rerenderActive) {
+  var lang = STATE.lang === 'en' ? 'en' : 'th';
+  if (document.documentElement) document.documentElement.setAttribute('lang', lang);
+
+  var lbl = $('langToggleLabel');
+  if (lbl) lbl.textContent = lang.toUpperCase();
+  var btn = $('langToggleBtn');
+  if (btn) {
+    btn.title = lang === 'th' ? 'Switch to English (EN)' : 'เปลี่ยนเป็นภาษาไทย (TH)';
+  }
+
+  document.querySelectorAll('[data-th][data-en]').forEach(function(el) {
+    el.textContent = lang === 'en' ? el.getAttribute('data-en') : el.getAttribute('data-th');
+  });
+  document.querySelectorAll('[data-ph-th][data-ph-en]').forEach(function(el) {
+    el.placeholder = lang === 'en' ? el.getAttribute('data-ph-en') : el.getAttribute('data-ph-th');
+  });
+
+  // Update topbar title & sync indicator
+  var titles = {
+    home:    t('หน้าแรก', 'Home'),
+    task:    t('รายการงาน', 'Tasks'),
+    duty:    t('ตารางเวร', 'Duty'),
+    'class': t('ตารางเรียน', 'Classes'),
+    study:   t('ศูนย์การเรียน', 'Study Hub')
+  };
+  var titleEl = $('topbarTitle');
+  if (titleEl && STATE.currentModule) titleEl.textContent = titles[STATE.currentModule] || '';
+  refreshSyncIndicator();
+
+  if (rerenderActive) {
+    renderOverviewHub();
+    if (STATE.tasksKey) renderTaskList();
+    if (STATE.duty.loaded) renderDuty();
+    if (STATE.classesLoaded || (STATE.allClasses && STATE.allClasses.length)) renderClassModule();
+    if (typeof renderStudySubjectsGrid === 'function') {
+      try {
+        renderStudySubjectsGrid();
+        renderScoreMatrixSheet();
+        renderGpaOverviewTable();
+        renderStudyTimerUI();
+      } catch (e) {}
+    }
+    var sortBtn = $('sortBtn');
+    if (sortBtn) {
+      sortBtn.innerHTML = STATE.sortedByPriority
+        ? '<i class="fi fi-rr-sort-amount-down"></i> ' + t('เรียงตามเวลา', 'Sort by time')
+        : '<i class="fi fi-rr-sort-amount-up"></i> ' + t('เรียงตามความสำคัญ', 'Sort by priority');
+    }
+  }
+}
 
 // ── Theme ─────────────────────────────────────────────────
 function initTheme() {
@@ -5011,32 +5199,41 @@ var THAI_MONTHS_SHORT = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', '
 var THAI_MONTHS_FULL  = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
 
 function formatThaiDateFull(d) {
+  if (!isThai()) return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   return 'วัน' + THAI_DAYS_FULL[d.getDay()] + 'ที่ ' + d.getDate() + ' ' + THAI_MONTHS_FULL[d.getMonth()] + ' ' + (d.getFullYear() + 543);
 }
 function formatThaiDateShort(d) {
+  if (!isThai()) return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
   return THAI_DAYS_SHORT[d.getDay()] + ' ' + d.getDate() + ' ' + THAI_MONTHS_SHORT[d.getMonth()];
 }
 function formatThaiMonthYear(d) {
+  if (!isThai()) return d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
   return THAI_MONTHS_FULL[d.getMonth()] + ' ' + (d.getFullYear() + 543);
 }
 function formatThaiWeekRange(monDate) {
   var sunDate = addDays(monDate, 6);
+  if (!isThai()) {
+    if (monDate.getMonth() === sunDate.getMonth()) {
+      return monDate.getDate() + ' – ' + sunDate.getDate() + ' ' + sunDate.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+    }
+    return monDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' – ' + sunDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
   if (monDate.getMonth() === sunDate.getMonth()) {
     return monDate.getDate() + ' – ' + sunDate.getDate() + ' ' + THAI_MONTHS_SHORT[sunDate.getMonth()] + ' ' + (sunDate.getFullYear() + 543);
   }
   return monDate.getDate() + ' ' + THAI_MONTHS_SHORT[monDate.getMonth()] + ' – ' + sunDate.getDate() + ' ' + THAI_MONTHS_SHORT[sunDate.getMonth()] + ' ' + (sunDate.getFullYear() + 543);
 }
 
-/** Classify a class start_time ("HH:MM") into a Thai period (ตอนเช้า / ตอนบ่าย / ตอนเย็น) */
+/** Classify a class start_time ("HH:MM") into a localized period (ตอนเช้า / Morning, etc.) */
 function getClassPeriod(startTime) {
   var dec = parseTimeToDecimal(startTime || '09:00');
   if (dec < 12) {
-    return { key: 'morning', label: 'เช้า', fullLabel: 'ตอนเช้า', timeRange: '08.00–12.00 น.', icon: 'fi-rr-sun' };
+    return { key: 'morning', label: t('เช้า', 'AM'), fullLabel: t('ตอนเช้า', 'Morning'), timeRange: '08:00–12:00', icon: 'fi-rr-sun' };
   }
   if (dec < 17) {
-    return { key: 'afternoon', label: 'บ่าย', fullLabel: 'ตอนบ่าย', timeRange: '12.00–17.00 น.', icon: 'fi-rr-cloud-sun' };
+    return { key: 'afternoon', label: t('บ่าย', 'PM'), fullLabel: t('ตอนบ่าย', 'Afternoon'), timeRange: '12:00–17:00', icon: 'fi-rr-cloud-sun' };
   }
-  return { key: 'evening', label: 'เย็น', fullLabel: 'ตอนเย็น', timeRange: '17.00 น.+', icon: 'fi-rr-moon-stars' };
+  return { key: 'evening', label: t('เย็น', 'Eve'), fullLabel: t('ตอนเย็น', 'Evening'), timeRange: '17:00+', icon: 'fi-rr-moon-stars' };
 }
 
 var EXAM_DETECT_REGEX = /สอบ|OSCE|SAQ|MCQ|Quiz|Exam|Final|Midterm|ปลายภาค|กลางภาค|ประเมินปลายภาค/i;
@@ -5112,23 +5309,23 @@ function toggleExamPanel() {
 }
 
 function formatCountdownShort(diffMs, isInProgress, startMs) {
-  if (isInProgress) return 'กำลังสอบอยู่!';
-  if (diffMs <= 0) return 'ถึงเวลาสอบแล้ว!';
+  if (isInProgress) return t('กำลังสอบอยู่!', 'In progress!');
+  if (diffMs <= 0) return t('ถึงเวลาสอบแล้ว!', 'Starting now!');
   var totalMins = Math.floor(diffMs / 60000);
   var days = Math.floor(totalMins / 1440);
   var hrs = Math.floor((totalMins % 1440) / 60);
   var mins = totalMins % 60;
-  if (days === 0 && hrs === 0) return 'อีก ' + mins + ' นาที';
+  if (days === 0 && hrs === 0) return t('อีก ' + mins + ' นาที', 'in ' + mins + 'm');
   if (days === 0) {
     var prefix = '';
     if (startMs) {
       var dDiff = daysBetween(startOfDay(new Date()), startOfDay(new Date(startMs)));
-      prefix = dDiff === 1 ? 'พรุ่งนี้ • ' : (dDiff === 0 ? 'วันนี้ • ' : '');
+      prefix = dDiff === 1 ? t('พรุ่งนี้ • ', 'Tomorrow • ') : (dDiff === 0 ? t('วันนี้ • ', 'Today • ') : '');
     }
-    return prefix + 'อีก ' + hrs + ' ชม. ' + mins + ' น.';
+    return prefix + t('อีก ' + hrs + ' ชม. ' + mins + ' น.', 'in ' + hrs + 'h ' + mins + 'm');
   }
-  if (days === 1) return 'อีก 1 วัน ' + hrs + ' ชม.';
-  return 'อีก ' + days + ' วัน ' + hrs + ' ชม.';
+  if (days === 1) return t('อีก 1 วัน ' + hrs + ' ชม.', 'in 1d ' + hrs + 'h');
+  return t('อีก ' + days + ' วัน ' + hrs + ' ชม.', 'in ' + days + 'd ' + hrs + 'h');
 }
 
 function getUpcomingExamsList(allCls) {
@@ -5265,7 +5462,7 @@ function renderExamCountdownPanel(allCls) {
   }
   if (pillTxt) {
     var shortCd = formatCountdownShort(nextExam.startMs - nowMs, nextExam.inProgress, nextExam.startMs);
-    pillTxt.textContent = 'สัปดาห์สอบ (' + exams.length + ' วิชา) • ' + shortCd;
+    pillTxt.textContent = t('สัปดาห์สอบ (' + exams.length + ' วิชา) • ', 'Exam Week (' + exams.length + ' exams) • ') + shortCd;
     pillTxt.setAttribute('data-exam-pill-start', String(nextExam.startMs));
     pillTxt.setAttribute('data-exam-pill-end', String(nextExam.endMs));
     pillTxt.setAttribute('data-exam-pill-count', String(exams.length));
@@ -5292,14 +5489,14 @@ function renderExamCountdownPanel(allCls) {
     '<div class="exam-panel-hero ' + urgencyClass + '">' +
       '<div class="eph-left">' +
         '<div class="eph-top-tags">' +
-          '<span class="eph-week-badge"><i class="fi fi-rr-flame"></i> สัปดาห์สอบ ' + escapeHtml(examWeekRangeThai) + '</span>' +
-          '<span class="eph-count-badge">' + exams.length + ' วิชาที่สอบ</span>' +
+          '<span class="eph-week-badge"><i class="fi fi-rr-flame"></i> ' + t('สัปดาห์สอบ ', 'Exam Week ') + escapeHtml(examWeekRangeThai) + '</span>' +
+          '<span class="eph-count-badge">' + exams.length + t(' วิชาที่สอบ', ' exams') + '</span>' +
         '</div>' +
         '<div class="eph-next-title">' +
           '<span class="eph-next-lbl">' +
             (nextExam.inProgress
-              ? '<i class="fi fi-rr-alarm-exclamation"></i> กำลังสอบตอนนี้'
-              : '<i class="fi fi-rr-bullseye-arrow"></i> วิชาสอบถัดไป') +
+              ? '<i class="fi fi-rr-alarm-exclamation"></i> ' + t('กำลังสอบตอนนี้', 'In Progress')
+              : '<i class="fi fi-rr-bullseye-arrow"></i> ' + t('วิชาสอบถัดไป', 'Next Exam')) +
           '</span> ' +
           '<strong>' + escapeHtml(nextExam.code + (nextExam.examTitle ? ' — ' + nextExam.examTitle : '')) + '</strong>' +
         '</div>' +
@@ -5312,12 +5509,15 @@ function renderExamCountdownPanel(allCls) {
       '</div>' +
       '<div class="eph-countdown" data-exam-hero-start="' + nextExam.startMs + '" data-exam-hero-end="' + nextExam.endMs + '">' +
         (nextExam.inProgress
-          ? '<div class="eph-live-now"><i class="fi fi-rr-bell-ring"></i> กำลังสอบอยู่!</div>'
+          ? '<div class="eph-live-now"><i class="fi fi-rr-bell-ring"></i> ' + t('กำลังสอบอยู่!', 'In Progress!') + '</div>'
           : '<div class="eph-cd-boxes">' +
-              '<div class="eph-cd-unit"><strong class="eph-cd-num" data-cd-part="d">' + pad2(cdDays) + '</strong><span>วัน</span></div>' +
-              '<div class="eph-cd-unit"><strong class="eph-cd-num" data-cd-part="h">' + pad2(cdHrs) + '</strong><span>ชม.</span></div>' +
-              '<div class="eph-cd-unit"><strong class="eph-cd-num" data-cd-part="m">' + pad2(cdMins) + '</strong><span>นาที</span></div>' +
-              '<div class="eph-cd-unit"><strong class="eph-cd-num" data-cd-part="s">' + pad2(cdSecs) + '</strong><span>วิ</span></div>' +
+              '<div class="eph-cd-unit"><strong class="eph-cd-num" data-cd-part="d">' + pad2(cdDays) + '</strong><span>' + t('วัน', 'Days') + '</span></div>' +
+              '<div class="eph-cd-sep">:</div>' +
+              '<div class="eph-cd-unit"><strong class="eph-cd-num" data-cd-part="h">' + pad2(cdHrs) + '</strong><span>' + t('ชม.', 'Hrs') + '</span></div>' +
+              '<div class="eph-cd-sep">:</div>' +
+              '<div class="eph-cd-unit"><strong class="eph-cd-num" data-cd-part="m">' + pad2(cdMins) + '</strong><span>' + t('นาที', 'Min') + '</span></div>' +
+              '<div class="eph-cd-sep">:</div>' +
+              '<div class="eph-cd-unit"><strong class="eph-cd-num" data-cd-part="s">' + pad2(cdSecs) + '</strong><span>' + t('วิ', 'Sec') + '</span></div>' +
             '</div>'
         ) +
       '</div>' +
@@ -5331,14 +5531,14 @@ function renderExamCountdownPanel(allCls) {
         ? 'fi-rr-alarm-exclamation'
         : (ex.daysLeft === 0 ? 'fi-rr-flame' : (ex.daysLeft === 1 ? 'fi-rr-bolt' : 'fi-rr-hourglass-end'));
       var dayTagText = ex.inProgress
-        ? 'กำลังสอบ!'
-        : (ex.daysLeft === 0 ? 'สอบวันนี้!' : (ex.daysLeft === 1 ? 'พรุ่งนี้!' : ('อีก ' + ex.daysLeft + ' วัน')));
+        ? t('กำลังสอบ!', 'Live!')
+        : (ex.daysLeft === 0 ? t('สอบวันนี้!', 'Today!') : (ex.daysLeft === 1 ? t('พรุ่งนี้!', 'Tomorrow!') : t('อีก ' + ex.daysLeft + ' วัน', 'in ' + ex.daysLeft + ' days')));
       var subCd = formatCountdownShort(ex.startMs - nowMs, ex.inProgress, ex.startMs);
       var clickHandler = ex.source === 'task'
         ? 'openEditTaskModal(' + arg(ex.id) + ')'
         : 'jumpToExamDate(' + arg(ex.dateISO) + ')';
 
-      return '<div class="exam-card ' + uCls + '" style="--exam-color:' + escapeHtml(ex.color) + '" onclick="' + clickHandler + '" title="คลิกเพื่อดูในตารางเรียน">' +
+      return '<div class="exam-card ' + uCls + '" style="--exam-color:' + escapeHtml(ex.color) + '" onclick="' + clickHandler + '" title="' + t('คลิกเพื่อดูในตารางเรียน', 'Click to view in class schedule') + '">' +
         '<div class="exam-card-top">' +
           '<div class="exam-card-subject">' +
             '<span class="exam-code-badge" style="background:' + escapeHtml(ex.color) + '">' + escapeHtml(ex.code) + '</span>' +
@@ -5359,7 +5559,7 @@ function renderExamCountdownPanel(allCls) {
     }).join('');
 
     return '<div class="exam-week-group">' +
-      (weekGroups.length > 1 ? '<div class="exam-week-group-hdr"><i class="fi fi-rr-calendar-clock"></i> สัปดาห์สอบ ' + escapeHtml(wkTitle) + ' (' + grp.items.length + ' วิชา)</div>' : '') +
+      (weekGroups.length > 1 ? '<div class="exam-week-group-hdr"><i class="fi fi-rr-calendar-clock"></i> ' + t('สัปดาห์สอบ ', 'Exam Week ') + escapeHtml(wkTitle) + ' (' + grp.items.length + t(' วิชา', ' exams') + ')</div>' : '') +
       '<div class="exam-cards-grid">' + cardsHtml + '</div>' +
     '</div>';
   }).join('');
@@ -5376,7 +5576,7 @@ function tickExamCountdowns() {
     if (sMs && eMs) {
       if (nowMs >= sMs && nowMs <= eMs) {
         if (!hero.querySelector('.eph-live-now')) {
-          hero.innerHTML = '<div class="eph-live-now"><i class="fi fi-rr-bell-ring"></i> กำลังสอบอยู่!</div>';
+          hero.innerHTML = '<div class="eph-live-now"><i class="fi fi-rr-bell-ring"></i> ' + t('กำลังสอบอยู่!', 'In Progress!') + '</div>';
         }
       } else if (nowMs < sMs) {
         var diff = sMs - nowMs;
@@ -5397,7 +5597,7 @@ function tickExamCountdowns() {
     var ps = parseInt(pillTxt.getAttribute('data-exam-pill-start'), 10);
     var pe = parseInt(pillTxt.getAttribute('data-exam-pill-end'), 10);
     var pc = pillTxt.getAttribute('data-exam-pill-count') || '';
-    pillTxt.textContent = 'สัปดาห์สอบ (' + pc + ' วิชา) • ' + formatCountdownShort(ps - nowMs, nowMs >= ps && nowMs <= pe, ps);
+    pillTxt.textContent = t('สัปดาห์สอบ (' + pc + ' วิชา) • ', 'Exam Week (' + pc + ' exams) • ') + formatCountdownShort(ps - nowMs, nowMs >= ps && nowMs <= pe, ps);
   }
 
   document.querySelectorAll('[data-exam-card-start]').forEach(function(badge) {
@@ -5424,7 +5624,7 @@ function renderOverviewHub() {
   var todayDutyDay = CONFIG.DUTY_DAYS[todayDayIdx];
 
   var dateEl = $('overviewTodayDate');
-  if (dateEl) dateEl.textContent = formatDateLong(now);
+  if (dateEl) dateEl.textContent = formatThaiDateFull(now);
 
   // 1. Today's Classes
   var allCls = getEffectiveAllClasses();
@@ -5440,9 +5640,9 @@ function renderOverviewHub() {
   if (clsCountEl) clsCountEl.textContent = todayClasses.length;
   if (clsListEl) {
     if (!STATE.classesLoaded && allCls.length === 0) {
-      clsListEl.innerHTML = '<div class="glance-empty">Loading classes...</div>';
+      clsListEl.innerHTML = '<div class="glance-empty">' + t('กำลังโหลดตารางเรียน...', 'Loading classes...') + '</div>';
     } else if (todayClasses.length === 0) {
-      clsListEl.innerHTML = '<div class="glance-empty">No classes scheduled today</div>';
+      clsListEl.innerHTML = '<div class="glance-empty">' + t('ไม่มีเรียนในวันนี้', 'No classes scheduled today') + '</div>';
     } else {
       clsListEl.innerHTML = todayClasses.map(function(c) {
         var badges = '';
@@ -5478,9 +5678,9 @@ function renderOverviewHub() {
   if (dutyCountEl) dutyCountEl.textContent = todayDuties.length;
   if (dutyListEl) {
     if (!STATE.duty.loaded && allDuty.length === 0) {
-      dutyListEl.innerHTML = '<div class="glance-empty">Loading duty rota...</div>';
+      dutyListEl.innerHTML = '<div class="glance-empty">' + t('กำลังโหลดตารางเวร...', 'Loading duty rota...') + '</div>';
     } else if (todayDuties.length === 0) {
-      dutyListEl.innerHTML = '<div class="glance-empty">No duty shifts today</div>';
+      dutyListEl.innerHTML = '<div class="glance-empty">' + t('ไม่มีเวรในวันนี้', 'No duty shifts today') + '</div>';
     } else {
       dutyListEl.innerHTML = todayDuties.map(function(a) {
         var col = memberColor(a.person);
@@ -5513,20 +5713,20 @@ function renderOverviewHub() {
   if (taskCountEl) taskCountEl.textContent = displayTasks.length;
   if (taskListEl) {
     if (!STATE.tasksKey && (STATE.tasks || []).length === 0) {
-      taskListEl.innerHTML = '<div class="glance-empty">Loading tasks...</div>';
+      taskListEl.innerHTML = '<div class="glance-empty">' + t('กำลังโหลดรายการงาน...', 'Loading tasks...') + '</div>';
     } else if (displayTasks.length === 0) {
-      taskListEl.innerHTML = '<div class="glance-empty">No active tasks for today</div>';
+      taskListEl.innerHTML = '<div class="glance-empty">' + t('ไม่มีงานค้างในวันนี้', 'No active tasks for today') + '</div>';
     } else {
-      taskListEl.innerHTML = displayTasks.slice(0, 4).map(function(t) {
-        var pColor = { urgent: '#ef4444', high: '#f59e0b', normal: '#06b6d4', low: '#10b981' }[t.priority] || '#6366f1';
-        var startD = new Date(t.startTime);
+      taskListEl.innerHTML = displayTasks.slice(0, 4).map(function(tk) {
+        var pColor = { urgent: '#ef4444', high: '#f59e0b', normal: '#06b6d4', low: '#10b981' }[tk.priority] || '#6366f1';
+        var startD = new Date(tk.startTime);
         var timeTxt = showingUpcomingFallback
-          ? formatDateShort(startD)
-          : (t.allDay ? 'All day' : formatTimeUI(formatTimeHHMM(startD)));
+          ? formatThaiDateShort(startD)
+          : (tk.allDay ? t('ทั้งวัน', 'All day') : formatTimeUI(formatTimeHHMM(startD)));
         return '<div class="glance-item" style="border-left-color:' + pColor + '">' +
           '<span class="glance-time">' + escapeHtml(timeTxt) + '</span>' +
-          '<span class="glance-main">' + escapeHtml(t.title) + '</span>' +
-          '<span class="glance-tag">' + escapeHtml((t.priority || 'normal').toUpperCase()) + '</span>' +
+          '<span class="glance-main">' + escapeHtml(tk.title) + '</span>' +
+          '<span class="glance-tag">' + escapeHtml((tk.priority || 'normal').toUpperCase()) + '</span>' +
         '</div>';
       }).join('');
     }
@@ -5547,7 +5747,13 @@ function switchModule(mod) {
     if (navEl) navEl.classList.toggle('active', mod === m);
   });
 
-  var titles = { home: 'Home', task: 'Tasks', duty: 'Duty', 'class': 'Classes', study: 'Study Hub' };
+  var titles = {
+    home:    t('หน้าแรก', 'Home'),
+    task:    t('รายการงาน', 'Tasks'),
+    duty:    t('ตารางเวร', 'Duty'),
+    'class': t('ตารางเรียน', 'Classes'),
+    study:   t('ศูนย์การเรียน', 'Study Hub')
+  };
   $('topbarTitle').textContent = titles[mod] || '';
 
   clearSelections();
@@ -5574,7 +5780,7 @@ function refreshSyncIndicator(forceState, forceText) {
   var dirty = mod === 'duty' ? STATE.duty.dirty : STATE.classDirty;
   var saving = mod === 'duty' ? STATE.duty.saving : STATE.classSaving;
   var state = forceState || (saving ? 'syncing' : (dirty ? 'dirty' : 'saved'));
-  var text = forceText || (saving ? 'Saving...' : (dirty ? 'Unsaved changes' : 'All changes saved'));
+  var text = forceText || (saving ? t('กำลังบันทึก...', 'Saving...') : (dirty ? t('ยังไม่บันทึก', 'Unsaved changes') : t('บันทึกแล้ว', 'All changes saved')));
 
   $('syncDot').className = 'sync-dot ' + state;
   $('syncText').textContent = text;
@@ -5920,13 +6126,13 @@ function updateDateRangeLabel(range) {
   var el = $('dateRangeLabel');
   if (!el) return;
   if (STATE.viewMode === 'list') {
-    el.textContent = 'Overdue and upcoming tasks';
+    el.textContent = t('งานที่เลยกำหนดและกำลังจะมาถึง', 'Overdue and upcoming tasks');
   } else if (STATE.viewMode === 'month') {
-    el.textContent = STATE.currentDate.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+    el.textContent = formatThaiMonthYear(STATE.currentDate);
   } else if (STATE.viewMode === 'day') {
-    el.textContent = formatDateLong(STATE.currentDate);
+    el.textContent = formatThaiDateFull(STATE.currentDate);
   } else {
-    el.textContent = formatDateShort(range.start) + ' – ' + formatDateShort(range.end) + ' ' + range.end.getFullYear();
+    el.textContent = formatThaiWeekRange(range.start);
   }
 }
 
@@ -5982,10 +6188,10 @@ function renderWeeklyStats(stats) {
   setText('statUrgent', stats.urgent);
   setText('statHigh', stats.high);
   setText('statDone', stats.done);
-  setText('statRemaining', stats.remaining + (stats.remaining === 1 ? ' task' : ' tasks'));
+  setText('statRemaining', stats.remaining + (isThai() ? ' งาน' : (stats.remaining === 1 ? ' task' : ' tasks')));
   var bar = $('progressBar'), label = $('progressLabel');
   if (bar) bar.style.width = stats.progress + '%';
-  if (label) label.textContent = stats.progress + '% done (' + stats.done + '/' + stats.total + ')';
+  if (label) label.textContent = stats.progress + t('% เสร็จแล้ว (', '% done (') + stats.done + '/' + stats.total + ')';
 }
 
 function setText(id, value) {
@@ -6037,8 +6243,8 @@ function sortTasks(tasks) {
 function sortByPriority() {
   STATE.sortedByPriority = !STATE.sortedByPriority;
   $('sortBtn').innerHTML = STATE.sortedByPriority
-    ? '<i class="fi fi-rr-sort-amount-down"></i> Sort by time'
-    : '<i class="fi fi-rr-sort-amount-up"></i> Sort by priority';
+    ? '<i class="fi fi-rr-sort-amount-down"></i> ' + t('เรียงตามเวลา', 'Sort by time')
+    : '<i class="fi fi-rr-sort-amount-up"></i> ' + t('เรียงตามความสำคัญ', 'Sort by priority');
   renderTaskList();
 }
 
@@ -6093,15 +6299,15 @@ function renderTaskList() {
 
     var html = '<div class="task-list">';
     if (overdue.length) {
-      html += '<div class="task-group-title overdue"><i class="fi fi-rr-exclamation"></i> Overdue (' + overdue.length + ')</div>';
+      html += '<div class="task-group-title overdue"><i class="fi fi-rr-exclamation"></i> ' + t('เลยกำหนด', 'Overdue') + ' (' + overdue.length + ')</div>';
       html += overdue.map(renderTaskItem).join('');
     }
     if (upcoming.length) {
-      html += '<div class="task-group-title"><i class="fi fi-rr-calendar"></i> Current and upcoming (' + upcoming.length + ')</div>';
+      html += '<div class="task-group-title"><i class="fi fi-rr-calendar"></i> ' + t('กำลังมาถึง', 'Current and upcoming') + ' (' + upcoming.length + ')</div>';
       html += upcoming.map(renderTaskItem).join('');
     }
     if (done.length) {
-      html += '<div class="task-group-title"><i class="fi fi-rr-checkbox"></i> Completed (' + done.length + ')</div>';
+      html += '<div class="task-group-title"><i class="fi fi-rr-checkbox"></i> ' + t('เสร็จแล้ว', 'Completed') + ' (' + done.length + ')</div>';
       html += done.map(renderTaskItem).join('');
     }
     wrap.innerHTML = html + '</div>';
@@ -6129,11 +6335,11 @@ function renderEmptyState() {
 function formatTaskWhen(task) {
   var start = new Date(task.startTime), end = new Date(task.endTime);
   var sameDay = start.toDateString() === end.toDateString();
-  var dateStr = sameDay ? formatDateShort(start) : formatDateShort(start) + ' – ' + formatDateShort(end);
+  var dateStr = sameDay ? formatThaiDateShort(start) : formatThaiDateShort(start) + ' – ' + formatThaiDateShort(end);
   if (task.allDay) return dateStr;
   var st = formatTimeUI(formatTimeHHMM(start)), en = formatTimeUI(formatTimeHHMM(end));
-  if (sameDay) return dateStr + ' • ' + st + ' – ' + en + ' น.';
-  return dateStr + ' (' + st + ' – ' + en + ' น.)';
+  if (sameDay) return dateStr + ' • ' + st + ' – ' + en;
+  return dateStr + ' (' + st + ' – ' + en + ')';
 }
 
 var PRIORITY_BADGES = {
@@ -6289,7 +6495,7 @@ function renderTaskWeekView(tasks) {
         html += '<div class="kanban-task' + (task.isDone ? ' done' : '') + '" style="border-left-color:' + (PILL_COLORS[p] || '#6366f1') + ';"' + drag + click + '>';
         html += '<div class="kanban-task-title">' + escapeHtml(task.title) + '</div>';
         if (!task.allDay) {
-          html += '<div class="kanban-task-time"><i class="fi fi-rr-clock"></i> ' + formatTimeUI(formatTimeHHMM(new Date(task.startTime))) + ' น.</div>';
+          html += '<div class="kanban-task-time"><i class="fi fi-rr-clock"></i> ' + formatTimeUI(formatTimeHHMM(new Date(task.startTime))) + '</div>';
         } else if (isHoliday) {
           html += '<div class="kanban-task-time"><i class="fi fi-rr-sun"></i> Holiday</div>';
         }
@@ -6520,30 +6726,43 @@ var dutyIdCounter = 0;
 function newDutyId() { return 'duty_' + Date.now() + '_' + (++dutyIdCounter); }
 
 function slotKey(slot) { return slot.start + '-' + slot.end; }
-function slotLabel(slot) { return formatTimeUI(slot.start) + ' – ' + formatTimeUI(slot.end) + ' น.'; }
+function slotLabel(slot) { return formatTimeRangeUI(slot.start, slot.end); }
 function timesOverlap(aStart, aEnd, bStart, bEnd) {
   var aS = timeToMin(aStart), aE = timeToMin(normalizeDutyEndTime(aStart, aEnd));
   var bS = timeToMin(bStart), bE = timeToMin(normalizeDutyEndTime(bStart, bEnd));
   return aS < bE && aE > bS;
 }
 
-/** Return metadata for any duty shift (matching the 5 clinical presets or sensible fallback) */
+/** Return localized metadata for any duty shift (matching the 5 clinical presets or sensible fallback) */
 function getDutyShiftMeta(start, end) {
   var normEnd = normalizeDutyEndTime(start, end);
   var key = start + '-' + normEnd;
   var preset = (CONFIG.DUTY_SHIFTS || []).find(function(s) {
     return (s.start + '-' + s.end) === key;
   });
-  if (preset) return preset;
+  if (preset) {
+    return {
+      start: preset.start,
+      end: preset.end,
+      name: isThai() ? preset.name : preset.nameEn,
+      shortTag: isThai() ? preset.shortTag : preset.shortTagEn,
+      site: preset.site,
+      siteLabel: isThai() ? preset.siteLabel : preset.siteLabelEn,
+      periodKey: preset.periodKey,
+      icon: preset.icon,
+      tagClass: preset.tagClass,
+      order: preset.order
+    };
+  }
 
   var mins = timeToMin(start);
   if (mins < 360 || mins >= 1260) {
-    return { start: start, end: normEnd, name: 'เวรดึก', shortTag: 'ดึก', site: 'other', siteLabel: 'ทั่วไป', periodKey: 'night', icon: 'fi-rr-moon-stars', tagClass: 'ext-night', order: 50 };
+    return { start: start, end: normEnd, name: t('เวรดึก', 'Night Shift'), shortTag: t('ดึก', 'Night'), site: 'other', siteLabel: t('ทั่วไป', 'General'), periodKey: 'night', icon: 'fi-rr-moon-stars', tagClass: 'ext-night', order: 50 };
   }
   if (mins < 720) {
-    return { start: start, end: normEnd, name: 'เวรเช้า', shortTag: 'เช้า', site: 'other', siteLabel: 'ทั่วไป', periodKey: 'morning', icon: 'fi-rr-sun', tagClass: 'morning', order: 20 };
+    return { start: start, end: normEnd, name: t('เวรเช้า', 'Morning Shift'), shortTag: t('เช้า', 'AM'), site: 'other', siteLabel: t('ทั่วไป', 'General'), periodKey: 'morning', icon: 'fi-rr-sun', tagClass: 'morning', order: 20 };
   }
-  return { start: start, end: normEnd, name: 'เวรบ่าย', shortTag: 'บ่าย', site: 'other', siteLabel: 'ทั่วไป', periodKey: 'afternoon', icon: 'fi-rr-cloud-sun', tagClass: 'afternoon', order: 30 };
+  return { start: start, end: normEnd, name: t('เวรบ่าย', 'Afternoon Shift'), shortTag: t('บ่าย', 'PM'), site: 'other', siteLabel: t('ทั่วไป', 'General'), periodKey: 'afternoon', icon: 'fi-rr-cloud-sun', tagClass: 'afternoon', order: 30 };
 }
 
 function sortSlots(slots) {
@@ -6748,7 +6967,7 @@ function populateDutyMemberFilter() {
   if (!sel) return;
   var cur = STATE.duty.memberFilter || 'all';
   var members = STATE.duty.members || [];
-  sel.innerHTML = '<option value="all">สมาชิกทุกคน (' + members.length + ')</option>' +
+  sel.innerHTML = '<option value="all">' + t('สมาชิกทุกคน', 'All Members') + ' (' + members.length + ')</option>' +
     members.map(function(m) {
       return '<option value="' + escapeHtml(m.name) + '"' + (m.name === cur ? ' selected' : '') + '>' + escapeHtml(m.name) + '</option>';
     }).join('');
@@ -6767,7 +6986,7 @@ function renderDutyWeekNav() {
     lbl.textContent = formatThaiMonthYear(mDate);
     var isCurMonth = mDate.getFullYear() === now.getFullYear() && mDate.getMonth() === now.getMonth();
     if (todayBtn) {
-      todayBtn.textContent = 'เดือนนี้';
+      todayBtn.textContent = t('เดือนนี้', 'This Month');
       todayBtn.classList.toggle('btn-primary', isCurMonth);
       todayBtn.classList.toggle('btn-secondary', !isCurMonth);
     }
@@ -6778,7 +6997,7 @@ function renderDutyWeekNav() {
   lbl.textContent = formatThaiWeekRange(start);
   var isCurrent = formatDateISO(start) === formatDateISO(getWeekStart(new Date()));
   if (todayBtn) {
-    todayBtn.textContent = 'สัปดาห์นี้';
+    todayBtn.textContent = t('สัปดาห์นี้', 'This Week');
     todayBtn.classList.toggle('btn-primary', isCurrent);
     todayBtn.classList.toggle('btn-secondary', !isCurrent);
   }
@@ -6876,7 +7095,7 @@ function renderDutyMonthView() {
 
   var html = '<div class="cm-calendar-card">';
   html += '<div class="cm-weekdays">';
-  ['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.', 'อา.'].forEach(function(d, idx) {
+  (isThai() ? ['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.', 'อา.'] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']).forEach(function(d, idx) {
     html += '<div class="cm-weekday' + (idx >= 5 ? ' weekend' : '') + '">' + d + '</div>';
   });
   html += '</div>';
@@ -6898,7 +7117,8 @@ function renderDutyMonthView() {
 
       var showMonthAbbr = dObj.getDate() === 1 || firstCell;
       firstCell = false;
-      var dayNumLabel = dObj.getDate() + (showMonthAbbr ? ' ' + THAI_MONTHS_SHORT[dObj.getMonth()] : '');
+      var mAbbr = isThai() ? THAI_MONTHS_SHORT[dObj.getMonth()] : dObj.toLocaleDateString('en-GB', { month: 'short' });
+      var dayNumLabel = dObj.getDate() + (showMonthAbbr ? ' ' + mAbbr : '');
 
       html += '<div class="cm-cell' +
         (isOtherMonth ? ' other-month' : '') +
@@ -6984,9 +7204,9 @@ function openDutyDayModal(isoDate) {
         '</div>';
     } else {
       var groupsMeta = [
-        { key: 'morning',   title: 'เวรเช้า',  range: 'รามาฯ 07.00–15.00 น. • นอกรามาฯ 08.00–16.00 น.', icon: 'fi-rr-sun',        cls: 'period-morning' },
-        { key: 'afternoon', title: 'เวรบ่าย',  range: 'รามาฯ 15.00–23.00 น. • นอกรามาฯ 16.00–00.00 น.', icon: 'fi-rr-cloud-sun',  cls: 'period-afternoon' },
-        { key: 'night',     title: 'เวรดึก',   range: 'นอกรามาฯ 00.00–08.00 น.',                         icon: 'fi-rr-moon-stars', cls: 'period-evening' }
+        { key: 'morning',   title: t('เวรเช้า', 'Morning Shifts'),   range: t('รามาฯ 07:00–15:00 • นอกรามาฯ 08:00–16:00', 'Rama 07:00–15:00 • External 08:00–16:00'), icon: 'fi-rr-sun',        cls: 'period-morning' },
+        { key: 'afternoon', title: t('เวรบ่าย', 'Afternoon Shifts'), range: t('รามาฯ 15:00–23:00 • นอกรามาฯ 16:00–00:00', 'Rama 15:00–23:00 • External 16:00–00:00'), icon: 'fi-rr-cloud-sun',  cls: 'period-afternoon' },
+        { key: 'night',     title: t('เวรดึก', 'Night Shift'),       range: t('นอกรามาฯ 00:00–08:00', 'External 00:00–08:00'),                                      icon: 'fi-rr-moon-stars', cls: 'period-evening' }
       ];
       var html = '';
       groupsMeta.forEach(function(gm) {
@@ -7285,8 +7505,8 @@ function addTimeSlot() {
   Swal.fire({
     title: 'เพิ่มช่วงเวลาเวร',
     html: '<div class="swal-time-row">' +
-            '<label>เวลาเริ่ม<input id="slotStartInput" type="time" class="swal2-input" value="07:00"></label>' +
-            '<label>เวลาสิ้นสุด (ใส่ 00.00 สำหรับเที่ยงคืน)<input id="slotEndInput" type="time" class="swal2-input" value="15:00"></label>' +
+            '<label>' + t('เวลาเริ่ม', 'Start Time') + '<input id="slotStartInput" type="time" class="swal2-input" value="07:00"></label>' +
+            '<label>' + t('เวลาสิ้นสุด (ใส่ 00:00 สำหรับเที่ยงคืน)', 'End Time (00:00 for midnight)') + '<input id="slotEndInput" type="time" class="swal2-input" value="15:00"></label>' +
           '</div>',
     showCancelButton: true,
     confirmButtonText: 'เพิ่มช่วงเวลา',
@@ -7340,7 +7560,7 @@ function renderDutyGrid() {
   if (!grid) return;
   var editing = STATE.duty.editMode;
   var todayIdx = (new Date().getDay() + 6) % 7;
-  var html = '<div class="duty-head">กะเวร / เวลา</div>';
+  var html = '<div class="duty-head">' + t('กะเวร / เวลา', 'Shift / Time') + '</div>';
 
   CONFIG.DUTY_DAYS.forEach(function(d, i) {
     var dayDate = addDays(STATE.duty.weekStart, i);
@@ -8171,7 +8391,7 @@ function renderClassWeekNav() {
     lbl.textContent = formatThaiMonthYear(mDate);
     var isCurMonth = mDate.getFullYear() === now.getFullYear() && mDate.getMonth() === now.getMonth();
     if (todayBtn) {
-      todayBtn.textContent = 'เดือนนี้';
+      todayBtn.textContent = t('เดือนนี้', 'This Month');
       todayBtn.classList.toggle('btn-primary', isCurMonth);
       todayBtn.classList.toggle('btn-secondary', !isCurMonth);
     }
@@ -8182,7 +8402,7 @@ function renderClassWeekNav() {
   lbl.textContent = formatThaiWeekRange(start);
   var isCurrent = formatDateISO(start) === formatDateISO(getWeekStart(new Date()));
   if (todayBtn) {
-    todayBtn.textContent = 'สัปดาห์นี้';
+    todayBtn.textContent = t('สัปดาห์นี้', 'This Week');
     todayBtn.classList.toggle('btn-primary', isCurrent);
     todayBtn.classList.toggle('btn-secondary', !isCurrent);
   }
@@ -8270,7 +8490,7 @@ function renderClassMonthView() {
   var filterPeriod = STATE.classPeriodFilter || 'all';
   var html = '<div class="cm-calendar-card">';
   html += '<div class="cm-weekdays">';
-  ['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.', 'อา.'].forEach(function(d, idx) {
+  (isThai() ? ['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.', 'อา.'] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']).forEach(function(d, idx) {
     html += '<div class="cm-weekday' + (idx >= 5 ? ' weekend' : '') + '">' + d + '</div>';
   });
   html += '</div>';
@@ -8312,7 +8532,8 @@ function renderClassMonthView() {
 
       var showMonthAbbr = dayInfo.date.getDate() === 1 || firstClassCell;
       firstClassCell = false;
-      var dayNumLabel = dayInfo.date.getDate() + (showMonthAbbr ? ' ' + THAI_MONTHS_SHORT[dayInfo.date.getMonth()] : '');
+      var mAbbrC = isThai() ? THAI_MONTHS_SHORT[dayInfo.date.getMonth()] : dayInfo.date.toLocaleDateString('en-GB', { month: 'short' });
+      var dayNumLabel = dayInfo.date.getDate() + (showMonthAbbr ? ' ' + mAbbrC : '');
 
       html += '<div class="cm-cell' +
         (isOtherMonth ? ' other-month' : '') +
@@ -8409,9 +8630,9 @@ function openClassDayModal(isoDate) {
         '</div>';
     } else {
       var periodsMeta = [
-        { key: 'morning',   title: 'ตอนเช้า',   range: '08.00 – 12.00 น.', icon: 'fi-rr-sun',        preset: ['09:00', '12:00'] },
-        { key: 'afternoon', title: 'ตอนบ่าย',   range: '12.00 – 17.00 น.', icon: 'fi-rr-cloud-sun',  preset: ['13:00', '16:00'] },
-        { key: 'evening',   title: 'ตอนเย็น',   range: '17.00 น. เป็นต้นไป', icon: 'fi-rr-moon-stars', preset: ['17:00', '19:00'] }
+        { key: 'morning',   title: t('ตอนเช้า', 'Morning'),   range: '08:00 – 12:00', icon: 'fi-rr-sun',        preset: ['09:00', '12:00'] },
+        { key: 'afternoon', title: t('ตอนบ่าย', 'Afternoon'), range: '12:00 – 17:00', icon: 'fi-rr-cloud-sun',  preset: ['13:00', '16:00'] },
+        { key: 'evening',   title: t('ตอนเย็น', 'Evening'),   range: t('17:00 เป็นต้นไป', '17:00+'), icon: 'fi-rr-moon-stars', preset: ['17:00', '19:00'] }
       ];
 
       var sectionsHtml = '';
@@ -8654,8 +8875,8 @@ function renderTimetable() {
     var wkExams = (STATE.classes || []).filter(isExamClass);
     if (wkExams.length > 0 && STATE.classViewMode === 'week') {
       weekBanner.classList.remove('hidden');
-      weekBanner.innerHTML = '<i class="fi fi-rr-flame"></i> <strong>สัปดาห์สอบ</strong> ' +
-        '<span>(' + escapeHtml(formatThaiWeekRange(STATE.classWeekStart)) + ' • ' + wkExams.length + ' วิชาที่สอบ — ' +
+      weekBanner.innerHTML = '<i class="fi fi-rr-flame"></i> <strong>' + t('สัปดาห์สอบ', 'Exam Week') + '</strong> ' +
+        '<span>(' + escapeHtml(formatThaiWeekRange(STATE.classWeekStart)) + ' • ' + wkExams.length + t(' วิชาที่สอบ — ', ' exams — ') +
         wkExams.map(function(e) { return escapeHtml(e.subject_code + ' ' + e.subject_name); }).join(', ') + ')</span>';
     } else {
       weekBanner.classList.add('hidden');
@@ -8684,7 +8905,7 @@ function renderTimetable() {
 
   var html = ['<div class="tt-header-cell"></div>'];
   for (var i = 0; i < totalHours; i++) {
-    html.push('<div class="tt-header-cell" style="grid-column: span 2;">' + pad2(CONFIG.GRID_START + i) + '.00</div>');
+    html.push('<div class="tt-header-cell" style="grid-column: span 2;">' + pad2(CONFIG.GRID_START + i) + ':00</div>');
   }
 
   CONFIG.CLASS_DAYS.forEach(function(day, idx) {
@@ -10441,7 +10662,7 @@ function renderStudyTimerUI() {
   var t = STATE.study.timer;
   var mins = Math.floor(t.remainingSec / 60);
   var secs = t.remainingSec % 60;
-  var clockStr = pad2(mins) + '.' + pad2(secs);
+  var clockStr = pad2(mins) + ':' + pad2(secs);
 
   var disp = $('studyTimerDisplay');
   if (disp) disp.textContent = clockStr;
@@ -11386,14 +11607,14 @@ function renderStudySubjectsGrid() {
 
       '<div class="ssc-main-metrics">' +
         '<div class="ssc-metric-box">' +
-          '<span class="ssc-metric-lbl">คะแนนสะสมสุทธิ</span>' +
+          '<span class="ssc-metric-lbl">' + t('คะแนนสะสมสุทธิ', 'Net Score') + '</span>' +
           '<div class="ssc-score-num">' + st.accumulatedWeightedPct.toFixed(1).replace(/\.0$/, '') + '<span class="ssc-score-max"> / ' + st.totalWeight.toFixed(0) + '%</span></div>' +
-          '<span style="font-size:11px;color:var(--text-muted);">ประกาศแล้ว ' + st.gradedWeight.toFixed(0) + '%</span>' +
+          '<span style="font-size:11px;color:var(--text-muted);">' + t('ประกาศแล้ว ', 'Graded ') + st.gradedWeight.toFixed(0) + '%</span>' +
         '</div>' +
         '<div class="ssc-metric-box" style="align-items:flex-end; text-align:right;">' +
-          '<span class="ssc-metric-lbl">เกรดปัจจุบัน</span>' +
+          '<span class="ssc-metric-lbl">' + t('เกรดปัจจุบัน', 'Current Grade') + '</span>' +
           '<div class="ssc-grade-badge ' + badgeClass + '">' + escapeHtml(currentLetter) + '</div>' +
-          '<span style="font-size:11px;color:var(--text-muted);margin-top:3px;">แต้ม ' + curPoint.toFixed(2) + '</span>' +
+          '<span style="font-size:11px;color:var(--text-muted);margin-top:3px;">' + t('แต้ม ', 'GP ') + curPoint.toFixed(2) + '</span>' +
         '</div>' +
       '</div>' +
 
@@ -11402,14 +11623,14 @@ function renderStudySubjectsGrid() {
           '<div class="ssc-progress-fill" style="width: ' + progressPct + '%; background:' + escapeHtml(accentColor) + ';"></div>' +
         '</div>' +
         '<div class="ssc-progress-labels">' +
-          '<span>ได้แล้ว ' + st.accumulatedWeightedPct.toFixed(1).replace(/\.0$/, '') + '%</span>' +
-          '<span>เหลืออีก ' + st.remainingWeight.toFixed(0) + '%</span>' +
+          '<span>' + t('ได้แล้ว ', 'Earned ') + st.accumulatedWeightedPct.toFixed(1).replace(/\.0$/, '') + '%</span>' +
+          '<span>' + t('เหลืออีก ', 'Remaining ') + st.remainingWeight.toFixed(0) + '%</span>' +
         '</div>' +
       '</div>' +
 
       '<div class="ssc-card-footer">' +
         passStatusHtml +
-        '<span class="ssc-open-btn">ดูรายละเอียด <i class="fi fi-rr-arrow-right"></i></span>' +
+        '<span class="ssc-open-btn">' + t('ดูรายละเอียด', 'View Details') + ' <i class="fi fi-rr-arrow-right"></i></span>' +
       '</div>' +
     '</div>';
   }).join('');

@@ -46,31 +46,31 @@
     <li>
       <button class="nav-btn active" id="navHome" onclick="switchModule('home')">
         <span class="nav-icon"><i class="fi fi-rr-home"></i></span>
-        <span class="nav-label">Home</span>
+        <span class="nav-label" data-th="หน้าแรก" data-en="Home">หน้าแรก</span>
       </button>
     </li>
     <li>
       <button class="nav-btn" id="navTask" onclick="switchModule('task')">
         <span class="nav-icon"><i class="fi fi-rr-list-check"></i></span>
-        <span class="nav-label">Tasks</span>
+        <span class="nav-label" data-th="งาน" data-en="Tasks">งาน</span>
       </button>
     </li>
     <li>
       <button class="nav-btn" id="navDuty" onclick="switchModule('duty')">
         <span class="nav-icon"><i class="fi fi-rr-shield-check"></i></span>
-        <span class="nav-label">Duty</span>
+        <span class="nav-label" data-th="ตารางเวร" data-en="Duty">ตารางเวร</span>
       </button>
     </li>
     <li>
       <button class="nav-btn" id="navClass" onclick="switchModule('class')">
         <span class="nav-icon"><i class="fi fi-rr-calendar-lines"></i></span>
-        <span class="nav-label">Classes</span>
+        <span class="nav-label" data-th="ตารางเรียน" data-en="Classes">ตารางเรียน</span>
       </button>
     </li>
     <li>
       <button class="nav-btn" id="navStudy" onclick="switchModule('study')">
         <span class="nav-icon"><i class="fi fi-rr-graduation-cap"></i></span>
-        <span class="nav-label">Study</span>
+        <span class="nav-label" data-th="การเรียน" data-en="Study">การเรียน</span>
       </button>
     </li>
   </ul>
@@ -86,21 +86,25 @@
   <!-- TOP BAR -->
   <div class="topbar">
     <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle menu"><i class="fi fi-rr-menu-burger"></i></button>
-    <div class="topbar-title" id="topbarTitle">Home</div>
+    <div class="topbar-title" id="topbarTitle">หน้าแรก</div>
     <div class="topbar-actions">
       <button class="topbar-timer-pill hidden" id="topbarTimerPill" onclick="switchModule('study')" title="Open Study & OSCE Timer">
         <i class="fi fi-rr-stopwatch"></i>
         <span id="topbarTimerMode">Pomodoro</span>
-        <strong id="topbarTimerClock">25.00</strong>
+        <strong id="topbarTimerClock">25:00</strong>
       </button>
       <div class="sync-indicator" id="syncIndicator" style="display:none">
         <span class="sync-dot saved" id="syncDot"></span>
-        <span class="syncText" id="syncText">All changes saved</span>
+        <span class="syncText" id="syncText" data-th="บันทึกแล้ว" data-en="All changes saved">บันทึกแล้ว</span>
       </div>
+      <button id="langToggleBtn" onclick="toggleLanguage()" title="สลับภาษา ไทย / อังกฤษ" class="btn-icon theme-btn lang-toggle-btn" aria-label="Switch language">
+        <i class="fi fi-rr-globe"></i>
+        <span id="langToggleLabel">TH</span>
+      </button>
       <button id="topbarRefreshBtn" onclick="refreshAppOnDevice()" title="รีเฟรชข้อมูลและอัปเดตหน้าเว็บ (สำหรับ iPad / Home Screen)" class="btn-icon theme-btn">
         <i class="fi fi-rr-refresh"></i>
       </button>
-      <button id="themeToggleBtn" onclick="toggleTheme()" title="Toggle theme" class="btn-icon theme-btn">
+      <button id="themeToggleBtn" onclick="toggleTheme()" title="สลับโหมดมืด / สว่าง" class="btn-icon theme-btn">
         <i class="fi fi-rr-sun"></i>
       </button>
     </div>
@@ -117,13 +121,13 @@
     <section class="overview-hub card section-gap" id="overviewHub">
       <div class="overview-header">
         <div class="overview-title-group">
-          <span class="overview-badge"><i class="fi fi-rr-sparkles"></i> Today at a glance</span>
+          <span class="overview-badge"><i class="fi fi-rr-sparkles"></i> <span data-th="สรุปวันนี้" data-en="Today at a glance">สรุปวันนี้</span></span>
           <span class="overview-date" id="overviewTodayDate"></span>
         </div>
         <div class="overview-header-right">
           <button type="button" class="exam-quick-pill hidden" id="examHeaderPill" onclick="toggleExamPanel()" title="แสดง/ซ่อนตารางสัปดาห์สอบและนับถอยหลัง">
             <i class="fi fi-rr-flame"></i>
-            <span id="examHeaderPillText">สัปดาห์สอบ</span>
+            <span id="examHeaderPillText" data-th="สัปดาห์สอบ" data-en="Exam Week">สัปดาห์สอบ</span>
             <i class="fi fi-rr-angle-small-down" id="examHeaderPillArrow"></i>
           </button>
         </div>
@@ -136,31 +140,31 @@
         <div class="glance-card" onclick="switchModule('class')" title="Go to Class schedule">
           <div class="glance-card-head">
             <span class="glance-icon glance-icon-class"><i class="fi fi-rr-graduation-cap"></i></span>
-            <span class="glance-label">Today's Classes</span>
+            <span class="glance-label" data-th="ตารางเรียนวันนี้" data-en="Today's Classes">ตารางเรียนวันนี้</span>
             <span class="glance-count" id="glanceClassCount">0</span>
           </div>
           <div class="glance-list" id="glanceClassList">
-            <div class="glance-empty">Loading classes...</div>
+            <div class="glance-empty" data-th="กำลังโหลดตารางเรียน..." data-en="Loading classes...">กำลังโหลดตารางเรียน...</div>
           </div>
         </div>
         <div class="glance-card" onclick="switchModule('duty')" title="Go to Duty rota">
           <div class="glance-card-head">
             <span class="glance-icon glance-icon-duty"><i class="fi fi-rr-shield-check"></i></span>
-            <span class="glance-label">Today's Duty</span>
+            <span class="glance-label" data-th="เวรวันนี้" data-en="Today's Duty">เวรวันนี้</span>
             <span class="glance-count" id="glanceDutyCount">0</span>
           </div>
           <div class="glance-list" id="glanceDutyList">
-            <div class="glance-empty">Loading duty rota...</div>
+            <div class="glance-empty" data-th="กำลังโหลดตารางเวร..." data-en="Loading duty rota...">กำลังโหลดตารางเวร...</div>
           </div>
         </div>
         <div class="glance-card" onclick="switchModule('task')" title="Go to Tasks">
           <div class="glance-card-head">
             <span class="glance-icon glance-icon-task"><i class="fi fi-rr-list-check"></i></span>
-            <span class="glance-label">Today's Tasks</span>
+            <span class="glance-label" data-th="งานวันนี้" data-en="Today's Tasks">งานวันนี้</span>
             <span class="glance-count" id="glanceTaskCount">0</span>
           </div>
           <div class="glance-list" id="glanceTaskList">
-            <div class="glance-empty">Loading tasks...</div>
+            <div class="glance-empty" data-th="กำลังโหลดรายการงาน..." data-en="Loading tasks...">กำลังโหลดรายการงาน...</div>
           </div>
         </div>
       </div>
@@ -189,10 +193,10 @@
     <div class="study-top-header">
       <div>
         <h2 class="module-title" style="margin-bottom: 2px;">
-          <i class="fi fi-rr-graduation-cap"></i> Study Hub &amp; Grade Tracker
+          <i class="fi fi-rr-graduation-cap"></i> <span data-th="ศูนย์การเรียน & ติดตามเกรด" data-en="Study Hub & Grade Tracker">ศูนย์การเรียน &amp; ติดตามเกรด</span>
         </h2>
-        <p class="study-sub" style="margin: 0;">
-          กล่องรายวิชา แสดงเกรด &amp; คะแนนสะสมสุทธิ พร้อมตัวคำนวณเป้าหมายคะแนนสอบไฟนอล
+        <p class="study-sub" style="margin: 0;" data-th="กล่องรายวิชา แสดงเกรดและคะแนนสะสมสุทธิ พร้อมตัวคำนวณเป้าหมายคะแนนสอบไฟนอล" data-en="Course cards with net score, current GPA, and final exam target calculator">
+          กล่องรายวิชา แสดงเกรดและคะแนนสะสมสุทธิ พร้อมตัวคำนวณเป้าหมายคะแนนสอบไฟนอล
         </p>
       </div>
 
@@ -200,41 +204,41 @@
         <!-- Sub-tab view toggle -->
         <div class="study-view-tabs">
           <button type="button" class="study-tab-btn active" id="tabStudyCards" onclick="switchStudySubTab('cards')" title="แสดงแบบกล่องวิชา">
-            <i class="fi fi-rr-apps"></i> กล่องวิชา
+            <i class="fi fi-rr-apps"></i> <span data-th="กล่องวิชา" data-en="Courses">กล่องวิชา</span>
           </button>
           <button type="button" class="study-tab-btn" id="tabStudyMatrix" onclick="switchStudySubTab('matrix')" title="แสดงตารางสเปรดชีต Matrix">
-            <i class="fi fi-rr-table-list"></i> ตาราง
+            <i class="fi fi-rr-table-list"></i> <span data-th="ตาราง" data-en="Matrix">ตาราง</span>
           </button>
           <button type="button" class="study-tab-btn" id="tabStudyTimer" onclick="switchStudySubTab('timer')" title="นาฬิกาจับเวลา Focus &amp; OSCE">
-            <i class="fi fi-rr-stopwatch"></i> Focus/OSCE
+            <i class="fi fi-rr-stopwatch"></i> <span data-th="จับเวลา" data-en="Focus/OSCE">จับเวลา</span>
           </button>
         </div>
 
         <!-- Action buttons -->
         <div class="study-top-actions" style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
           <button type="button" class="btn btn-sm btn-primary" onclick="addCustomStudySubjectPrompt()" title="เพิ่มรายวิชาใหม่">
-            <i class="fi fi-rr-plus"></i> เพิ่มวิชา
+            <i class="fi fi-rr-plus"></i> <span data-th="เพิ่มวิชา" data-en="Add Course">เพิ่มวิชา</span>
           </button>
           <div class="action-dropdown" id="studyToolsDropdown">
             <button type="button" class="btn btn-sm btn-secondary" onclick="toggleActionMenu(this, event)" aria-haspopup="true" aria-expanded="false">
-              <i class="fi fi-rr-settings-sliders"></i> จัดการ <i class="fi fi-rr-angle-small-down"></i>
+              <i class="fi fi-rr-settings-sliders"></i> <span data-th="จัดการ" data-en="Manage">จัดการ</span> <i class="fi fi-rr-angle-small-down"></i>
             </button>
             <div class="action-menu align-right">
               <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); toggleRefCutoffs()">
-                <i class="fi fi-rr-info"></i> ดูเกณฑ์การตัดเกรดอ้างอิง
+                <i class="fi fi-rr-info"></i> <span data-th="ดูเกณฑ์การตัดเกรดอ้างอิง" data-en="Reference Grade Cutoffs">ดูเกณฑ์การตัดเกรดอ้างอิง</span>
               </button>
               <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); openGradeCutoffsModal()">
-                <i class="fi fi-rr-settings-sliders"></i> ปรับแก้เกณฑ์เกรด (Cutoffs)
+                <i class="fi fi-rr-settings-sliders"></i> <span data-th="ปรับแก้เกณฑ์เกรด (Cutoffs)" data-en="Edit Grade Cutoffs">ปรับแก้เกณฑ์เกรด (Cutoffs)</span>
               </button>
               <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); loadOfficialParamedicScoreTemplatePrompt()">
-                <i class="fi fi-rr-magic-wand"></i> โหลดโครงสร้างคะแนน RAPM
+                <i class="fi fi-rr-magic-wand"></i> <span data-th="โหลดโครงสร้างคะแนน RAPM" data-en="Load RAPM Score Template">โหลดโครงสร้างคะแนน RAPM</span>
               </button>
               <div class="action-menu-divider"></div>
               <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); syncStudyWithGoogleSheet(true)">
-                <i class="fi fi-rr-refresh"></i> ซิงค์ข้อมูลจาก Google Sheet
+                <i class="fi fi-rr-refresh"></i> <span data-th="ซิงค์ข้อมูลจาก Google Sheet" data-en="Sync from Google Sheet">ซิงค์ข้อมูลจาก Google Sheet</span>
               </button>
               <a class="action-menu-item" id="studyOpenSheetBtn" href="#" target="_blank" rel="noopener noreferrer" onclick="closeAllActionMenus()">
-                <i class="fi fi-rr-file-spreadsheet"></i> เปิด Google Sheet
+                <i class="fi fi-rr-file-spreadsheet"></i> <span data-th="เปิด Google Sheet" data-en="Open Google Sheet">เปิด Google Sheet</span>
               </a>
             </div>
           </div>
@@ -245,31 +249,31 @@
     <!-- Executive GPA & Credit Summary Bar -->
     <div class="study-gpa-summary-bar">
       <div class="study-gpa-stat-card">
-        <span class="sg-lbl">หน่วยกิตรวม (Total Credits)</span>
+        <span class="sg-lbl" data-th="หน่วยกิตรวม" data-en="Total Credits">หน่วยกิตรวม</span>
         <strong class="sg-val" id="gpaTotalCreditsVal">0</strong>
-        <span class="sg-sub" id="gpaGradedCreditsSub">สะสมจากทุกวิชาในเทอม</span>
+        <span class="sg-sub" id="gpaGradedCreditsSub" data-th="สะสมจากทุกวิชาในเทอม" data-en="Across all courses">สะสมจากทุกวิชาในเทอม</span>
       </div>
       <div class="study-gpa-stat-card">
-        <span class="sg-lbl">คะแนนเฉลี่ยรวม (Avg Score)</span>
+        <span class="sg-lbl" data-th="คะแนนเฉลี่ยรวม" data-en="Avg Score">คะแนนเฉลี่ยรวม</span>
         <strong class="sg-val" id="gpaAvgScoreVal">0.0%</strong>
-        <span class="sg-sub">ถ่วงน้ำหนักตามหน่วยกิต</span>
+        <span class="sg-sub" data-th="ถ่วงน้ำหนักตามหน่วยกิต" data-en="Credit-weighted average">ถ่วงน้ำหนักตามหน่วยกิต</span>
       </div>
       <div class="study-gpa-stat-card accent">
-        <span class="sg-lbl">เกรดเฉลี่ยสะสม (Estimated GPA)</span>
+        <span class="sg-lbl" data-th="เกรดเฉลี่ยสะสม (GPA)" data-en="Estimated GPA">เกรดเฉลี่ยสะสม (GPA)</span>
         <strong class="sg-val" id="gpaEstVal" style="color: var(--accent);">0.00</strong>
-        <span class="sg-sub">คำนวณจากเกรดแนวโน้ม</span>
+        <span class="sg-sub" data-th="คำนวณจากเกรดแนวโน้ม" data-en="Based on projected grades">คำนวณจากเกรดแนวโน้ม</span>
       </div>
       <div class="study-gpa-stat-card">
-        <span class="sg-lbl">จำนวนวิชา (Enrolled Courses)</span>
+        <span class="sg-lbl" data-th="จำนวนวิชา" data-en="Enrolled Courses">จำนวนวิชา</span>
         <strong class="sg-val" id="studyTotalCoursesVal">0</strong>
-        <span class="sg-sub">คลิกที่กล่องเพื่อดูรายละเอียด</span>
+        <span class="sg-sub" data-th="คลิกที่กล่องเพื่อดูรายละเอียด" data-en="Click any card for details">คลิกที่กล่องเพื่อดูรายละเอียด</span>
       </div>
     </div>
 
     <!-- Collapsible Reference Grade Cutoff Table (เกณฑ์การตัดเกรดอ้างอิง) -->
     <div class="ref-cutoff-box hidden" id="refCutoffBox" style="margin-bottom: 20px;">
       <div class="ref-cutoff-title" style="display:flex; justify-content:space-between; align-items:center;">
-        <span><i class="fi fi-rr-info"></i> เกณฑ์การตัดเกรดอ้างอิง (Reference Grading Scale)</span>
+        <span><i class="fi fi-rr-info"></i> <span data-th="เกณฑ์การตัดเกรดอ้างอิง" data-en="Reference Grading Scale">เกณฑ์การตัดเกรดอ้างอิง</span></span>
         <button type="button" class="btn btn-secondary btn-icon btn-sm" onclick="toggleRefCutoffs()" style="width:24px;height:24px;"><i class="fi fi-rr-cross" style="font-size:10px;"></i></button>
       </div>
       <div class="ref-cutoff-grid">
@@ -294,16 +298,16 @@
       <div class="card study-card study-card-wide" style="padding: 18px;">
         <div class="study-card-head" style="margin-bottom: 12px;">
           <div>
-            <h2 class="card-title" style="font-size: 16px;"><i class="fi fi-rr-table-list"></i> ตารางสเปรดชีตสัดส่วนคะแนนรวม (Score Matrix Sheet)</h2>
-            <p class="study-sub">กรอกคะแนนสุทธิลงในช่องตารางได้ทันที หรือคลิกชื่อวิชาเพื่อเปิดดูรายละเอียด</p>
+            <h2 class="card-title" style="font-size: 16px;"><i class="fi fi-rr-table-list"></i> <span data-th="ตารางสัดส่วนคะแนนรวม" data-en="Score Matrix Sheet">ตารางสัดส่วนคะแนนรวม</span></h2>
+            <p class="study-sub" data-th="กรอกคะแนนสุทธิลงในช่องตารางได้ทันที หรือคลิกชื่อวิชาเพื่อเปิดดูรายละเอียด" data-en="Enter scores directly in the table or click a course to open full details">กรอกคะแนนสุทธิลงในช่องตารางได้ทันที หรือคลิกชื่อวิชาเพื่อเปิดดูรายละเอียด</p>
           </div>
           <button type="button" class="btn btn-sm btn-secondary" onclick="loadOfficialParamedicScoreTemplatePrompt()" title="Load official RAPM 201, 202, 203, 208 score structure">
-            <i class="fi fi-rr-refresh"></i> โหลดโครงสร้างคะแนน RAPM
+            <i class="fi fi-rr-refresh"></i> <span data-th="โหลดโครงสร้างคะแนน RAPM" data-en="Load RAPM Template">โหลดโครงสร้างคะแนน RAPM</span>
           </button>
         </div>
 
         <div class="matrix-filter-bar">
-          <div class="matrix-filter-label"><i class="fi fi-rr-eye"></i> แสดงผลตารางคะแนน</div>
+          <div class="matrix-filter-label"><i class="fi fi-rr-eye"></i> <span data-th="แสดงผลตารางคะแนน" data-en="Show Score Matrix">แสดงผลตารางคะแนน</span></div>
           <div class="matrix-filter-pills" id="matrixFilterPills"></div>
         </div>
         <div class="score-matrix-list" id="scoreMatrixContainer"></div>
@@ -312,13 +316,13 @@
           <table class="gpa-table">
             <thead>
               <tr>
-                <th>รายวิชา (Subject)</th>
-                <th>หน่วยกิต (Credits)</th>
-                <th>น้ำหนักที่ประกาศผลแล้ว</th>
-                <th>คะแนนรวมสุทธิ (100%)</th>
-                <th>แต้มประจำ / เกรดปัจจุบัน</th>
-                <th>เกรดแนวโน้ม (Projected)</th>
-                <th>ต้องทำเพิ่มเพื่อผ่าน C (≥50.00%)</th>
+                <th data-th="รายวิชา" data-en="Course">รายวิชา</th>
+                <th data-th="หน่วยกิต" data-en="Credits">หน่วยกิต</th>
+                <th data-th="น้ำหนักที่ประกาศแล้ว" data-en="Graded Weight">น้ำหนักที่ประกาศแล้ว</th>
+                <th data-th="คะแนนรวมสุทธิ (100%)" data-en="Net Score (100%)">คะแนนรวมสุทธิ (100%)</th>
+                <th data-th="แต้มประจำ / เกรดปัจจุบัน" data-en="Grade Point / Current">แต้มประจำ / เกรดปัจจุบัน</th>
+                <th data-th="เกรดแนวโน้ม" data-en="Projected">เกรดแนวโน้ม</th>
+                <th data-th="ต้องทำเพิ่มเพื่อผ่าน C (≥50.00%)" data-en="Needed for C (≥50.00%)">ต้องทำเพิ่มเพื่อผ่าน C (≥50.00%)</th>
               </tr>
             </thead>
             <tbody id="gpaOverviewTableBody"></tbody>
@@ -332,14 +336,14 @@
       <div class="card study-card" id="studyTimerCard" style="max-width: 680px; margin: 0 auto;">
         <div class="study-card-head">
           <div>
-            <h2 class="card-title"><i class="fi fi-rr-stopwatch"></i> Focus &amp; OSCE Station Timer</h2>
-            <p class="study-sub">Pomodoro study sessions &amp; OSCE station simulation with 1-minute warning chime</p>
+            <h2 class="card-title"><i class="fi fi-rr-stopwatch"></i> <span data-th="นาฬิกาจับเวลา Focus & OSCE" data-en="Focus & OSCE Station Timer">นาฬิกาจับเวลา Focus &amp; OSCE</span></h2>
+            <p class="study-sub" data-th="จับเวลาอ่านหนังสือ Pomodoro และจำลองสถานีสอบ OSCE พร้อมเสียงเตือน 1 นาทีสุดท้าย" data-en="Pomodoro study sessions & OSCE station simulation with 1-minute warning chime">จับเวลาอ่านหนังสือ Pomodoro และจำลองสถานีสอบ OSCE พร้อมเสียงเตือน 1 นาทีสุดท้าย</p>
           </div>
-          <span class="timer-status-badge" id="timerStatusBadge">Ready</span>
+          <span class="timer-status-badge" id="timerStatusBadge" data-th="พร้อมใช้งาน" data-en="Ready">พร้อมใช้งาน</span>
         </div>
 
         <div class="timer-preset-group">
-          <div class="timer-preset-label"><i class="fi fi-rr-book-alt"></i> Study / Pomodoro</div>
+          <div class="timer-preset-label"><i class="fi fi-rr-book-alt"></i> <span data-th="อ่านหนังสือ / Pomodoro" data-en="Study / Pomodoro">อ่านหนังสือ / Pomodoro</span></div>
           <div class="timer-preset-row">
             <button type="button" class="btn btn-sm timer-preset-btn active" id="preset_pomo25" onclick="selectTimerPreset('pomo25', 25, 'study', 'Pomodoro 25m')">25m Focus</button>
             <button type="button" class="btn btn-sm timer-preset-btn" id="preset_pomo50" onclick="selectTimerPreset('pomo50', 50, 'study', 'Deep Focus 50m')">50m Deep</button>
@@ -349,7 +353,7 @@
         </div>
 
         <div class="timer-preset-group">
-          <div class="timer-preset-label"><i class="fi fi-rr-stethoscope"></i> OSCE Station Simulation (เตือนก่อนหมดเวลา 1 นาที)</div>
+          <div class="timer-preset-label"><i class="fi fi-rr-stethoscope"></i> <span data-th="จำลองสถานี OSCE (เตือนเมื่อเหลือ 01:00 และหมดเวลา)" data-en="OSCE Station Simulation (Chimes at 01:00 left & Time Up)">จำลองสถานี OSCE (เตือนเมื่อเหลือ 01:00 และหมดเวลา)</span></div>
           <div class="timer-preset-row">
             <button type="button" class="btn btn-sm timer-preset-btn osce-btn" id="preset_osce5" onclick="selectTimerPreset('osce5', 5, 'osce', 'OSCE Station 5m')">OSCE 5m</button>
             <button type="button" class="btn btn-sm timer-preset-btn osce-btn" id="preset_osce7" onclick="selectTimerPreset('osce7', 7, 'osce', 'OSCE Station 7m')">OSCE 7m</button>
@@ -359,13 +363,13 @@
         </div>
 
         <div class="timer-subject-row">
-          <label class="form-label" for="timerSubjectSelect">Studying Subject / Station</label>
+          <label class="form-label" for="timerSubjectSelect" data-th="รายวิชา / สถานีที่กำลังฝึก" data-en="Studying Subject / Station">รายวิชา / สถานีที่กำลังฝึก</label>
           <select class="form-input" id="timerSubjectSelect" onchange="onTimerSubjectChange(this.value)"></select>
         </div>
 
         <div class="timer-display-box" id="timerDisplayBox">
           <div class="timer-mode-caption" id="timerModeCaption">Pomodoro 25m</div>
-          <div class="timer-digits" id="studyTimerDisplay">25.00</div>
+          <div class="timer-digits" id="studyTimerDisplay">25:00</div>
           <div class="timer-progress-track">
             <div class="timer-progress-bar" id="studyTimerBar" style="width: 100%;"></div>
           </div>

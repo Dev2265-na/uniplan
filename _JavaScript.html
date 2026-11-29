@@ -21,11 +21,11 @@ var CONFIG = {
   DAY_KEYS: ['monday','tuesday','wednesday','thursday','friday','saturday','sunday'],
   DUTY_DAYS: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
   DUTY_SHIFTS: [
-    { start: '07:00', end: '15:00', name: 'เวรเช้า (รามาฯ)',      shortTag: 'เช้า รามาฯ', site: 'rama',     siteLabel: 'รามาฯ',     periodKey: 'morning',   icon: 'fi-rr-sun',        tagClass: 'rama-morning',   order: 1 },
-    { start: '15:00', end: '23:00', name: 'เวรบ่าย (รามาฯ)',      shortTag: 'บ่าย รามาฯ', site: 'rama',     siteLabel: 'รามาฯ',     periodKey: 'afternoon', icon: 'fi-rr-cloud-sun',  tagClass: 'rama-afternoon', order: 2 },
-    { start: '08:00', end: '16:00', name: 'เวรเช้า (นอกรามาฯ)',   shortTag: 'เช้า นอกฯ',  site: 'external', siteLabel: 'นอกรามาฯ',  periodKey: 'morning',   icon: 'fi-rr-sun',        tagClass: 'ext-morning',    order: 3 },
-    { start: '16:00', end: '24:00', name: 'เวรบ่าย (นอกรามาฯ)',   shortTag: 'บ่าย นอกฯ',  site: 'external', siteLabel: 'นอกรามาฯ',  periodKey: 'afternoon', icon: 'fi-rr-cloud-sun',  tagClass: 'ext-afternoon',  order: 4 },
-    { start: '00:00', end: '08:00', name: 'เวรดึก (นอกรามาฯ)',    shortTag: 'ดึก นอกฯ',   site: 'external', siteLabel: 'นอกรามาฯ',  periodKey: 'night',     icon: 'fi-rr-moon-stars', tagClass: 'ext-night',      order: 5 }
+    { start: '07:00', end: '15:00', name: 'เวรเช้า (รามาฯ)',    nameEn: 'Morning (Rama)',      shortTag: 'เช้า รามาฯ', shortTagEn: 'AM Rama', site: 'rama',     siteLabel: 'รามาฯ',    siteLabelEn: 'Rama',     periodKey: 'morning',   icon: 'fi-rr-sun',        tagClass: 'rama-morning',   order: 1 },
+    { start: '15:00', end: '23:00', name: 'เวรบ่าย (รามาฯ)',    nameEn: 'Afternoon (Rama)',    shortTag: 'บ่าย รามาฯ', shortTagEn: 'PM Rama', site: 'rama',     siteLabel: 'รามาฯ',    siteLabelEn: 'Rama',     periodKey: 'afternoon', icon: 'fi-rr-cloud-sun',  tagClass: 'rama-afternoon', order: 2 },
+    { start: '08:00', end: '16:00', name: 'เวรเช้า (นอกรามาฯ)', nameEn: 'Morning (External)',  shortTag: 'เช้า นอกฯ',  shortTagEn: 'AM Ext',  site: 'external', siteLabel: 'นอกรามาฯ', siteLabelEn: 'External', periodKey: 'morning',   icon: 'fi-rr-sun',        tagClass: 'ext-morning',    order: 3 },
+    { start: '16:00', end: '24:00', name: 'เวรบ่าย (นอกรามาฯ)', nameEn: 'Afternoon (External)',shortTag: 'บ่าย นอกฯ',  shortTagEn: 'PM Ext',  site: 'external', siteLabel: 'นอกรามาฯ', siteLabelEn: 'External', periodKey: 'afternoon', icon: 'fi-rr-cloud-sun',  tagClass: 'ext-afternoon',  order: 4 },
+    { start: '00:00', end: '08:00', name: 'เวรดึก (นอกรามาฯ)',  nameEn: 'Night (External)',    shortTag: 'ดึก นอกฯ',   shortTagEn: 'Night Ext',site: 'external', siteLabel: 'นอกรามาฯ', siteLabelEn: 'External', periodKey: 'night',     icon: 'fi-rr-moon-stars', tagClass: 'ext-night',      order: 5 }
   ],
   DUTY_DEFAULT_SLOTS: [
     { start: '07:00', end: '15:00' },
@@ -42,6 +42,7 @@ var CONFIG = {
 // ── STATE ─────────────────────────────────────────────────
 var STATE = {
   currentModule: 'home',
+  lang: 'th',                // 'th' | 'en'
 
   // Tasks
   currentDate: new Date(),
@@ -123,6 +124,7 @@ document.addEventListener('DOMContentLoaded', function() {
 function initApp() {
   loadUserEmail();
   initTheme();
+  initLanguage();
   initSidebar();
   initOverviewHub();
   initSpreadsheetUrl();
@@ -462,15 +464,15 @@ function formatDateShort(d) {
   return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }
 function formatTimeHHMM(d) { return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
-/** Display time on UI without colon (AGENTS.md Rule 1: 07:00 -> 07.00, 24:00 -> 00.00) */
+/** Display time on UI with ':' (allowed ONLY in time/clocks per AGENTS.md Rule 1; 24:00 -> 00:00) */
 function formatTimeUI(hhmm) {
   if (!hhmm) return '';
   var s = String(hhmm).trim();
-  if (s === '24:00') return '00.00';
-  return s.replace(/:/g, '.');
+  if (s === '24:00') return '00:00';
+  return s;
 }
 function formatTimeRangeUI(start, end) {
-  return formatTimeUI(start) + ' – ' + formatTimeUI(end) + ' น.';
+  return formatTimeUI(start) + ' – ' + formatTimeUI(end);
 }
 function normalizeDutyEndTime(start, end) {
   if (!end) return '';
@@ -501,6 +503,74 @@ function decimalToTime(decimal) {
   return pad2(h) + ':' + pad2(m);
 }
 function timeToMin(hhmm) { return Math.round(parseTimeToDecimal(hhmm) * 60); }
+
+// ── Language Switcher (TH / EN) ───────────────────────────
+function isThai() { return STATE.lang !== 'en'; }
+function t(th, en) { return STATE.lang === 'en' ? en : th; }
+
+function initLanguage() {
+  var saved = localStorage.getItem('uniplan_lang') || 'th';
+  STATE.lang = (saved === 'en') ? 'en' : 'th';
+  applyLanguage(false);
+}
+
+function toggleLanguage() {
+  STATE.lang = (STATE.lang === 'en') ? 'th' : 'en';
+  localStorage.setItem('uniplan_lang', STATE.lang);
+  applyLanguage(true);
+}
+
+function applyLanguage(rerenderActive) {
+  var lang = STATE.lang === 'en' ? 'en' : 'th';
+  if (document.documentElement) document.documentElement.setAttribute('lang', lang);
+
+  var lbl = $('langToggleLabel');
+  if (lbl) lbl.textContent = lang.toUpperCase();
+  var btn = $('langToggleBtn');
+  if (btn) {
+    btn.title = lang === 'th' ? 'Switch to English (EN)' : 'เปลี่ยนเป็นภาษาไทย (TH)';
+  }
+
+  document.querySelectorAll('[data-th][data-en]').forEach(function(el) {
+    el.textContent = lang === 'en' ? el.getAttribute('data-en') : el.getAttribute('data-th');
+  });
+  document.querySelectorAll('[data-ph-th][data-ph-en]').forEach(function(el) {
+    el.placeholder = lang === 'en' ? el.getAttribute('data-ph-en') : el.getAttribute('data-ph-th');
+  });
+
+  // Update topbar title & sync indicator
+  var titles = {
+    home:    t('หน้าแรก', 'Home'),
+    task:    t('รายการงาน', 'Tasks'),
+    duty:    t('ตารางเวร', 'Duty'),
+    'class': t('ตารางเรียน', 'Classes'),
+    study:   t('ศูนย์การเรียน', 'Study Hub')
+  };
+  var titleEl = $('topbarTitle');
+  if (titleEl && STATE.currentModule) titleEl.textContent = titles[STATE.currentModule] || '';
+  refreshSyncIndicator();
+
+  if (rerenderActive) {
+    renderOverviewHub();
+    if (STATE.tasksKey) renderTaskList();
+    if (STATE.duty.loaded) renderDuty();
+    if (STATE.classesLoaded || (STATE.allClasses && STATE.allClasses.length)) renderClassModule();
+    if (typeof renderStudySubjectsGrid === 'function') {
+      try {
+        renderStudySubjectsGrid();
+        renderScoreMatrixSheet();
+        renderGpaOverviewTable();
+        renderStudyTimerUI();
+      } catch (e) {}
+    }
+    var sortBtn = $('sortBtn');
+    if (sortBtn) {
+      sortBtn.innerHTML = STATE.sortedByPriority
+        ? '<i class="fi fi-rr-sort-amount-down"></i> ' + t('เรียงตามเวลา', 'Sort by time')
+        : '<i class="fi fi-rr-sort-amount-up"></i> ' + t('เรียงตามความสำคัญ', 'Sort by priority');
+    }
+  }
+}
 
 // ── Theme ─────────────────────────────────────────────────
 function initTheme() {
@@ -686,32 +756,41 @@ var THAI_MONTHS_SHORT = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', '
 var THAI_MONTHS_FULL  = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
 
 function formatThaiDateFull(d) {
+  if (!isThai()) return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   return 'วัน' + THAI_DAYS_FULL[d.getDay()] + 'ที่ ' + d.getDate() + ' ' + THAI_MONTHS_FULL[d.getMonth()] + ' ' + (d.getFullYear() + 543);
 }
 function formatThaiDateShort(d) {
+  if (!isThai()) return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
   return THAI_DAYS_SHORT[d.getDay()] + ' ' + d.getDate() + ' ' + THAI_MONTHS_SHORT[d.getMonth()];
 }
 function formatThaiMonthYear(d) {
+  if (!isThai()) return d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
   return THAI_MONTHS_FULL[d.getMonth()] + ' ' + (d.getFullYear() + 543);
 }
 function formatThaiWeekRange(monDate) {
   var sunDate = addDays(monDate, 6);
+  if (!isThai()) {
+    if (monDate.getMonth() === sunDate.getMonth()) {
+      return monDate.getDate() + ' – ' + sunDate.getDate() + ' ' + sunDate.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+    }
+    return monDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' – ' + sunDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
   if (monDate.getMonth() === sunDate.getMonth()) {
     return monDate.getDate() + ' – ' + sunDate.getDate() + ' ' + THAI_MONTHS_SHORT[sunDate.getMonth()] + ' ' + (sunDate.getFullYear() + 543);
   }
   return monDate.getDate() + ' ' + THAI_MONTHS_SHORT[monDate.getMonth()] + ' – ' + sunDate.getDate() + ' ' + THAI_MONTHS_SHORT[sunDate.getMonth()] + ' ' + (sunDate.getFullYear() + 543);
 }
 
-/** Classify a class start_time ("HH:MM") into a Thai period (ตอนเช้า / ตอนบ่าย / ตอนเย็น) */
+/** Classify a class start_time ("HH:MM") into a localized period (ตอนเช้า / Morning, etc.) */
 function getClassPeriod(startTime) {
   var dec = parseTimeToDecimal(startTime || '09:00');
   if (dec < 12) {
-    return { key: 'morning', label: 'เช้า', fullLabel: 'ตอนเช้า', timeRange: '08.00–12.00 น.', icon: 'fi-rr-sun' };
+    return { key: 'morning', label: t('เช้า', 'AM'), fullLabel: t('ตอนเช้า', 'Morning'), timeRange: '08:00–12:00', icon: 'fi-rr-sun' };
   }
   if (dec < 17) {
-    return { key: 'afternoon', label: 'บ่าย', fullLabel: 'ตอนบ่าย', timeRange: '12.00–17.00 น.', icon: 'fi-rr-cloud-sun' };
+    return { key: 'afternoon', label: t('บ่าย', 'PM'), fullLabel: t('ตอนบ่าย', 'Afternoon'), timeRange: '12:00–17:00', icon: 'fi-rr-cloud-sun' };
   }
-  return { key: 'evening', label: 'เย็น', fullLabel: 'ตอนเย็น', timeRange: '17.00 น.+', icon: 'fi-rr-moon-stars' };
+  return { key: 'evening', label: t('เย็น', 'Eve'), fullLabel: t('ตอนเย็น', 'Evening'), timeRange: '17:00+', icon: 'fi-rr-moon-stars' };
 }
 
 var EXAM_DETECT_REGEX = /สอบ|OSCE|SAQ|MCQ|Quiz|Exam|Final|Midterm|ปลายภาค|กลางภาค|ประเมินปลายภาค/i;
@@ -787,23 +866,23 @@ function toggleExamPanel() {
 }
 
 function formatCountdownShort(diffMs, isInProgress, startMs) {
-  if (isInProgress) return 'กำลังสอบอยู่!';
-  if (diffMs <= 0) return 'ถึงเวลาสอบแล้ว!';
+  if (isInProgress) return t('กำลังสอบอยู่!', 'In progress!');
+  if (diffMs <= 0) return t('ถึงเวลาสอบแล้ว!', 'Starting now!');
   var totalMins = Math.floor(diffMs / 60000);
   var days = Math.floor(totalMins / 1440);
   var hrs = Math.floor((totalMins % 1440) / 60);
   var mins = totalMins % 60;
-  if (days === 0 && hrs === 0) return 'อีก ' + mins + ' นาที';
+  if (days === 0 && hrs === 0) return t('อีก ' + mins + ' นาที', 'in ' + mins + 'm');
   if (days === 0) {
     var prefix = '';
     if (startMs) {
       var dDiff = daysBetween(startOfDay(new Date()), startOfDay(new Date(startMs)));
-      prefix = dDiff === 1 ? 'พรุ่งนี้ • ' : (dDiff === 0 ? 'วันนี้ • ' : '');
+      prefix = dDiff === 1 ? t('พรุ่งนี้ • ', 'Tomorrow • ') : (dDiff === 0 ? t('วันนี้ • ', 'Today • ') : '');
     }
-    return prefix + 'อีก ' + hrs + ' ชม. ' + mins + ' น.';
+    return prefix + t('อีก ' + hrs + ' ชม. ' + mins + ' น.', 'in ' + hrs + 'h ' + mins + 'm');
   }
-  if (days === 1) return 'อีก 1 วัน ' + hrs + ' ชม.';
-  return 'อีก ' + days + ' วัน ' + hrs + ' ชม.';
+  if (days === 1) return t('อีก 1 วัน ' + hrs + ' ชม.', 'in 1d ' + hrs + 'h');
+  return t('อีก ' + days + ' วัน ' + hrs + ' ชม.', 'in ' + days + 'd ' + hrs + 'h');
 }
 
 function getUpcomingExamsList(allCls) {
@@ -940,7 +1019,7 @@ function renderExamCountdownPanel(allCls) {
   }
   if (pillTxt) {
     var shortCd = formatCountdownShort(nextExam.startMs - nowMs, nextExam.inProgress, nextExam.startMs);
-    pillTxt.textContent = 'สัปดาห์สอบ (' + exams.length + ' วิชา) • ' + shortCd;
+    pillTxt.textContent = t('สัปดาห์สอบ (' + exams.length + ' วิชา) • ', 'Exam Week (' + exams.length + ' exams) • ') + shortCd;
     pillTxt.setAttribute('data-exam-pill-start', String(nextExam.startMs));
     pillTxt.setAttribute('data-exam-pill-end', String(nextExam.endMs));
     pillTxt.setAttribute('data-exam-pill-count', String(exams.length));
@@ -967,14 +1046,14 @@ function renderExamCountdownPanel(allCls) {
     '<div class="exam-panel-hero ' + urgencyClass + '">' +
       '<div class="eph-left">' +
         '<div class="eph-top-tags">' +
-          '<span class="eph-week-badge"><i class="fi fi-rr-flame"></i> สัปดาห์สอบ ' + escapeHtml(examWeekRangeThai) + '</span>' +
-          '<span class="eph-count-badge">' + exams.length + ' วิชาที่สอบ</span>' +
+          '<span class="eph-week-badge"><i class="fi fi-rr-flame"></i> ' + t('สัปดาห์สอบ ', 'Exam Week ') + escapeHtml(examWeekRangeThai) + '</span>' +
+          '<span class="eph-count-badge">' + exams.length + t(' วิชาที่สอบ', ' exams') + '</span>' +
         '</div>' +
         '<div class="eph-next-title">' +
           '<span class="eph-next-lbl">' +
             (nextExam.inProgress
-              ? '<i class="fi fi-rr-alarm-exclamation"></i> กำลังสอบตอนนี้'
-              : '<i class="fi fi-rr-bullseye-arrow"></i> วิชาสอบถัดไป') +
+              ? '<i class="fi fi-rr-alarm-exclamation"></i> ' + t('กำลังสอบตอนนี้', 'In Progress')
+              : '<i class="fi fi-rr-bullseye-arrow"></i> ' + t('วิชาสอบถัดไป', 'Next Exam')) +
           '</span> ' +
           '<strong>' + escapeHtml(nextExam.code + (nextExam.examTitle ? ' — ' + nextExam.examTitle : '')) + '</strong>' +
         '</div>' +
@@ -987,12 +1066,15 @@ function renderExamCountdownPanel(allCls) {
       '</div>' +
       '<div class="eph-countdown" data-exam-hero-start="' + nextExam.startMs + '" data-exam-hero-end="' + nextExam.endMs + '">' +
         (nextExam.inProgress
-          ? '<div class="eph-live-now"><i class="fi fi-rr-bell-ring"></i> กำลังสอบอยู่!</div>'
+          ? '<div class="eph-live-now"><i class="fi fi-rr-bell-ring"></i> ' + t('กำลังสอบอยู่!', 'In Progress!') + '</div>'
           : '<div class="eph-cd-boxes">' +
-              '<div class="eph-cd-unit"><strong class="eph-cd-num" data-cd-part="d">' + pad2(cdDays) + '</strong><span>วัน</span></div>' +
-              '<div class="eph-cd-unit"><strong class="eph-cd-num" data-cd-part="h">' + pad2(cdHrs) + '</strong><span>ชม.</span></div>' +
-              '<div class="eph-cd-unit"><strong class="eph-cd-num" data-cd-part="m">' + pad2(cdMins) + '</strong><span>นาที</span></div>' +
-              '<div class="eph-cd-unit"><strong class="eph-cd-num" data-cd-part="s">' + pad2(cdSecs) + '</strong><span>วิ</span></div>' +
+              '<div class="eph-cd-unit"><strong class="eph-cd-num" data-cd-part="d">' + pad2(cdDays) + '</strong><span>' + t('วัน', 'Days') + '</span></div>' +
+              '<div class="eph-cd-sep">:</div>' +
+              '<div class="eph-cd-unit"><strong class="eph-cd-num" data-cd-part="h">' + pad2(cdHrs) + '</strong><span>' + t('ชม.', 'Hrs') + '</span></div>' +
+              '<div class="eph-cd-sep">:</div>' +
+              '<div class="eph-cd-unit"><strong class="eph-cd-num" data-cd-part="m">' + pad2(cdMins) + '</strong><span>' + t('นาที', 'Min') + '</span></div>' +
+              '<div class="eph-cd-sep">:</div>' +
+              '<div class="eph-cd-unit"><strong class="eph-cd-num" data-cd-part="s">' + pad2(cdSecs) + '</strong><span>' + t('วิ', 'Sec') + '</span></div>' +
             '</div>'
         ) +
       '</div>' +
@@ -1006,14 +1088,14 @@ function renderExamCountdownPanel(allCls) {
         ? 'fi-rr-alarm-exclamation'
         : (ex.daysLeft === 0 ? 'fi-rr-flame' : (ex.daysLeft === 1 ? 'fi-rr-bolt' : 'fi-rr-hourglass-end'));
       var dayTagText = ex.inProgress
-        ? 'กำลังสอบ!'
-        : (ex.daysLeft === 0 ? 'สอบวันนี้!' : (ex.daysLeft === 1 ? 'พรุ่งนี้!' : ('อีก ' + ex.daysLeft + ' วัน')));
+        ? t('กำลังสอบ!', 'Live!')
+        : (ex.daysLeft === 0 ? t('สอบวันนี้!', 'Today!') : (ex.daysLeft === 1 ? t('พรุ่งนี้!', 'Tomorrow!') : t('อีก ' + ex.daysLeft + ' วัน', 'in ' + ex.daysLeft + ' days')));
       var subCd = formatCountdownShort(ex.startMs - nowMs, ex.inProgress, ex.startMs);
       var clickHandler = ex.source === 'task'
         ? 'openEditTaskModal(' + arg(ex.id) + ')'
         : 'jumpToExamDate(' + arg(ex.dateISO) + ')';
 
-      return '<div class="exam-card ' + uCls + '" style="--exam-color:' + escapeHtml(ex.color) + '" onclick="' + clickHandler + '" title="คลิกเพื่อดูในตารางเรียน">' +
+      return '<div class="exam-card ' + uCls + '" style="--exam-color:' + escapeHtml(ex.color) + '" onclick="' + clickHandler + '" title="' + t('คลิกเพื่อดูในตารางเรียน', 'Click to view in class schedule') + '">' +
         '<div class="exam-card-top">' +
           '<div class="exam-card-subject">' +
             '<span class="exam-code-badge" style="background:' + escapeHtml(ex.color) + '">' + escapeHtml(ex.code) + '</span>' +
@@ -1034,7 +1116,7 @@ function renderExamCountdownPanel(allCls) {
     }).join('');
 
     return '<div class="exam-week-group">' +
-      (weekGroups.length > 1 ? '<div class="exam-week-group-hdr"><i class="fi fi-rr-calendar-clock"></i> สัปดาห์สอบ ' + escapeHtml(wkTitle) + ' (' + grp.items.length + ' วิชา)</div>' : '') +
+      (weekGroups.length > 1 ? '<div class="exam-week-group-hdr"><i class="fi fi-rr-calendar-clock"></i> ' + t('สัปดาห์สอบ ', 'Exam Week ') + escapeHtml(wkTitle) + ' (' + grp.items.length + t(' วิชา', ' exams') + ')</div>' : '') +
       '<div class="exam-cards-grid">' + cardsHtml + '</div>' +
     '</div>';
   }).join('');
@@ -1051,7 +1133,7 @@ function tickExamCountdowns() {
     if (sMs && eMs) {
       if (nowMs >= sMs && nowMs <= eMs) {
         if (!hero.querySelector('.eph-live-now')) {
-          hero.innerHTML = '<div class="eph-live-now"><i class="fi fi-rr-bell-ring"></i> กำลังสอบอยู่!</div>';
+          hero.innerHTML = '<div class="eph-live-now"><i class="fi fi-rr-bell-ring"></i> ' + t('กำลังสอบอยู่!', 'In Progress!') + '</div>';
         }
       } else if (nowMs < sMs) {
         var diff = sMs - nowMs;
@@ -1072,7 +1154,7 @@ function tickExamCountdowns() {
     var ps = parseInt(pillTxt.getAttribute('data-exam-pill-start'), 10);
     var pe = parseInt(pillTxt.getAttribute('data-exam-pill-end'), 10);
     var pc = pillTxt.getAttribute('data-exam-pill-count') || '';
-    pillTxt.textContent = 'สัปดาห์สอบ (' + pc + ' วิชา) • ' + formatCountdownShort(ps - nowMs, nowMs >= ps && nowMs <= pe, ps);
+    pillTxt.textContent = t('สัปดาห์สอบ (' + pc + ' วิชา) • ', 'Exam Week (' + pc + ' exams) • ') + formatCountdownShort(ps - nowMs, nowMs >= ps && nowMs <= pe, ps);
   }
 
   document.querySelectorAll('[data-exam-card-start]').forEach(function(badge) {
@@ -1099,7 +1181,7 @@ function renderOverviewHub() {
   var todayDutyDay = CONFIG.DUTY_DAYS[todayDayIdx];
 
   var dateEl = $('overviewTodayDate');
-  if (dateEl) dateEl.textContent = formatDateLong(now);
+  if (dateEl) dateEl.textContent = formatThaiDateFull(now);
 
   // 1. Today's Classes
   var allCls = getEffectiveAllClasses();
@@ -1115,9 +1197,9 @@ function renderOverviewHub() {
   if (clsCountEl) clsCountEl.textContent = todayClasses.length;
   if (clsListEl) {
     if (!STATE.classesLoaded && allCls.length === 0) {
-      clsListEl.innerHTML = '<div class="glance-empty">Loading classes...</div>';
+      clsListEl.innerHTML = '<div class="glance-empty">' + t('กำลังโหลดตารางเรียน...', 'Loading classes...') + '</div>';
     } else if (todayClasses.length === 0) {
-      clsListEl.innerHTML = '<div class="glance-empty">No classes scheduled today</div>';
+      clsListEl.innerHTML = '<div class="glance-empty">' + t('ไม่มีเรียนในวันนี้', 'No classes scheduled today') + '</div>';
     } else {
       clsListEl.innerHTML = todayClasses.map(function(c) {
         var badges = '';
@@ -1153,9 +1235,9 @@ function renderOverviewHub() {
   if (dutyCountEl) dutyCountEl.textContent = todayDuties.length;
   if (dutyListEl) {
     if (!STATE.duty.loaded && allDuty.length === 0) {
-      dutyListEl.innerHTML = '<div class="glance-empty">Loading duty rota...</div>';
+      dutyListEl.innerHTML = '<div class="glance-empty">' + t('กำลังโหลดตารางเวร...', 'Loading duty rota...') + '</div>';
     } else if (todayDuties.length === 0) {
-      dutyListEl.innerHTML = '<div class="glance-empty">No duty shifts today</div>';
+      dutyListEl.innerHTML = '<div class="glance-empty">' + t('ไม่มีเวรในวันนี้', 'No duty shifts today') + '</div>';
     } else {
       dutyListEl.innerHTML = todayDuties.map(function(a) {
         var col = memberColor(a.person);
@@ -1188,20 +1270,20 @@ function renderOverviewHub() {
   if (taskCountEl) taskCountEl.textContent = displayTasks.length;
   if (taskListEl) {
     if (!STATE.tasksKey && (STATE.tasks || []).length === 0) {
-      taskListEl.innerHTML = '<div class="glance-empty">Loading tasks...</div>';
+      taskListEl.innerHTML = '<div class="glance-empty">' + t('กำลังโหลดรายการงาน...', 'Loading tasks...') + '</div>';
     } else if (displayTasks.length === 0) {
-      taskListEl.innerHTML = '<div class="glance-empty">No active tasks for today</div>';
+      taskListEl.innerHTML = '<div class="glance-empty">' + t('ไม่มีงานค้างในวันนี้', 'No active tasks for today') + '</div>';
     } else {
-      taskListEl.innerHTML = displayTasks.slice(0, 4).map(function(t) {
-        var pColor = { urgent: '#ef4444', high: '#f59e0b', normal: '#06b6d4', low: '#10b981' }[t.priority] || '#6366f1';
-        var startD = new Date(t.startTime);
+      taskListEl.innerHTML = displayTasks.slice(0, 4).map(function(tk) {
+        var pColor = { urgent: '#ef4444', high: '#f59e0b', normal: '#06b6d4', low: '#10b981' }[tk.priority] || '#6366f1';
+        var startD = new Date(tk.startTime);
         var timeTxt = showingUpcomingFallback
-          ? formatDateShort(startD)
-          : (t.allDay ? 'All day' : formatTimeUI(formatTimeHHMM(startD)));
+          ? formatThaiDateShort(startD)
+          : (tk.allDay ? t('ทั้งวัน', 'All day') : formatTimeUI(formatTimeHHMM(startD)));
         return '<div class="glance-item" style="border-left-color:' + pColor + '">' +
           '<span class="glance-time">' + escapeHtml(timeTxt) + '</span>' +
-          '<span class="glance-main">' + escapeHtml(t.title) + '</span>' +
-          '<span class="glance-tag">' + escapeHtml((t.priority || 'normal').toUpperCase()) + '</span>' +
+          '<span class="glance-main">' + escapeHtml(tk.title) + '</span>' +
+          '<span class="glance-tag">' + escapeHtml((tk.priority || 'normal').toUpperCase()) + '</span>' +
         '</div>';
       }).join('');
     }
@@ -1222,7 +1304,13 @@ function switchModule(mod) {
     if (navEl) navEl.classList.toggle('active', mod === m);
   });
 
-  var titles = { home: 'Home', task: 'Tasks', duty: 'Duty', 'class': 'Classes', study: 'Study Hub' };
+  var titles = {
+    home:    t('หน้าแรก', 'Home'),
+    task:    t('รายการงาน', 'Tasks'),
+    duty:    t('ตารางเวร', 'Duty'),
+    'class': t('ตารางเรียน', 'Classes'),
+    study:   t('ศูนย์การเรียน', 'Study Hub')
+  };
   $('topbarTitle').textContent = titles[mod] || '';
 
   clearSelections();
@@ -1249,7 +1337,7 @@ function refreshSyncIndicator(forceState, forceText) {
   var dirty = mod === 'duty' ? STATE.duty.dirty : STATE.classDirty;
   var saving = mod === 'duty' ? STATE.duty.saving : STATE.classSaving;
   var state = forceState || (saving ? 'syncing' : (dirty ? 'dirty' : 'saved'));
-  var text = forceText || (saving ? 'Saving...' : (dirty ? 'Unsaved changes' : 'All changes saved'));
+  var text = forceText || (saving ? t('กำลังบันทึก...', 'Saving...') : (dirty ? t('ยังไม่บันทึก', 'Unsaved changes') : t('บันทึกแล้ว', 'All changes saved')));
 
   $('syncDot').className = 'sync-dot ' + state;
   $('syncText').textContent = text;
@@ -1595,13 +1683,13 @@ function updateDateRangeLabel(range) {
   var el = $('dateRangeLabel');
   if (!el) return;
   if (STATE.viewMode === 'list') {
-    el.textContent = 'Overdue and upcoming tasks';
+    el.textContent = t('งานที่เลยกำหนดและกำลังจะมาถึง', 'Overdue and upcoming tasks');
   } else if (STATE.viewMode === 'month') {
-    el.textContent = STATE.currentDate.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+    el.textContent = formatThaiMonthYear(STATE.currentDate);
   } else if (STATE.viewMode === 'day') {
-    el.textContent = formatDateLong(STATE.currentDate);
+    el.textContent = formatThaiDateFull(STATE.currentDate);
   } else {
-    el.textContent = formatDateShort(range.start) + ' – ' + formatDateShort(range.end) + ' ' + range.end.getFullYear();
+    el.textContent = formatThaiWeekRange(range.start);
   }
 }
 
@@ -1657,10 +1745,10 @@ function renderWeeklyStats(stats) {
   setText('statUrgent', stats.urgent);
   setText('statHigh', stats.high);
   setText('statDone', stats.done);
-  setText('statRemaining', stats.remaining + (stats.remaining === 1 ? ' task' : ' tasks'));
+  setText('statRemaining', stats.remaining + (isThai() ? ' งาน' : (stats.remaining === 1 ? ' task' : ' tasks')));
   var bar = $('progressBar'), label = $('progressLabel');
   if (bar) bar.style.width = stats.progress + '%';
-  if (label) label.textContent = stats.progress + '% done (' + stats.done + '/' + stats.total + ')';
+  if (label) label.textContent = stats.progress + t('% เสร็จแล้ว (', '% done (') + stats.done + '/' + stats.total + ')';
 }
 
 function setText(id, value) {
@@ -1712,8 +1800,8 @@ function sortTasks(tasks) {
 function sortByPriority() {
   STATE.sortedByPriority = !STATE.sortedByPriority;
   $('sortBtn').innerHTML = STATE.sortedByPriority
-    ? '<i class="fi fi-rr-sort-amount-down"></i> Sort by time'
-    : '<i class="fi fi-rr-sort-amount-up"></i> Sort by priority';
+    ? '<i class="fi fi-rr-sort-amount-down"></i> ' + t('เรียงตามเวลา', 'Sort by time')
+    : '<i class="fi fi-rr-sort-amount-up"></i> ' + t('เรียงตามความสำคัญ', 'Sort by priority');
   renderTaskList();
 }
 
@@ -1768,15 +1856,15 @@ function renderTaskList() {
 
     var html = '<div class="task-list">';
     if (overdue.length) {
-      html += '<div class="task-group-title overdue"><i class="fi fi-rr-exclamation"></i> Overdue (' + overdue.length + ')</div>';
+      html += '<div class="task-group-title overdue"><i class="fi fi-rr-exclamation"></i> ' + t('เลยกำหนด', 'Overdue') + ' (' + overdue.length + ')</div>';
       html += overdue.map(renderTaskItem).join('');
     }
     if (upcoming.length) {
-      html += '<div class="task-group-title"><i class="fi fi-rr-calendar"></i> Current and upcoming (' + upcoming.length + ')</div>';
+      html += '<div class="task-group-title"><i class="fi fi-rr-calendar"></i> ' + t('กำลังมาถึง', 'Current and upcoming') + ' (' + upcoming.length + ')</div>';
       html += upcoming.map(renderTaskItem).join('');
     }
     if (done.length) {
-      html += '<div class="task-group-title"><i class="fi fi-rr-checkbox"></i> Completed (' + done.length + ')</div>';
+      html += '<div class="task-group-title"><i class="fi fi-rr-checkbox"></i> ' + t('เสร็จแล้ว', 'Completed') + ' (' + done.length + ')</div>';
       html += done.map(renderTaskItem).join('');
     }
     wrap.innerHTML = html + '</div>';
@@ -1804,11 +1892,11 @@ function renderEmptyState() {
 function formatTaskWhen(task) {
   var start = new Date(task.startTime), end = new Date(task.endTime);
   var sameDay = start.toDateString() === end.toDateString();
-  var dateStr = sameDay ? formatDateShort(start) : formatDateShort(start) + ' – ' + formatDateShort(end);
+  var dateStr = sameDay ? formatThaiDateShort(start) : formatThaiDateShort(start) + ' – ' + formatThaiDateShort(end);
   if (task.allDay) return dateStr;
   var st = formatTimeUI(formatTimeHHMM(start)), en = formatTimeUI(formatTimeHHMM(end));
-  if (sameDay) return dateStr + ' • ' + st + ' – ' + en + ' น.';
-  return dateStr + ' (' + st + ' – ' + en + ' น.)';
+  if (sameDay) return dateStr + ' • ' + st + ' – ' + en;
+  return dateStr + ' (' + st + ' – ' + en + ')';
 }
 
 var PRIORITY_BADGES = {
@@ -1964,7 +2052,7 @@ function renderTaskWeekView(tasks) {
         html += '<div class="kanban-task' + (task.isDone ? ' done' : '') + '" style="border-left-color:' + (PILL_COLORS[p] || '#6366f1') + ';"' + drag + click + '>';
         html += '<div class="kanban-task-title">' + escapeHtml(task.title) + '</div>';
         if (!task.allDay) {
-          html += '<div class="kanban-task-time"><i class="fi fi-rr-clock"></i> ' + formatTimeUI(formatTimeHHMM(new Date(task.startTime))) + ' น.</div>';
+          html += '<div class="kanban-task-time"><i class="fi fi-rr-clock"></i> ' + formatTimeUI(formatTimeHHMM(new Date(task.startTime))) + '</div>';
         } else if (isHoliday) {
           html += '<div class="kanban-task-time"><i class="fi fi-rr-sun"></i> Holiday</div>';
         }
@@ -2195,30 +2283,43 @@ var dutyIdCounter = 0;
 function newDutyId() { return 'duty_' + Date.now() + '_' + (++dutyIdCounter); }
 
 function slotKey(slot) { return slot.start + '-' + slot.end; }
-function slotLabel(slot) { return formatTimeUI(slot.start) + ' – ' + formatTimeUI(slot.end) + ' น.'; }
+function slotLabel(slot) { return formatTimeRangeUI(slot.start, slot.end); }
 function timesOverlap(aStart, aEnd, bStart, bEnd) {
   var aS = timeToMin(aStart), aE = timeToMin(normalizeDutyEndTime(aStart, aEnd));
   var bS = timeToMin(bStart), bE = timeToMin(normalizeDutyEndTime(bStart, bEnd));
   return aS < bE && aE > bS;
 }
 
-/** Return metadata for any duty shift (matching the 5 clinical presets or sensible fallback) */
+/** Return localized metadata for any duty shift (matching the 5 clinical presets or sensible fallback) */
 function getDutyShiftMeta(start, end) {
   var normEnd = normalizeDutyEndTime(start, end);
   var key = start + '-' + normEnd;
   var preset = (CONFIG.DUTY_SHIFTS || []).find(function(s) {
     return (s.start + '-' + s.end) === key;
   });
-  if (preset) return preset;
+  if (preset) {
+    return {
+      start: preset.start,
+      end: preset.end,
+      name: isThai() ? preset.name : preset.nameEn,
+      shortTag: isThai() ? preset.shortTag : preset.shortTagEn,
+      site: preset.site,
+      siteLabel: isThai() ? preset.siteLabel : preset.siteLabelEn,
+      periodKey: preset.periodKey,
+      icon: preset.icon,
+      tagClass: preset.tagClass,
+      order: preset.order
+    };
+  }
 
   var mins = timeToMin(start);
   if (mins < 360 || mins >= 1260) {
-    return { start: start, end: normEnd, name: 'เวรดึก', shortTag: 'ดึก', site: 'other', siteLabel: 'ทั่วไป', periodKey: 'night', icon: 'fi-rr-moon-stars', tagClass: 'ext-night', order: 50 };
+    return { start: start, end: normEnd, name: t('เวรดึก', 'Night Shift'), shortTag: t('ดึก', 'Night'), site: 'other', siteLabel: t('ทั่วไป', 'General'), periodKey: 'night', icon: 'fi-rr-moon-stars', tagClass: 'ext-night', order: 50 };
   }
   if (mins < 720) {
-    return { start: start, end: normEnd, name: 'เวรเช้า', shortTag: 'เช้า', site: 'other', siteLabel: 'ทั่วไป', periodKey: 'morning', icon: 'fi-rr-sun', tagClass: 'morning', order: 20 };
+    return { start: start, end: normEnd, name: t('เวรเช้า', 'Morning Shift'), shortTag: t('เช้า', 'AM'), site: 'other', siteLabel: t('ทั่วไป', 'General'), periodKey: 'morning', icon: 'fi-rr-sun', tagClass: 'morning', order: 20 };
   }
-  return { start: start, end: normEnd, name: 'เวรบ่าย', shortTag: 'บ่าย', site: 'other', siteLabel: 'ทั่วไป', periodKey: 'afternoon', icon: 'fi-rr-cloud-sun', tagClass: 'afternoon', order: 30 };
+  return { start: start, end: normEnd, name: t('เวรบ่าย', 'Afternoon Shift'), shortTag: t('บ่าย', 'PM'), site: 'other', siteLabel: t('ทั่วไป', 'General'), periodKey: 'afternoon', icon: 'fi-rr-cloud-sun', tagClass: 'afternoon', order: 30 };
 }
 
 function sortSlots(slots) {
@@ -2423,7 +2524,7 @@ function populateDutyMemberFilter() {
   if (!sel) return;
   var cur = STATE.duty.memberFilter || 'all';
   var members = STATE.duty.members || [];
-  sel.innerHTML = '<option value="all">สมาชิกทุกคน (' + members.length + ')</option>' +
+  sel.innerHTML = '<option value="all">' + t('สมาชิกทุกคน', 'All Members') + ' (' + members.length + ')</option>' +
     members.map(function(m) {
       return '<option value="' + escapeHtml(m.name) + '"' + (m.name === cur ? ' selected' : '') + '>' + escapeHtml(m.name) + '</option>';
     }).join('');
@@ -2442,7 +2543,7 @@ function renderDutyWeekNav() {
     lbl.textContent = formatThaiMonthYear(mDate);
     var isCurMonth = mDate.getFullYear() === now.getFullYear() && mDate.getMonth() === now.getMonth();
     if (todayBtn) {
-      todayBtn.textContent = 'เดือนนี้';
+      todayBtn.textContent = t('เดือนนี้', 'This Month');
       todayBtn.classList.toggle('btn-primary', isCurMonth);
       todayBtn.classList.toggle('btn-secondary', !isCurMonth);
     }
@@ -2453,7 +2554,7 @@ function renderDutyWeekNav() {
   lbl.textContent = formatThaiWeekRange(start);
   var isCurrent = formatDateISO(start) === formatDateISO(getWeekStart(new Date()));
   if (todayBtn) {
-    todayBtn.textContent = 'สัปดาห์นี้';
+    todayBtn.textContent = t('สัปดาห์นี้', 'This Week');
     todayBtn.classList.toggle('btn-primary', isCurrent);
     todayBtn.classList.toggle('btn-secondary', !isCurrent);
   }
@@ -2551,7 +2652,7 @@ function renderDutyMonthView() {
 
   var html = '<div class="cm-calendar-card">';
   html += '<div class="cm-weekdays">';
-  ['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.', 'อา.'].forEach(function(d, idx) {
+  (isThai() ? ['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.', 'อา.'] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']).forEach(function(d, idx) {
     html += '<div class="cm-weekday' + (idx >= 5 ? ' weekend' : '') + '">' + d + '</div>';
   });
   html += '</div>';
@@ -2573,7 +2674,8 @@ function renderDutyMonthView() {
 
       var showMonthAbbr = dObj.getDate() === 1 || firstCell;
       firstCell = false;
-      var dayNumLabel = dObj.getDate() + (showMonthAbbr ? ' ' + THAI_MONTHS_SHORT[dObj.getMonth()] : '');
+      var mAbbr = isThai() ? THAI_MONTHS_SHORT[dObj.getMonth()] : dObj.toLocaleDateString('en-GB', { month: 'short' });
+      var dayNumLabel = dObj.getDate() + (showMonthAbbr ? ' ' + mAbbr : '');
 
       html += '<div class="cm-cell' +
         (isOtherMonth ? ' other-month' : '') +
@@ -2659,9 +2761,9 @@ function openDutyDayModal(isoDate) {
         '</div>';
     } else {
       var groupsMeta = [
-        { key: 'morning',   title: 'เวรเช้า',  range: 'รามาฯ 07.00–15.00 น. • นอกรามาฯ 08.00–16.00 น.', icon: 'fi-rr-sun',        cls: 'period-morning' },
-        { key: 'afternoon', title: 'เวรบ่าย',  range: 'รามาฯ 15.00–23.00 น. • นอกรามาฯ 16.00–00.00 น.', icon: 'fi-rr-cloud-sun',  cls: 'period-afternoon' },
-        { key: 'night',     title: 'เวรดึก',   range: 'นอกรามาฯ 00.00–08.00 น.',                         icon: 'fi-rr-moon-stars', cls: 'period-evening' }
+        { key: 'morning',   title: t('เวรเช้า', 'Morning Shifts'),   range: t('รามาฯ 07:00–15:00 • นอกรามาฯ 08:00–16:00', 'Rama 07:00–15:00 • External 08:00–16:00'), icon: 'fi-rr-sun',        cls: 'period-morning' },
+        { key: 'afternoon', title: t('เวรบ่าย', 'Afternoon Shifts'), range: t('รามาฯ 15:00–23:00 • นอกรามาฯ 16:00–00:00', 'Rama 15:00–23:00 • External 16:00–00:00'), icon: 'fi-rr-cloud-sun',  cls: 'period-afternoon' },
+        { key: 'night',     title: t('เวรดึก', 'Night Shift'),       range: t('นอกรามาฯ 00:00–08:00', 'External 00:00–08:00'),                                      icon: 'fi-rr-moon-stars', cls: 'period-evening' }
       ];
       var html = '';
       groupsMeta.forEach(function(gm) {
@@ -2960,8 +3062,8 @@ function addTimeSlot() {
   Swal.fire({
     title: 'เพิ่มช่วงเวลาเวร',
     html: '<div class="swal-time-row">' +
-            '<label>เวลาเริ่ม<input id="slotStartInput" type="time" class="swal2-input" value="07:00"></label>' +
-            '<label>เวลาสิ้นสุด (ใส่ 00.00 สำหรับเที่ยงคืน)<input id="slotEndInput" type="time" class="swal2-input" value="15:00"></label>' +
+            '<label>' + t('เวลาเริ่ม', 'Start Time') + '<input id="slotStartInput" type="time" class="swal2-input" value="07:00"></label>' +
+            '<label>' + t('เวลาสิ้นสุด (ใส่ 00:00 สำหรับเที่ยงคืน)', 'End Time (00:00 for midnight)') + '<input id="slotEndInput" type="time" class="swal2-input" value="15:00"></label>' +
           '</div>',
     showCancelButton: true,
     confirmButtonText: 'เพิ่มช่วงเวลา',
@@ -3015,7 +3117,7 @@ function renderDutyGrid() {
   if (!grid) return;
   var editing = STATE.duty.editMode;
   var todayIdx = (new Date().getDay() + 6) % 7;
-  var html = '<div class="duty-head">กะเวร / เวลา</div>';
+  var html = '<div class="duty-head">' + t('กะเวร / เวลา', 'Shift / Time') + '</div>';
 
   CONFIG.DUTY_DAYS.forEach(function(d, i) {
     var dayDate = addDays(STATE.duty.weekStart, i);
@@ -3846,7 +3948,7 @@ function renderClassWeekNav() {
     lbl.textContent = formatThaiMonthYear(mDate);
     var isCurMonth = mDate.getFullYear() === now.getFullYear() && mDate.getMonth() === now.getMonth();
     if (todayBtn) {
-      todayBtn.textContent = 'เดือนนี้';
+      todayBtn.textContent = t('เดือนนี้', 'This Month');
       todayBtn.classList.toggle('btn-primary', isCurMonth);
       todayBtn.classList.toggle('btn-secondary', !isCurMonth);
     }
@@ -3857,7 +3959,7 @@ function renderClassWeekNav() {
   lbl.textContent = formatThaiWeekRange(start);
   var isCurrent = formatDateISO(start) === formatDateISO(getWeekStart(new Date()));
   if (todayBtn) {
-    todayBtn.textContent = 'สัปดาห์นี้';
+    todayBtn.textContent = t('สัปดาห์นี้', 'This Week');
     todayBtn.classList.toggle('btn-primary', isCurrent);
     todayBtn.classList.toggle('btn-secondary', !isCurrent);
   }
@@ -3945,7 +4047,7 @@ function renderClassMonthView() {
   var filterPeriod = STATE.classPeriodFilter || 'all';
   var html = '<div class="cm-calendar-card">';
   html += '<div class="cm-weekdays">';
-  ['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.', 'อา.'].forEach(function(d, idx) {
+  (isThai() ? ['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.', 'อา.'] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']).forEach(function(d, idx) {
     html += '<div class="cm-weekday' + (idx >= 5 ? ' weekend' : '') + '">' + d + '</div>';
   });
   html += '</div>';
@@ -3987,7 +4089,8 @@ function renderClassMonthView() {
 
       var showMonthAbbr = dayInfo.date.getDate() === 1 || firstClassCell;
       firstClassCell = false;
-      var dayNumLabel = dayInfo.date.getDate() + (showMonthAbbr ? ' ' + THAI_MONTHS_SHORT[dayInfo.date.getMonth()] : '');
+      var mAbbrC = isThai() ? THAI_MONTHS_SHORT[dayInfo.date.getMonth()] : dayInfo.date.toLocaleDateString('en-GB', { month: 'short' });
+      var dayNumLabel = dayInfo.date.getDate() + (showMonthAbbr ? ' ' + mAbbrC : '');
 
       html += '<div class="cm-cell' +
         (isOtherMonth ? ' other-month' : '') +
@@ -4084,9 +4187,9 @@ function openClassDayModal(isoDate) {
         '</div>';
     } else {
       var periodsMeta = [
-        { key: 'morning',   title: 'ตอนเช้า',   range: '08.00 – 12.00 น.', icon: 'fi-rr-sun',        preset: ['09:00', '12:00'] },
-        { key: 'afternoon', title: 'ตอนบ่าย',   range: '12.00 – 17.00 น.', icon: 'fi-rr-cloud-sun',  preset: ['13:00', '16:00'] },
-        { key: 'evening',   title: 'ตอนเย็น',   range: '17.00 น. เป็นต้นไป', icon: 'fi-rr-moon-stars', preset: ['17:00', '19:00'] }
+        { key: 'morning',   title: t('ตอนเช้า', 'Morning'),   range: '08:00 – 12:00', icon: 'fi-rr-sun',        preset: ['09:00', '12:00'] },
+        { key: 'afternoon', title: t('ตอนบ่าย', 'Afternoon'), range: '12:00 – 17:00', icon: 'fi-rr-cloud-sun',  preset: ['13:00', '16:00'] },
+        { key: 'evening',   title: t('ตอนเย็น', 'Evening'),   range: t('17:00 เป็นต้นไป', '17:00+'), icon: 'fi-rr-moon-stars', preset: ['17:00', '19:00'] }
       ];
 
       var sectionsHtml = '';
@@ -4329,8 +4432,8 @@ function renderTimetable() {
     var wkExams = (STATE.classes || []).filter(isExamClass);
     if (wkExams.length > 0 && STATE.classViewMode === 'week') {
       weekBanner.classList.remove('hidden');
-      weekBanner.innerHTML = '<i class="fi fi-rr-flame"></i> <strong>สัปดาห์สอบ</strong> ' +
-        '<span>(' + escapeHtml(formatThaiWeekRange(STATE.classWeekStart)) + ' • ' + wkExams.length + ' วิชาที่สอบ — ' +
+      weekBanner.innerHTML = '<i class="fi fi-rr-flame"></i> <strong>' + t('สัปดาห์สอบ', 'Exam Week') + '</strong> ' +
+        '<span>(' + escapeHtml(formatThaiWeekRange(STATE.classWeekStart)) + ' • ' + wkExams.length + t(' วิชาที่สอบ — ', ' exams — ') +
         wkExams.map(function(e) { return escapeHtml(e.subject_code + ' ' + e.subject_name); }).join(', ') + ')</span>';
     } else {
       weekBanner.classList.add('hidden');
@@ -4359,7 +4462,7 @@ function renderTimetable() {
 
   var html = ['<div class="tt-header-cell"></div>'];
   for (var i = 0; i < totalHours; i++) {
-    html.push('<div class="tt-header-cell" style="grid-column: span 2;">' + pad2(CONFIG.GRID_START + i) + '.00</div>');
+    html.push('<div class="tt-header-cell" style="grid-column: span 2;">' + pad2(CONFIG.GRID_START + i) + ':00</div>');
   }
 
   CONFIG.CLASS_DAYS.forEach(function(day, idx) {
@@ -6116,7 +6219,7 @@ function renderStudyTimerUI() {
   var t = STATE.study.timer;
   var mins = Math.floor(t.remainingSec / 60);
   var secs = t.remainingSec % 60;
-  var clockStr = pad2(mins) + '.' + pad2(secs);
+  var clockStr = pad2(mins) + ':' + pad2(secs);
 
   var disp = $('studyTimerDisplay');
   if (disp) disp.textContent = clockStr;
@@ -7061,14 +7164,14 @@ function renderStudySubjectsGrid() {
 
       '<div class="ssc-main-metrics">' +
         '<div class="ssc-metric-box">' +
-          '<span class="ssc-metric-lbl">คะแนนสะสมสุทธิ</span>' +
+          '<span class="ssc-metric-lbl">' + t('คะแนนสะสมสุทธิ', 'Net Score') + '</span>' +
           '<div class="ssc-score-num">' + st.accumulatedWeightedPct.toFixed(1).replace(/\.0$/, '') + '<span class="ssc-score-max"> / ' + st.totalWeight.toFixed(0) + '%</span></div>' +
-          '<span style="font-size:11px;color:var(--text-muted);">ประกาศแล้ว ' + st.gradedWeight.toFixed(0) + '%</span>' +
+          '<span style="font-size:11px;color:var(--text-muted);">' + t('ประกาศแล้ว ', 'Graded ') + st.gradedWeight.toFixed(0) + '%</span>' +
         '</div>' +
         '<div class="ssc-metric-box" style="align-items:flex-end; text-align:right;">' +
-          '<span class="ssc-metric-lbl">เกรดปัจจุบัน</span>' +
+          '<span class="ssc-metric-lbl">' + t('เกรดปัจจุบัน', 'Current Grade') + '</span>' +
           '<div class="ssc-grade-badge ' + badgeClass + '">' + escapeHtml(currentLetter) + '</div>' +
-          '<span style="font-size:11px;color:var(--text-muted);margin-top:3px;">แต้ม ' + curPoint.toFixed(2) + '</span>' +
+          '<span style="font-size:11px;color:var(--text-muted);margin-top:3px;">' + t('แต้ม ', 'GP ') + curPoint.toFixed(2) + '</span>' +
         '</div>' +
       '</div>' +
 
@@ -7077,14 +7180,14 @@ function renderStudySubjectsGrid() {
           '<div class="ssc-progress-fill" style="width: ' + progressPct + '%; background:' + escapeHtml(accentColor) + ';"></div>' +
         '</div>' +
         '<div class="ssc-progress-labels">' +
-          '<span>ได้แล้ว ' + st.accumulatedWeightedPct.toFixed(1).replace(/\.0$/, '') + '%</span>' +
-          '<span>เหลืออีก ' + st.remainingWeight.toFixed(0) + '%</span>' +
+          '<span>' + t('ได้แล้ว ', 'Earned ') + st.accumulatedWeightedPct.toFixed(1).replace(/\.0$/, '') + '%</span>' +
+          '<span>' + t('เหลืออีก ', 'Remaining ') + st.remainingWeight.toFixed(0) + '%</span>' +
         '</div>' +
       '</div>' +
 
       '<div class="ssc-card-footer">' +
         passStatusHtml +
-        '<span class="ssc-open-btn">ดูรายละเอียด <i class="fi fi-rr-arrow-right"></i></span>' +
+        '<span class="ssc-open-btn">' + t('ดูรายละเอียด', 'View Details') + ' <i class="fi fi-rr-arrow-right"></i></span>' +
       '</div>' +
     '</div>';
   }).join('');

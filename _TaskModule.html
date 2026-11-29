@@ -3,39 +3,39 @@
 <!-- ── WEEKLY STATS ─────────────────────────────────── -->
 <div class="card section-gap">
   <div class="card-header">
-    <div class="card-title"><i class="fi fi-rr-chart-pie"></i> This week</div>
+    <div class="card-title"><i class="fi fi-rr-chart-pie"></i> <span data-th="สรุปสัปดาห์นี้" data-en="This Week">สรุปสัปดาห์นี้</span></div>
   </div>
   <div class="stats-grid" id="statsGrid">
     <div class="stat-card accent">
       <div class="stat-icon-wrap"><i class="fi fi-rr-hourglass-end"></i></div>
       <div class="stat-value" id="statRemaining">—</div>
-      <div class="stat-label">Remaining</div>
+      <div class="stat-label" data-th="คงเหลือ" data-en="Remaining">คงเหลือ</div>
       <div class="progress-section">
         <div class="progress-bar-wrap">
           <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
         </div>
-        <div class="progress-label" id="progressLabel">0% done</div>
+        <div class="progress-label" id="progressLabel">0%</div>
       </div>
     </div>
     <div class="stat-card primary">
       <div class="stat-icon-wrap"><i class="fi fi-rr-clipboard-list"></i></div>
       <div class="stat-value" id="statTotal">—</div>
-      <div class="stat-label">Total this week</div>
+      <div class="stat-label" data-th="ทั้งหมดสัปดาห์นี้" data-en="Total This Week">ทั้งหมดสัปดาห์นี้</div>
     </div>
     <div class="stat-card danger">
       <div class="stat-icon-wrap"><i class="fi fi-rr-flame"></i></div>
       <div class="stat-value" id="statUrgent">—</div>
-      <div class="stat-label">Urgent</div>
+      <div class="stat-label" data-th="ด่วนมาก" data-en="Urgent">ด่วนมาก</div>
     </div>
     <div class="stat-card warning">
       <div class="stat-icon-wrap"><i class="fi fi-rr-exclamation"></i></div>
       <div class="stat-value" id="statHigh">—</div>
-      <div class="stat-label">High</div>
+      <div class="stat-label" data-th="สำคัญ" data-en="High">สำคัญ</div>
     </div>
     <div class="stat-card success">
       <div class="stat-icon-wrap"><i class="fi fi-rr-checkbox"></i></div>
       <div class="stat-value" id="statDone">—</div>
-      <div class="stat-label">Done</div>
+      <div class="stat-label" data-th="เสร็จแล้ว" data-en="Done">เสร็จแล้ว</div>
     </div>
   </div>
 </div>
@@ -44,18 +44,18 @@
 <div class="card section-gap toolbar-card">
   <div class="toolbar-row">
     <div class="view-toggle" id="taskViewToggle">
-      <button class="active" onclick="setView('list')" id="viewList">List</button>
-      <button onclick="setView('day')" id="viewDay">Day</button>
-      <button onclick="setView('week')" id="viewWeek">Week</button>
-      <button onclick="setView('month')" id="viewMonth">Month</button>
+      <button class="active" onclick="setView('list')" id="viewList" data-th="รายการ" data-en="List">รายการ</button>
+      <button onclick="setView('day')" id="viewDay" data-th="วัน" data-en="Day">วัน</button>
+      <button onclick="setView('week')" id="viewWeek" data-th="สัปดาห์" data-en="Week">สัปดาห์</button>
+      <button onclick="setView('month')" id="viewMonth" data-th="เดือน" data-en="Month">เดือน</button>
     </div>
 
     <div class="toolbar-actions">
       <button class="btn btn-secondary" onclick="sortByPriority()" id="sortBtn">
-        <i class="fi fi-rr-sort-amount-up"></i> Sort by priority
+        <i class="fi fi-rr-sort-amount-up"></i> <span data-th="เรียงตามความสำคัญ" data-en="Sort by priority">เรียงตามความสำคัญ</span>
       </button>
       <button class="btn btn-primary" onclick="openAddTaskModal()" id="addTaskBtn">
-        <i class="fi fi-rr-plus"></i> New task
+        <i class="fi fi-rr-plus"></i> <span data-th="เพิ่มงานใหม่" data-en="New task">เพิ่มงานใหม่</span>
       </button>
     </div>
   </div>
@@ -63,20 +63,20 @@
   <div class="toolbar-row filter-row">
     <div class="search-box">
       <i class="fi fi-rr-search"></i>
-      <input type="search" class="form-input" id="taskSearch" placeholder="Search tasks..." oninput="onTaskFilterChange()" autocomplete="off" />
+      <input type="search" class="form-input" id="taskSearch" placeholder="ค้นหางาน..." data-ph-th="ค้นหางาน..." data-ph-en="Search tasks..." oninput="onTaskFilterChange()" autocomplete="off" />
     </div>
     <select class="form-select filter-select" id="filterPriority" onchange="onTaskFilterChange()" aria-label="Filter by priority">
-      <option value="all">All priorities</option>
-      <option value="urgent">Urgent</option>
-      <option value="high">High</option>
-      <option value="normal">Normal</option>
-      <option value="low">Low</option>
+      <option value="all" data-th="ทุกระดับความสำคัญ" data-en="All priorities">ทุกระดับความสำคัญ</option>
+      <option value="urgent" data-th="ด่วนมาก (Urgent)" data-en="Urgent">ด่วนมาก (Urgent)</option>
+      <option value="high" data-th="สำคัญ (High)" data-en="High">สำคัญ (High)</option>
+      <option value="normal" data-th="ปกติ (Normal)" data-en="Normal">ปกติ (Normal)</option>
+      <option value="low" data-th="ต่ำ (Low)" data-en="Low">ต่ำ (Low)</option>
     </select>
     <select class="form-select filter-select" id="filterStatus" onchange="onTaskFilterChange()" aria-label="Filter by status">
-      <option value="all">All statuses</option>
-      <option value="active">Active</option>
-      <option value="done">Done</option>
-      <option value="holiday">Holidays</option>
+      <option value="all" data-th="ทุกสถานะ" data-en="All statuses">ทุกสถานะ</option>
+      <option value="active" data-th="ยังไม่เสร็จ" data-en="Active">ยังไม่เสร็จ</option>
+      <option value="done" data-th="เสร็จแล้ว" data-en="Done">เสร็จแล้ว</option>
+      <option value="holiday" data-th="วันหยุด" data-en="Holidays">วันหยุด</option>
     </select>
   </div>
 </div>
@@ -85,9 +85,9 @@
 <div class="date-nav-row">
   <div class="date-range-label" id="dateRangeLabel"></div>
   <div class="week-nav" id="dateNav">
-    <button class="btn btn-secondary btn-icon" onclick="navigateDate(-1)" title="Previous"><i class="fi fi-rr-angle-small-left"></i></button>
-    <button class="btn btn-secondary" onclick="goToday()">Today</button>
-    <button class="btn btn-secondary btn-icon" onclick="navigateDate(1)" title="Next"><i class="fi fi-rr-angle-small-right"></i></button>
+    <button class="btn btn-secondary btn-icon" onclick="navigateDate(-1)" title="ก่อนหน้า"><i class="fi fi-rr-angle-small-left"></i></button>
+    <button class="btn btn-secondary" onclick="goToday()" data-th="วันนี้" data-en="Today">วันนี้</button>
+    <button class="btn btn-secondary btn-icon" onclick="navigateDate(1)" title="ถัดไป"><i class="fi fi-rr-angle-small-right"></i></button>
     <input type="date" class="date-input" id="datePicker" onchange="onDateChange()" />
   </div>
 </div>
@@ -101,7 +101,7 @@
 <div class="modal-overlay hidden" id="taskModal" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
   <div class="modal-content">
     <div class="modal-head">
-      <h2 class="card-title" id="taskModalTitle">New task</h2>
+      <h2 class="card-title" id="taskModalTitle" data-th="เพิ่มงานใหม่" data-en="New task">เพิ่มงานใหม่</h2>
       <button class="btn btn-secondary btn-icon" onclick="closeTaskModal()" aria-label="Close"><i class="fi fi-rr-cross-small"></i></button>
     </div>
 
@@ -110,62 +110,62 @@
       <input type="hidden" id="editEventDone" value="" />
 
       <div class="form-group">
-        <label class="form-label" for="taskTitle">Title *</label>
-        <input type="text" class="form-input" id="taskTitle" placeholder="What needs to be done?" maxlength="200" required />
+        <label class="form-label" for="taskTitle" data-th="ชื่องาน *" data-en="Title *">ชื่องาน *</label>
+        <input type="text" class="form-input" id="taskTitle" placeholder="ต้องทำอะไรบ้าง..." data-ph-th="ต้องทำอะไรบ้าง..." data-ph-en="What needs to be done?" maxlength="200" required />
       </div>
 
       <div class="form-grid-2">
         <div class="form-group">
-          <label class="form-label" for="taskStartDate">Start date *</label>
+          <label class="form-label" for="taskStartDate" data-th="วันเริ่ม *" data-en="Start date *">วันเริ่ม *</label>
           <input type="date" class="form-input" id="taskStartDate" required />
         </div>
         <div class="form-group">
-          <label class="form-label" for="taskEndDate">Due date *</label>
+          <label class="form-label" for="taskEndDate" data-th="วันครบกำหนด *" data-en="Due date *">วันครบกำหนด *</label>
           <input type="date" class="form-input" id="taskEndDate" required />
         </div>
       </div>
 
       <div class="form-grid-2">
         <div class="form-group">
-          <label class="form-label" for="taskStartTime">Start time</label>
+          <label class="form-label" for="taskStartTime" data-th="เวลาเริ่ม" data-en="Start time">เวลาเริ่ม</label>
           <input type="time" class="form-input" id="taskStartTime" value="09:00" />
         </div>
         <div class="form-group">
-          <label class="form-label" for="taskEndTime">End time</label>
+          <label class="form-label" for="taskEndTime" data-th="เวลาสิ้นสุด" data-en="End time">เวลาสิ้นสุด</label>
           <input type="time" class="form-input" id="taskEndTime" value="10:00" />
         </div>
       </div>
 
       <div class="form-group">
-        <label class="form-label">Priority</label>
+        <label class="form-label" data-th="ระดับความสำคัญ" data-en="Priority">ระดับความสำคัญ</label>
         <div class="priority-picker">
           <label class="priority-option p-urgent">
             <input type="radio" name="taskPriority" id="pUrgent" value="urgent" />
-            <span><i class="fi fi-rr-flame"></i> Urgent</span>
+            <span><i class="fi fi-rr-flame"></i> <span data-th="ด่วนมาก" data-en="Urgent">ด่วนมาก</span></span>
           </label>
           <label class="priority-option p-high">
             <input type="radio" name="taskPriority" id="pHigh" value="high" />
-            <span><i class="fi fi-rr-exclamation"></i> High</span>
+            <span><i class="fi fi-rr-exclamation"></i> <span data-th="สำคัญ" data-en="High">สำคัญ</span></span>
           </label>
           <label class="priority-option p-normal">
             <input type="radio" name="taskPriority" id="pNormal" value="normal" checked />
-            <span><i class="fi fi-rr-circle"></i> Normal</span>
+            <span><i class="fi fi-rr-circle"></i> <span data-th="ปกติ" data-en="Normal">ปกติ</span></span>
           </label>
           <label class="priority-option p-low">
             <input type="radio" name="taskPriority" id="pLow" value="low" />
-            <span><i class="fi fi-rr-circle"></i> Low</span>
+            <span><i class="fi fi-rr-circle"></i> <span data-th="ต่ำ" data-en="Low">ต่ำ</span></span>
           </label>
         </div>
       </div>
 
       <div class="form-group">
-        <label class="form-label" for="taskDesc">Description</label>
-        <textarea class="form-textarea" id="taskDesc" rows="3" placeholder="Additional details..."></textarea>
+        <label class="form-label" for="taskDesc" data-th="รายละเอียด" data-en="Description">รายละเอียด</label>
+        <textarea class="form-textarea" id="taskDesc" rows="3" placeholder="รายละเอียดเพิ่มเติม..." data-ph-th="รายละเอียดเพิ่มเติม..." data-ph-en="Additional details..."></textarea>
       </div>
 
       <div class="modal-actions">
-        <button type="button" class="btn btn-secondary" onclick="closeTaskModal()">Cancel</button>
-        <button type="submit" class="btn btn-primary" id="taskSubmitBtn"><i class="fi fi-rr-disk"></i> Save task</button>
+        <button type="button" class="btn btn-secondary" onclick="closeTaskModal()" data-th="ยกเลิก" data-en="Cancel">ยกเลิก</button>
+        <button type="submit" class="btn btn-primary" id="taskSubmitBtn"><i class="fi fi-rr-disk"></i> <span data-th="บันทึกงาน" data-en="Save task">บันทึกงาน</span></button>
       </div>
     </form>
   </div>
@@ -175,7 +175,7 @@
 <div class="modal-overlay hidden" id="dayTasksModal" onclick="if(event.target===this) closeDayTasksModal()">
   <div class="modal-content">
     <div class="modal-head">
-      <h2 class="card-title" id="dayTasksModalTitle">Tasks of the day</h2>
+      <h2 class="card-title" id="dayTasksModalTitle" data-th="งานประจำวัน" data-en="Tasks of the day">งานประจำวัน</h2>
       <div class="modal-head-actions">
         <button class="btn btn-primary btn-icon" title="New task" onclick="openAddTaskModalFromDay()">
           <i class="fi fi-rr-plus"></i>

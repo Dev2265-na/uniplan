@@ -215,7 +215,19 @@ h2 { font-size: 20px; letter-spacing: -0.01em; }
 }
 .menu-toggle:hover, .theme-btn:hover { background: var(--bg-card-hover); color: var(--text-primary); }
 .topbar-title { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; flex: 1; }
-.topbar-actions { display: flex; align-items: center; gap: 12px; }
+.topbar-actions { display: flex; align-items: center; gap: 10px; }
+.lang-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 11px !important;
+  font-size: 12px !important;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.lang-toggle-btn i { font-size: 15px; }
 
 /* Sync indicator */
 .sync-indicator {
@@ -2740,6 +2752,108 @@ html.modal-open, body.modal-open {
   flex-shrink: 0;
 }
 [data-theme="light"] .dm-count-pill {
+  color: var(--accent);
+}
+
+/* ── LIGHT MODE POLISH (HIGH CONTRAST ACROSS ALL 5 MODULES) ── */
+[data-theme="light"] .sidebar {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(15, 23, 42, 0.10);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+}
+[data-theme="light"] .card,
+[data-theme="light"] .stat-card,
+[data-theme="light"] .task-item,
+[data-theme="light"] .kanban-day-col,
+[data-theme="light"] .month-grid,
+[data-theme="light"] .cm-calendar-card,
+[data-theme="light"] .timetable-grid,
+[data-theme="light"] .duty-grid {
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(15, 23, 42, 0.10);
+}
+[data-theme="light"] .glance-card {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(15, 23, 42, 0.09);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+[data-theme="light"] .glance-item {
+  background: #f8fafc;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  border-left: 3px solid var(--accent);
+}
+[data-theme="light"] .exam-panel-hero {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.08), rgba(249, 115, 22, 0.06), rgba(99, 102, 241, 0.08));
+  border-color: rgba(220, 38, 38, 0.28);
+}
+[data-theme="light"] .exam-panel-hero.urg-week {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.10), rgba(99, 102, 241, 0.07));
+  border-color: rgba(217, 119, 6, 0.30);
+}
+[data-theme="light"] .exam-panel-hero.urg-later {
+  background: linear-gradient(135deg, rgba(79, 70, 229, 0.08), rgba(6, 182, 212, 0.06));
+  border-color: rgba(79, 70, 229, 0.25);
+}
+[data-theme="light"] .eph-next-lbl { color: #b45309; }
+[data-theme="light"] .eph-count-badge {
+  background: #ffffff;
+  color: #334155;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+[data-theme="light"] .eph-cd-sep { color: #64748b; }
+[data-theme="light"] .cm-weekdays,
+[data-theme="light"] .month-day-headers,
+[data-theme="light"] .tt-header-cell,
+[data-theme="light"] .tt-day-label,
+[data-theme="light"] .duty-head,
+[data-theme="light"] .duty-slot-label {
+  background: #f1f5f9;
+  color: #334155;
+}
+[data-theme="light"] .cm-cell {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(15, 23, 42, 0.09);
+}
+[data-theme="light"] .cm-cell:hover { background: #f1f5f9; }
+[data-theme="light"] .cm-cell.is-today { background: rgba(79, 70, 229, 0.10); }
+[data-theme="light"] .cm-cell.other-month { background: rgba(241, 245, 249, 0.65); opacity: 0.78; }
+[data-theme="light"] .period-filter-pill {
+  background: #ffffff;
+  color: #334155;
+  border-color: rgba(15, 23, 42, 0.14);
+}
+[data-theme="light"] .period-filter-pill.active { color: #ffffff; }
+[data-theme="light"] .class-day-card,
+[data-theme="light"] .manage-subj-row {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.10);
+}
+[data-theme="light"] .class-day-card:hover { background: #f1f5f9; }
+[data-theme="light"] .matrix-subject-block {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.10);
+}
+[data-theme="light"] .matrix-table thead th,
+[data-theme="light"] .matrix-row-label,
+[data-theme="light"] .matrix-grade-cell {
+  background: #f8fafc;
+}
+[data-theme="light"] .timer-status-badge.running {
+  background: rgba(5, 150, 105, 0.12);
+  color: #059669;
+  border-color: rgba(5, 150, 105, 0.35);
+}
+[data-theme="light"] .ecm-period.morning   { color: #b45309; }
+[data-theme="light"] .ecm-period.afternoon { color: #0369a1; }
+[data-theme="light"] .ecm-period.evening   { color: #6d28d9; }
+[data-theme="light"] .topbar-actions .theme-btn {
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(15, 23, 42, 0.10);
+  color: #1e293b;
+}
+[data-theme="light"] .topbar-actions .theme-btn:hover {
+  background: #ffffff;
+  border-color: var(--accent);
   color: var(--accent);
 }
 
