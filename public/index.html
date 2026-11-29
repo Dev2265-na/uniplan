@@ -8544,8 +8544,8 @@ function renderClassMonthView() {
     html += '<div class="cm-week-block' + (wkExamCount > 0 ? ' is-exam-week' : '') + '">';
     if (wkExamCount > 0) {
       html += '<div class="cm-exam-week-banner">' +
-        '<i class="fi fi-rr-flame"></i> <strong>สัปดาห์สอบ</strong> ' +
-        '<span>(' + escapeHtml(formatThaiWeekRange(wkMon)) + ' • ' + wkExamCount + ' วิชาที่สอบ)</span>' +
+        '<i class="fi fi-rr-flame"></i> <strong>' + escapeHtml(t('สัปดาห์สอบ', 'Exam Week')) + '</strong> ' +
+        '<span>(' + escapeHtml(formatThaiWeekRange(wkMon)) + ' • ' + wkExamCount + ' ' + escapeHtml(t('วิชาที่สอบ', wkExamCount === 1 ? 'exam' : 'exams')) + ')</span>' +
       '</div>';
     }
     html += '<div class="cm-week-row">';
@@ -8576,7 +8576,7 @@ function renderClassMonthView() {
 
       html += '<div class="cm-cell-head">' +
         '<span class="cm-day-num' + (isToday ? ' today' : '') + (dayInfo.dow >= 5 ? ' weekend' : '') + '">' + escapeHtml(dayNumLabel) + '</span>' +
-        (hasExam ? '<span class="cm-exam-tag"><i class="fi fi-rr-flame"></i> สอบ</span>' : '') +
+        (hasExam ? '<span class="cm-exam-tag"><i class="fi fi-rr-flame"></i> ' + escapeHtml(t('สอบ', 'Exam')) + '</span>' : '') +
       '</div>';
 
       if (visibleClasses.length > 0) {
