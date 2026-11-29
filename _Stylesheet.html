@@ -631,6 +631,7 @@ select option, select optgroup,
   padding: 5px 12px;
   border-radius: 999px;
 }
+[data-theme="light"] .overview-badge { color: var(--accent); }
 .overview-date {
   font-size: 13px;
   font-weight: 600;
@@ -2690,12 +2691,13 @@ html.modal-open, body.modal-open {
     justify-content: center; align-items: center;
   }
   .sidebar-logo, .sidebar-user { display: none; }
-  .sidebar-nav { padding: 0; flex-direction: row; width: 100%; justify-content: space-around; }
-  .nav-btn { flex-direction: column; gap: 3px; padding: 8px; width: 78px; justify-content: center; border-radius: 20px; }
-  .nav-label { font-size: 10px; font-weight: 700; }
+  .sidebar-nav { padding: 0; flex-direction: row; width: 100%; justify-content: space-between; gap: 2px; }
+  .sidebar-nav li { flex: 1; min-width: 0; display: flex; justify-content: center; }
+  .nav-btn { flex-direction: column; gap: 3px; padding: 6px 2px; width: 100%; max-width: 72px; min-width: 0; justify-content: center; border-radius: 18px; }
+  .nav-label { font-size: 10px; font-weight: 700; white-space: nowrap; }
   .nav-btn:hover { transform: none; background: transparent; }
   .nav-btn.active { background: transparent; box-shadow: none; }
-  .nav-btn.active .nav-icon { background: var(--accent-light); padding: 4px 16px; border-radius: 16px; }
+  .nav-btn.active .nav-icon { background: var(--accent-light); padding: 4px 12px; border-radius: 14px; }
 
   .main-content { margin-left: 12px; margin-right: 12px; margin-bottom: 96px; padding-bottom: 0; }
   .topbar { padding: 12px 4px; }

@@ -40,7 +40,13 @@
   </div>
   <ul class="sidebar-nav">
     <li>
-      <button class="nav-btn active" id="navTask" onclick="switchModule('task')">
+      <button class="nav-btn active" id="navHome" onclick="switchModule('home')">
+        <span class="nav-icon"><i class="fi fi-rr-home"></i></span>
+        <span class="nav-label">Home</span>
+      </button>
+    </li>
+    <li>
+      <button class="nav-btn" id="navTask" onclick="switchModule('task')">
         <span class="nav-icon"><i class="fi fi-rr-list-check"></i></span>
         <span class="nav-label">Tasks</span>
       </button>
@@ -76,7 +82,7 @@
   <!-- TOP BAR -->
   <div class="topbar">
     <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle menu"><i class="fi fi-rr-menu-burger"></i></button>
-    <div class="topbar-title" id="topbarTitle">Tasks</div>
+    <div class="topbar-title" id="topbarTitle">Home</div>
     <div class="topbar-actions">
       <button class="topbar-timer-pill hidden" id="topbarTimerPill" onclick="switchModule('study')" title="Open Study & OSCE Timer">
         <i class="fi fi-rr-stopwatch"></i>
@@ -102,64 +108,63 @@
     <span id="pullRefreshText">ดึงลงเพื่อรีเฟรชข้อมูล (Pull down to refresh)...</span>
   </div>
 
-  <!-- ── OVERVIEW HUB: TODAY AT A GLANCE & EXAM COUNTDOWN ── -->
-  <section class="overview-hub card section-gap" id="overviewHub">
-    <div class="overview-header">
-      <div class="overview-title-group">
-        <span class="overview-badge"><i class="fi fi-rr-sparkles"></i> Today at a glance</span>
-        <span class="overview-date" id="overviewTodayDate"></span>
+  <!-- ── MODULE 0: HOME (TODAY AT A GLANCE & EXAM COUNTDOWN) ── -->
+  <div class="module-view" id="moduleHome">
+    <section class="overview-hub card section-gap" id="overviewHub">
+      <div class="overview-header">
+        <div class="overview-title-group">
+          <span class="overview-badge"><i class="fi fi-rr-sparkles"></i> Today at a glance</span>
+          <span class="overview-date" id="overviewTodayDate"></span>
+        </div>
+        <div class="overview-header-right">
+          <button type="button" class="exam-quick-pill hidden" id="examHeaderPill" onclick="toggleExamPanel()" title="แสดง/ซ่อนตารางสัปดาห์สอบและนับถอยหลัง">
+            <i class="fi fi-rr-flame"></i>
+            <span id="examHeaderPillText">สัปดาห์สอบ</span>
+            <i class="fi fi-rr-angle-small-down" id="examHeaderPillArrow"></i>
+          </button>
+        </div>
       </div>
-      <div class="overview-header-right">
-        <button type="button" class="exam-quick-pill hidden" id="examHeaderPill" onclick="toggleExamPanel()" title="แสดง/ซ่อนตารางสัปดาห์สอบและนับถอยหลัง">
-          <i class="fi fi-rr-flame"></i>
-          <span id="examHeaderPillText">สัปดาห์สอบ</span>
-          <i class="fi fi-rr-angle-small-down" id="examHeaderPillArrow"></i>
-        </button>
-        <button class="btn btn-secondary btn-icon btn-sm" id="overviewToggleBtn" onclick="toggleOverviewHub()" title="Collapse / Expand overview" aria-label="Toggle overview">
-          <i class="fi fi-rr-angle-small-up"></i>
-        </button>
-      </div>
-    </div>
 
-    <!-- Dedicated Exam Week & Live Countdown Panel -->
-    <div class="exam-panel hidden" id="examCountdownPanel"></div>
+      <!-- Dedicated Exam Week & Live Countdown Panel -->
+      <div class="exam-panel hidden" id="examCountdownPanel"></div>
 
-    <div class="overview-body" id="overviewBody">
-      <div class="glance-card" onclick="switchModule('class')" title="Go to Class schedule">
-        <div class="glance-card-head">
-          <span class="glance-icon glance-icon-class"><i class="fi fi-rr-graduation-cap"></i></span>
-          <span class="glance-label">Today's Classes</span>
-          <span class="glance-count" id="glanceClassCount">0</span>
+      <div class="overview-body" id="overviewBody">
+        <div class="glance-card" onclick="switchModule('class')" title="Go to Class schedule">
+          <div class="glance-card-head">
+            <span class="glance-icon glance-icon-class"><i class="fi fi-rr-graduation-cap"></i></span>
+            <span class="glance-label">Today's Classes</span>
+            <span class="glance-count" id="glanceClassCount">0</span>
+          </div>
+          <div class="glance-list" id="glanceClassList">
+            <div class="glance-empty">Loading classes...</div>
+          </div>
         </div>
-        <div class="glance-list" id="glanceClassList">
-          <div class="glance-empty">Loading classes...</div>
+        <div class="glance-card" onclick="switchModule('duty')" title="Go to Duty rota">
+          <div class="glance-card-head">
+            <span class="glance-icon glance-icon-duty"><i class="fi fi-rr-shield-check"></i></span>
+            <span class="glance-label">Today's Duty</span>
+            <span class="glance-count" id="glanceDutyCount">0</span>
+          </div>
+          <div class="glance-list" id="glanceDutyList">
+            <div class="glance-empty">Loading duty rota...</div>
+          </div>
+        </div>
+        <div class="glance-card" onclick="switchModule('task')" title="Go to Tasks">
+          <div class="glance-card-head">
+            <span class="glance-icon glance-icon-task"><i class="fi fi-rr-list-check"></i></span>
+            <span class="glance-label">Today's Tasks</span>
+            <span class="glance-count" id="glanceTaskCount">0</span>
+          </div>
+          <div class="glance-list" id="glanceTaskList">
+            <div class="glance-empty">Loading tasks...</div>
+          </div>
         </div>
       </div>
-      <div class="glance-card" onclick="switchModule('duty')" title="Go to Duty rota">
-        <div class="glance-card-head">
-          <span class="glance-icon glance-icon-duty"><i class="fi fi-rr-shield-check"></i></span>
-          <span class="glance-label">Today's Duty</span>
-          <span class="glance-count" id="glanceDutyCount">0</span>
-        </div>
-        <div class="glance-list" id="glanceDutyList">
-          <div class="glance-empty">Loading duty rota...</div>
-        </div>
-      </div>
-      <div class="glance-card" onclick="switchModule('task')" title="Go to Tasks">
-        <div class="glance-card-head">
-          <span class="glance-icon glance-icon-task"><i class="fi fi-rr-list-check"></i></span>
-          <span class="glance-label">Today's Tasks</span>
-          <span class="glance-count" id="glanceTaskCount">0</span>
-        </div>
-        <div class="glance-list" id="glanceTaskList">
-          <div class="glance-empty">Loading tasks...</div>
-        </div>
-      </div>
-    </div>
-  </section>
+    </section>
+  </div>
 
   <!-- ── MODULE 1: TASKS ────────────────────────────── -->
-  <div class="module-view" id="moduleTask">
+  <div class="module-view hidden" id="moduleTask">
     <?!= include('_TaskModule'); ?>
   </div>
 

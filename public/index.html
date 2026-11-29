@@ -654,6 +654,7 @@ select option, select optgroup,
   padding: 5px 12px;
   border-radius: 999px;
 }
+[data-theme="light"] .overview-badge { color: var(--accent); }
 .overview-date {
   font-size: 13px;
   font-weight: 600;
@@ -2713,12 +2714,13 @@ html.modal-open, body.modal-open {
     justify-content: center; align-items: center;
   }
   .sidebar-logo, .sidebar-user { display: none; }
-  .sidebar-nav { padding: 0; flex-direction: row; width: 100%; justify-content: space-around; }
-  .nav-btn { flex-direction: column; gap: 3px; padding: 8px; width: 78px; justify-content: center; border-radius: 20px; }
-  .nav-label { font-size: 10px; font-weight: 700; }
+  .sidebar-nav { padding: 0; flex-direction: row; width: 100%; justify-content: space-between; gap: 2px; }
+  .sidebar-nav li { flex: 1; min-width: 0; display: flex; justify-content: center; }
+  .nav-btn { flex-direction: column; gap: 3px; padding: 6px 2px; width: 100%; max-width: 72px; min-width: 0; justify-content: center; border-radius: 18px; }
+  .nav-label { font-size: 10px; font-weight: 700; white-space: nowrap; }
   .nav-btn:hover { transform: none; background: transparent; }
   .nav-btn.active { background: transparent; box-shadow: none; }
-  .nav-btn.active .nav-icon { background: var(--accent-light); padding: 4px 16px; border-radius: 16px; }
+  .nav-btn.active .nav-icon { background: var(--accent-light); padding: 4px 12px; border-radius: 14px; }
 
   .main-content { margin-left: 12px; margin-right: 12px; margin-bottom: 96px; padding-bottom: 0; }
   .topbar { padding: 12px 4px; }
@@ -2979,7 +2981,13 @@ html.modal-open, body.modal-open {
   </div>
   <ul class="sidebar-nav">
     <li>
-      <button class="nav-btn active" id="navTask" onclick="switchModule('task')">
+      <button class="nav-btn active" id="navHome" onclick="switchModule('home')">
+        <span class="nav-icon"><i class="fi fi-rr-home"></i></span>
+        <span class="nav-label">Home</span>
+      </button>
+    </li>
+    <li>
+      <button class="nav-btn" id="navTask" onclick="switchModule('task')">
         <span class="nav-icon"><i class="fi fi-rr-list-check"></i></span>
         <span class="nav-label">Tasks</span>
       </button>
@@ -3015,7 +3023,7 @@ html.modal-open, body.modal-open {
   <!-- TOP BAR -->
   <div class="topbar">
     <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle menu"><i class="fi fi-rr-menu-burger"></i></button>
-    <div class="topbar-title" id="topbarTitle">Tasks</div>
+    <div class="topbar-title" id="topbarTitle">Home</div>
     <div class="topbar-actions">
       <button class="topbar-timer-pill hidden" id="topbarTimerPill" onclick="switchModule('study')" title="Open Study & OSCE Timer">
         <i class="fi fi-rr-stopwatch"></i>
@@ -3041,64 +3049,63 @@ html.modal-open, body.modal-open {
     <span id="pullRefreshText">ดึงลงเพื่อรีเฟรชข้อมูล (Pull down to refresh)...</span>
   </div>
 
-  <!-- ── OVERVIEW HUB: TODAY AT A GLANCE & EXAM COUNTDOWN ── -->
-  <section class="overview-hub card section-gap" id="overviewHub">
-    <div class="overview-header">
-      <div class="overview-title-group">
-        <span class="overview-badge"><i class="fi fi-rr-sparkles"></i> Today at a glance</span>
-        <span class="overview-date" id="overviewTodayDate"></span>
+  <!-- ── MODULE 0: HOME (TODAY AT A GLANCE & EXAM COUNTDOWN) ── -->
+  <div class="module-view" id="moduleHome">
+    <section class="overview-hub card section-gap" id="overviewHub">
+      <div class="overview-header">
+        <div class="overview-title-group">
+          <span class="overview-badge"><i class="fi fi-rr-sparkles"></i> Today at a glance</span>
+          <span class="overview-date" id="overviewTodayDate"></span>
+        </div>
+        <div class="overview-header-right">
+          <button type="button" class="exam-quick-pill hidden" id="examHeaderPill" onclick="toggleExamPanel()" title="แสดง/ซ่อนตารางสัปดาห์สอบและนับถอยหลัง">
+            <i class="fi fi-rr-flame"></i>
+            <span id="examHeaderPillText">สัปดาห์สอบ</span>
+            <i class="fi fi-rr-angle-small-down" id="examHeaderPillArrow"></i>
+          </button>
+        </div>
       </div>
-      <div class="overview-header-right">
-        <button type="button" class="exam-quick-pill hidden" id="examHeaderPill" onclick="toggleExamPanel()" title="แสดง/ซ่อนตารางสัปดาห์สอบและนับถอยหลัง">
-          <i class="fi fi-rr-flame"></i>
-          <span id="examHeaderPillText">สัปดาห์สอบ</span>
-          <i class="fi fi-rr-angle-small-down" id="examHeaderPillArrow"></i>
-        </button>
-        <button class="btn btn-secondary btn-icon btn-sm" id="overviewToggleBtn" onclick="toggleOverviewHub()" title="Collapse / Expand overview" aria-label="Toggle overview">
-          <i class="fi fi-rr-angle-small-up"></i>
-        </button>
-      </div>
-    </div>
 
-    <!-- Dedicated Exam Week & Live Countdown Panel -->
-    <div class="exam-panel hidden" id="examCountdownPanel"></div>
+      <!-- Dedicated Exam Week & Live Countdown Panel -->
+      <div class="exam-panel hidden" id="examCountdownPanel"></div>
 
-    <div class="overview-body" id="overviewBody">
-      <div class="glance-card" onclick="switchModule('class')" title="Go to Class schedule">
-        <div class="glance-card-head">
-          <span class="glance-icon glance-icon-class"><i class="fi fi-rr-graduation-cap"></i></span>
-          <span class="glance-label">Today's Classes</span>
-          <span class="glance-count" id="glanceClassCount">0</span>
+      <div class="overview-body" id="overviewBody">
+        <div class="glance-card" onclick="switchModule('class')" title="Go to Class schedule">
+          <div class="glance-card-head">
+            <span class="glance-icon glance-icon-class"><i class="fi fi-rr-graduation-cap"></i></span>
+            <span class="glance-label">Today's Classes</span>
+            <span class="glance-count" id="glanceClassCount">0</span>
+          </div>
+          <div class="glance-list" id="glanceClassList">
+            <div class="glance-empty">Loading classes...</div>
+          </div>
         </div>
-        <div class="glance-list" id="glanceClassList">
-          <div class="glance-empty">Loading classes...</div>
+        <div class="glance-card" onclick="switchModule('duty')" title="Go to Duty rota">
+          <div class="glance-card-head">
+            <span class="glance-icon glance-icon-duty"><i class="fi fi-rr-shield-check"></i></span>
+            <span class="glance-label">Today's Duty</span>
+            <span class="glance-count" id="glanceDutyCount">0</span>
+          </div>
+          <div class="glance-list" id="glanceDutyList">
+            <div class="glance-empty">Loading duty rota...</div>
+          </div>
+        </div>
+        <div class="glance-card" onclick="switchModule('task')" title="Go to Tasks">
+          <div class="glance-card-head">
+            <span class="glance-icon glance-icon-task"><i class="fi fi-rr-list-check"></i></span>
+            <span class="glance-label">Today's Tasks</span>
+            <span class="glance-count" id="glanceTaskCount">0</span>
+          </div>
+          <div class="glance-list" id="glanceTaskList">
+            <div class="glance-empty">Loading tasks...</div>
+          </div>
         </div>
       </div>
-      <div class="glance-card" onclick="switchModule('duty')" title="Go to Duty rota">
-        <div class="glance-card-head">
-          <span class="glance-icon glance-icon-duty"><i class="fi fi-rr-shield-check"></i></span>
-          <span class="glance-label">Today's Duty</span>
-          <span class="glance-count" id="glanceDutyCount">0</span>
-        </div>
-        <div class="glance-list" id="glanceDutyList">
-          <div class="glance-empty">Loading duty rota...</div>
-        </div>
-      </div>
-      <div class="glance-card" onclick="switchModule('task')" title="Go to Tasks">
-        <div class="glance-card-head">
-          <span class="glance-icon glance-icon-task"><i class="fi fi-rr-list-check"></i></span>
-          <span class="glance-label">Today's Tasks</span>
-          <span class="glance-count" id="glanceTaskCount">0</span>
-        </div>
-        <div class="glance-list" id="glanceTaskList">
-          <div class="glance-empty">Loading tasks...</div>
-        </div>
-      </div>
-    </div>
-  </section>
+    </section>
+  </div>
 
   <!-- ── MODULE 1: TASKS ────────────────────────────── -->
-  <div class="module-view" id="moduleTask">
+  <div class="module-view hidden" id="moduleTask">
     <!-- _TaskModule.html — Module 1: Tasks (Google Calendar) -->
 
 <!-- ── WEEKLY STATS ─────────────────────────────────── -->
@@ -4272,7 +4279,7 @@ var CONFIG = {
 
 // ── STATE ─────────────────────────────────────────────────
 var STATE = {
-  currentModule: 'task',
+  currentModule: 'home',
 
   // Tasks
   currentDate: new Date(),
@@ -4365,7 +4372,7 @@ function initApp() {
   initClassEvents();
   setDatePickerToday();
   requestNotificationPermission();
-  switchModule('task');
+  switchModule('home');
 }
 
 function refreshAppOnDevice() {
@@ -4773,18 +4780,30 @@ function toggleSidebar() {
   }
 }
 
-// ── Overview Hub: Today at a Glance & Exam Countdown ──────
+// ── Overview Hub: Home — Today at a Glance & Exam Countdown ──
 function initOverviewHub(forceFetch) {
   var hub = $('overviewHub');
-  var btn = $('overviewToggleBtn');
   if (hub) {
-    var collapsed = localStorage.getItem('overview_collapsed') === 'true';
-    hub.classList.toggle('collapsed', collapsed);
-    if (btn) {
-      btn.innerHTML = collapsed ? '<i class="fi fi-rr-angle-small-down"></i>' : '<i class="fi fi-rr-angle-small-up"></i>';
-    }
+    hub.classList.remove('collapsed');
   }
   renderOverviewHub();
+  if (!forceFetch && STATE._overviewPrefetched) return;
+  STATE._overviewPrefetched = true;
+
+  // Background prefetch of Tasks so Home "Today's Tasks" is populated immediately on launch
+  if ((!STATE.tasksKey || forceFetch) && !(forceFetch && STATE.currentModule === 'task')) {
+    var range = getTaskRange();
+    var key = STATE.viewMode + '|' + formatDateISO(range.start) + '|' + formatDateISO(range.end);
+    var token = ++STATE.taskReq;
+    runServer('getTasksByDateRange', [range.start.toISOString(), range.end.toISOString()], function(res) {
+      if (token !== STATE.taskReq) return;
+      if (res && res.success) {
+        STATE.tasks = res.data || [];
+        STATE.tasksKey = key;
+        renderOverviewHub();
+      }
+    }, function() {});
+  }
 
   // Background prefetch of Classes & Duty so Today at a glance is always populated
   if (!STATE.classesLoaded || forceFetch) {
@@ -5321,7 +5340,9 @@ function renderOverviewHub() {
   var clsListEl = $('glanceClassList');
   if (clsCountEl) clsCountEl.textContent = todayClasses.length;
   if (clsListEl) {
-    if (todayClasses.length === 0) {
+    if (!STATE.classesLoaded && allCls.length === 0) {
+      clsListEl.innerHTML = '<div class="glance-empty">Loading classes...</div>';
+    } else if (todayClasses.length === 0) {
       clsListEl.innerHTML = '<div class="glance-empty">No classes scheduled today</div>';
     } else {
       clsListEl.innerHTML = todayClasses.map(function(c) {
@@ -5357,7 +5378,9 @@ function renderOverviewHub() {
   var dutyListEl = $('glanceDutyList');
   if (dutyCountEl) dutyCountEl.textContent = todayDuties.length;
   if (dutyListEl) {
-    if (todayDuties.length === 0) {
+    if (!STATE.duty.loaded && allDuty.length === 0) {
+      dutyListEl.innerHTML = '<div class="glance-empty">Loading duty rota...</div>';
+    } else if (todayDuties.length === 0) {
       dutyListEl.innerHTML = '<div class="glance-empty">No duty shifts today</div>';
     } else {
       dutyListEl.innerHTML = todayDuties.map(function(a) {
@@ -5388,7 +5411,9 @@ function renderOverviewHub() {
   var taskListEl = $('glanceTaskList');
   if (taskCountEl) taskCountEl.textContent = displayTasks.length;
   if (taskListEl) {
-    if (displayTasks.length === 0) {
+    if (!STATE.tasksKey && (STATE.tasks || []).length === 0) {
+      taskListEl.innerHTML = '<div class="glance-empty">Loading tasks...</div>';
+    } else if (displayTasks.length === 0) {
       taskListEl.innerHTML = '<div class="glance-empty">No active tasks for today</div>';
     } else {
       taskListEl.innerHTML = displayTasks.slice(0, 4).map(function(t) {
@@ -5413,7 +5438,7 @@ function renderOverviewHub() {
 // ── Module switching ──────────────────────────────────────
 function switchModule(mod) {
   STATE.currentModule = mod;
-  ['task', 'duty', 'class', 'study'].forEach(function(m) {
+  ['home', 'task', 'duty', 'class', 'study'].forEach(function(m) {
     var cap = m.charAt(0).toUpperCase() + m.slice(1);
     var modEl = $('module' + cap);
     var navEl = $('nav' + cap);
@@ -5421,13 +5446,17 @@ function switchModule(mod) {
     if (navEl) navEl.classList.toggle('active', mod === m);
   });
 
-  var titles = { task: 'Tasks', duty: 'Duty', 'class': 'Classes', study: 'Study Hub' };
+  var titles = { home: 'Home', task: 'Tasks', duty: 'Duty', 'class': 'Classes', study: 'Study Hub' };
   $('topbarTitle').textContent = titles[mod] || '';
 
   clearSelections();
   refreshSyncIndicator();
 
-  if (mod === 'task') loadTaskModule();
+  if (mod === 'home') {
+    renderOverviewHub();
+    if (!STATE.tasksKey || !STATE.classesLoaded || !STATE.duty.loaded) initOverviewHub();
+  }
+  else if (mod === 'task') loadTaskModule();
   else if (mod === 'duty') loadDutyModule();
   else if (mod === 'class') loadClassModule();
   else if (mod === 'study') loadStudyModule();
@@ -5438,7 +5467,7 @@ function refreshSyncIndicator(forceState, forceText) {
   var ind = $('syncIndicator');
   if (!ind) return;
   var mod = STATE.currentModule;
-  if (mod === 'task' || mod === 'study') { ind.style.display = 'none'; return; }
+  if (mod === 'home' || mod === 'task' || mod === 'study') { ind.style.display = 'none'; return; }
   ind.style.display = 'flex';
 
   var dirty = mod === 'duty' ? STATE.duty.dirty : STATE.classDirty;

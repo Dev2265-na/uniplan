@@ -31,7 +31,7 @@ var CONFIG = {
 
 // ── STATE ─────────────────────────────────────────────────
 var STATE = {
-  currentModule: 'task',
+  currentModule: 'home',
 
   // Tasks
   currentDate: new Date(),
@@ -124,7 +124,7 @@ function initApp() {
   initClassEvents();
   setDatePickerToday();
   requestNotificationPermission();
-  switchModule('task');
+  switchModule('home');
 }
 
 function refreshAppOnDevice() {
@@ -532,18 +532,30 @@ function toggleSidebar() {
   }
 }
 
-// ── Overview Hub: Today at a Glance & Exam Countdown ──────
+// ── Overview Hub: Home — Today at a Glance & Exam Countdown ──
 function initOverviewHub(forceFetch) {
   var hub = $('overviewHub');
-  var btn = $('overviewToggleBtn');
   if (hub) {
-    var collapsed = localStorage.getItem('overview_collapsed') === 'true';
-    hub.classList.toggle('collapsed', collapsed);
-    if (btn) {
-      btn.innerHTML = collapsed ? '<i class="fi fi-rr-angle-small-down"></i>' : '<i class="fi fi-rr-angle-small-up"></i>';
-    }
+    hub.classList.remove('collapsed');
   }
   renderOverviewHub();
+  if (!forceFetch && STATE._overviewPrefetched) return;
+  STATE._overviewPrefetched = true;
+
+  // Background prefetch of Tasks so Home "Today's Tasks" is populated immediately on launch
+  if ((!STATE.tasksKey || forceFetch) && !(forceFetch && STATE.currentModule === 'task')) {
+    var range = getTaskRange();
+    var key = STATE.viewMode + '|' + formatDateISO(range.start) + '|' + formatDateISO(range.end);
+    var token = ++STATE.taskReq;
+    runServer('getTasksByDateRange', [range.start.toISOString(), range.end.toISOString()], function(res) {
+      if (token !== STATE.taskReq) return;
+      if (res && res.success) {
+        STATE.tasks = res.data || [];
+        STATE.tasksKey = key;
+        renderOverviewHub();
+      }
+    }, function() {});
+  }
 
   // Background prefetch of Classes & Duty so Today at a glance is always populated
   if (!STATE.classesLoaded || forceFetch) {
@@ -1080,7 +1092,9 @@ function renderOverviewHub() {
   var clsListEl = $('glanceClassList');
   if (clsCountEl) clsCountEl.textContent = todayClasses.length;
   if (clsListEl) {
-    if (todayClasses.length === 0) {
+    if (!STATE.classesLoaded && allCls.length === 0) {
+      clsListEl.innerHTML = '<div class="glance-empty">Loading classes...</div>';
+    } else if (todayClasses.length === 0) {
       clsListEl.innerHTML = '<div class="glance-empty">No classes scheduled today</div>';
     } else {
       clsListEl.innerHTML = todayClasses.map(function(c) {
@@ -1116,7 +1130,9 @@ function renderOverviewHub() {
   var dutyListEl = $('glanceDutyList');
   if (dutyCountEl) dutyCountEl.textContent = todayDuties.length;
   if (dutyListEl) {
-    if (todayDuties.length === 0) {
+    if (!STATE.duty.loaded && allDuty.length === 0) {
+      dutyListEl.innerHTML = '<div class="glance-empty">Loading duty rota...</div>';
+    } else if (todayDuties.length === 0) {
       dutyListEl.innerHTML = '<div class="glance-empty">No duty shifts today</div>';
     } else {
       dutyListEl.innerHTML = todayDuties.map(function(a) {
@@ -1147,7 +1163,9 @@ function renderOverviewHub() {
   var taskListEl = $('glanceTaskList');
   if (taskCountEl) taskCountEl.textContent = displayTasks.length;
   if (taskListEl) {
-    if (displayTasks.length === 0) {
+    if (!STATE.tasksKey && (STATE.tasks || []).length === 0) {
+      taskListEl.innerHTML = '<div class="glance-empty">Loading tasks...</div>';
+    } else if (displayTasks.length === 0) {
       taskListEl.innerHTML = '<div class="glance-empty">No active tasks for today</div>';
     } else {
       taskListEl.innerHTML = displayTasks.slice(0, 4).map(function(t) {
@@ -1172,7 +1190,7 @@ function renderOverviewHub() {
 // ── Module switching ──────────────────────────────────────
 function switchModule(mod) {
   STATE.currentModule = mod;
-  ['task', 'duty', 'class', 'study'].forEach(function(m) {
+  ['home', 'task', 'duty', 'class', 'study'].forEach(function(m) {
     var cap = m.charAt(0).toUpperCase() + m.slice(1);
     var modEl = $('module' + cap);
     var navEl = $('nav' + cap);
@@ -1180,13 +1198,17 @@ function switchModule(mod) {
     if (navEl) navEl.classList.toggle('active', mod === m);
   });
 
-  var titles = { task: 'Tasks', duty: 'Duty', 'class': 'Classes', study: 'Study Hub' };
+  var titles = { home: 'Home', task: 'Tasks', duty: 'Duty', 'class': 'Classes', study: 'Study Hub' };
   $('topbarTitle').textContent = titles[mod] || '';
 
   clearSelections();
   refreshSyncIndicator();
 
-  if (mod === 'task') loadTaskModule();
+  if (mod === 'home') {
+    renderOverviewHub();
+    if (!STATE.tasksKey || !STATE.classesLoaded || !STATE.duty.loaded) initOverviewHub();
+  }
+  else if (mod === 'task') loadTaskModule();
   else if (mod === 'duty') loadDutyModule();
   else if (mod === 'class') loadClassModule();
   else if (mod === 'study') loadStudyModule();
@@ -1197,7 +1219,7 @@ function refreshSyncIndicator(forceState, forceText) {
   var ind = $('syncIndicator');
   if (!ind) return;
   var mod = STATE.currentModule;
-  if (mod === 'task' || mod === 'study') { ind.style.display = 'none'; return; }
+  if (mod === 'home' || mod === 'task' || mod === 'study') { ind.style.display = 'none'; return; }
   ind.style.display = 'flex';
 
   var dirty = mod === 'duty' ? STATE.duty.dirty : STATE.classDirty;
