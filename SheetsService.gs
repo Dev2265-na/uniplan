@@ -634,7 +634,8 @@ var SheetsService = (function() {
       slotsIn.forEach(function(s) {
         var start = normalizeTime(s.start), end = normalizeTime(s.end);
         if (!start || !end) throw new Error('Invalid time slot');
-        if (timeToMinutes(end) <= timeToMinutes(start)) throw new Error('Slot ' + start + ' - ' + end + ': end must be after start');
+        if (end === '00:00' && timeToMinutes(start) > 0) end = '24:00';
+        if (timeToMinutes(end) <= timeToMinutes(start)) throw new Error('Slot ' + start + ' - ' + end + ' end must be after start');
         var key = start + '-' + end;
         if (slotKeys[key]) return; // drop duplicates
         slotKeys[key] = true;
@@ -790,9 +791,11 @@ var SheetsService = (function() {
 
         if (force || memberSheet.getLastRow() <= 1) {
           var sampleSlots = [
-            ['08:00', '12:00'],
-            ['12:00', '16:00'],
-            ['16:00', '20:00']
+            ['07:00', '15:00'],
+            ['15:00', '23:00'],
+            ['08:00', '16:00'],
+            ['16:00', '24:00'],
+            ['00:00', '08:00']
           ];
           overwriteRows(slotSheet, DUTY_SLOT_HEADERS.length, sampleSlots);
 
@@ -806,24 +809,11 @@ var SheetsService = (function() {
 
           var sampleDuty = [
             // Week 1: 2 Nov 2026
-            ['2026-11-02', 'Mon', '08:00', '12:00', 'Morning Shift', 'Alex', 'Front Desk'],
-            ['2026-11-02', 'Mon', '12:00', '16:00', 'Afternoon Shift', 'Bella', 'Support'],
-            ['2026-11-03', 'Tue', '08:00', '12:00', 'Morning Shift', 'Charlie', 'Lab Duty'],
-            ['2026-11-03', 'Tue', '12:00', '16:00', 'Afternoon Shift', 'David', 'General'],
-            ['2026-11-04', 'Wed', '08:00', '12:00', 'Morning Shift', 'Bella', 'Front Desk'],
-            ['2026-11-04', 'Wed', '12:00', '16:00', 'Afternoon Shift', 'Alex', 'Support'],
-            ['2026-11-05', 'Thu', '08:00', '12:00', 'Morning Shift', 'David', 'Lab Duty'],
-            ['2026-11-05', 'Thu', '12:00', '16:00', 'Afternoon Shift', 'Charlie', 'General'],
-            ['2026-11-06', 'Fri', '12:00', '16:00', 'Afternoon Shift', 'Alex', 'Support'],
-            ['2026-11-06', 'Fri', '16:00', '20:00', 'Evening Shift', 'Bella', 'Closing'],
-
-            // Week 2: 9 Nov 2026
-            ['2026-11-09', 'Mon', '08:00', '12:00', 'Morning Shift', 'Charlie', 'Front Desk'],
-            ['2026-11-09', 'Mon', '12:00', '16:00', 'Afternoon Shift', 'David', 'Support'],
-            ['2026-11-10', 'Tue', '08:00', '12:00', 'Morning Shift', 'Alex', 'Lab Duty'],
-            ['2026-11-11', 'Wed', '12:00', '16:00', 'Afternoon Shift', 'Bella', 'Support'],
-            ['2026-11-12', 'Thu', '08:00', '12:00', 'Morning Shift', 'Charlie', 'Lab Duty'],
-            ['2026-11-13', 'Fri', '16:00', '20:00', 'Evening Shift', 'David', 'Closing']
+            ['2026-11-02', 'Mon', '07:00', '15:00', 'เวรเช้า (รามาฯ)', 'Alex', 'ER รามาฯ'],
+            ['2026-11-02', 'Mon', '15:00', '23:00', 'เวรบ่าย (รามาฯ)', 'Bella', 'ER รามาฯ'],
+            ['2026-11-03', 'Tue', '08:00', '16:00', 'เวรเช้า (นอกรามาฯ)', 'Charlie', 'หน่วยกู้ชีพนอกรามาฯ'],
+            ['2026-11-03', 'Tue', '16:00', '24:00', 'เวรบ่าย (นอกรามาฯ)', 'David', 'หน่วยกู้ชีพนอกรามาฯ'],
+            ['2026-11-04', 'Wed', '00:00', '08:00', 'เวรดึก (นอกรามาฯ)', 'Alex', 'หน่วยกู้ชีพนอกรามาฯ']
           ];
           overwriteRows(dutySheet, DUTY_HEADERS.length, sampleDuty);
         }

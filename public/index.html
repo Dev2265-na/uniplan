@@ -542,7 +542,7 @@ select option, select optgroup,
 .grid-scroll { flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0 16px; touch-action: pan-x; }
 
 /* ── DUTY GRID ────────────────────────────────────── */
-.duty-grid { display: grid; grid-template-columns: 130px repeat(7, minmax(150px, 1fr)); min-width: 1040px; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-glass); }
+.duty-grid { display: grid; grid-template-columns: 168px repeat(7, minmax(150px, 1fr)); min-width: 1100px; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-glass); }
 .duty-head, .duty-slot-label { background: var(--bg-secondary); border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); }
 .duty-head { padding: 12px 6px; text-align: center; font-weight: 700; font-size: 13px; color: var(--text-secondary); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; line-height: 1.45; }
 .duty-head.today { color: var(--accent-hover); background: var(--accent-light); }
@@ -2393,6 +2393,8 @@ html.modal-open, body.modal-open {
 }
 .period-filter-pill:hover { border-color: var(--accent); color: var(--text-primary); }
 .period-filter-pill.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+.period-filter-pill.pf-rama.active      { background: #e11d48; border-color: #e11d48; }
+.period-filter-pill.pf-external.active  { background: #0d9488; border-color: #0d9488; }
 .period-filter-pill.pf-morning.active   { background: #d97706; border-color: #d97706; }
 .period-filter-pill.pf-afternoon.active { background: #0284c7; border-color: #0284c7; }
 .period-filter-pill.pf-evening.active   { background: #7c3aed; border-color: #7c3aed; }
@@ -2411,10 +2413,15 @@ html.modal-open, body.modal-open {
 }
 .cml-item { display: inline-flex; align-items: center; gap: 6px; }
 .cm-period-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-.cm-period-dot.morning   { background: #f59e0b; }
-.cm-period-dot.afternoon { background: #0ea5e9; }
-.cm-period-dot.evening   { background: #8b5cf6; }
-.cm-period-dot.exam      { background: #ef4444; }
+.cm-period-dot.morning        { background: #f59e0b; }
+.cm-period-dot.afternoon      { background: #0ea5e9; }
+.cm-period-dot.evening        { background: #8b5cf6; }
+.cm-period-dot.exam           { background: #ef4444; }
+.cm-period-dot.rama-morning   { background: #d97706; }
+.cm-period-dot.rama-afternoon { background: #0284c7; }
+.cm-period-dot.ext-morning    { background: #059669; }
+.cm-period-dot.ext-afternoon  { background: #4f46e5; }
+.cm-period-dot.ext-night      { background: #7c3aed; }
 .cml-hint { margin-left: auto; font-size: 11px; color: var(--text-muted); }
 
 .cm-calendar-card {
@@ -2499,6 +2506,7 @@ html.modal-open, body.modal-open {
   padding: 2px 7px;
   border-radius: 999px;
   line-height: 1.5;
+  white-space: nowrap;
 }
 .cm-day-num.today { background: var(--accent); color: #ffffff; }
 .cm-day-num.weekend { color: var(--danger); }
@@ -2544,7 +2552,23 @@ html.modal-open, body.modal-open {
   background: rgba(239, 68, 68, 0.16);
   border-left-color: #ef4444;
 }
+.cm-period-chip.cm-stacked-chip {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  padding: 4px 6px;
+}
+.cm-chip-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+}
 .cm-p-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   font-size: 9.5px;
   font-weight: 800;
   padding: 2px 5px;
@@ -2552,11 +2576,25 @@ html.modal-open, body.modal-open {
   flex-shrink: 0;
   color: #ffffff;
   line-height: 1.45;
+  white-space: nowrap;
 }
-.cm-p-tag.morning   { background: #d97706; }
-.cm-p-tag.afternoon { background: #0284c7; }
-.cm-p-tag.evening   { background: #7c3aed; }
+.cm-p-tag.morning        { background: #d97706; }
+.cm-p-tag.afternoon      { background: #0284c7; }
+.cm-p-tag.evening        { background: #7c3aed; }
+.cm-p-tag.rama-morning   { background: #d97706; }
+.cm-p-tag.rama-afternoon { background: #0284c7; }
+.cm-p-tag.ext-morning    { background: #059669; }
+.cm-p-tag.ext-afternoon  { background: #4f46e5; }
+.cm-p-tag.ext-night      { background: #7c3aed; }
 .cm-period-chip.is-exam .cm-p-tag { background: #dc2626; }
+.cm-period-chip.duty-chip-cal {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+}
+.cm-period-chip.duty-chip-cal .cm-p-code {
+  width: 100%;
+}
 .cm-p-code {
   font-weight: 700;
   color: var(--text-primary);
@@ -2695,6 +2733,12 @@ html.modal-open, body.modal-open {
   user-select: none;
 }
 .exam-flag-toggle input { width: 16px; height: 16px; accent-color: #ef4444; cursor: pointer; }
+
+.module-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
 
 /* ── MONTHLY DUTY ROTA BY PERIOD ─────────────────── */
 .duty-month-filters {
@@ -3049,7 +3093,7 @@ html.modal-open, body.modal-open {
       <button class="topbar-timer-pill hidden" id="topbarTimerPill" onclick="switchModule('study')" title="Open Study & OSCE Timer">
         <i class="fi fi-rr-stopwatch"></i>
         <span id="topbarTimerMode">Pomodoro</span>
-        <strong id="topbarTimerClock">25:00</strong>
+        <strong id="topbarTimerClock">25.00</strong>
       </button>
       <div class="sync-indicator" id="syncIndicator" style="display:none">
         <span class="sync-dot saved" id="syncDot"></span>
@@ -3320,7 +3364,7 @@ html.modal-open, body.modal-open {
 
   <!-- ── MODULE 2: DUTY / ROTA ──────────────────────── -->
   <div class="module-view hidden" id="moduleDuty">
-    <!-- _DutyModule.html — Module 2: Duty / Rota (Monthly by Period + Weekly View) -->
+    <!-- _DutyModule.html — Module 2: Duty / Rota (Monthly by Shift + Weekly View) -->
 
 <!-- ── CONTROLS ──────────────────────────────────────── -->
 <div class="card section-gap toolbar-card" id="dutyControls">
@@ -3359,7 +3403,10 @@ html.modal-open, body.modal-open {
             <i class="fi fi-rr-plus"></i> เพิ่มตารางเวรใหม่
           </button>
           <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); openManageDutyModal()">
-            <i class="fi fi-rr-users-gear"></i> จัดการสมาชิก &amp; ช่วงเวลาเวร
+            <i class="fi fi-rr-users-gear"></i> จัดการสมาชิก &amp; กะเวร
+          </button>
+          <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); resetDutyStandardSlots()">
+            <i class="fi fi-rr-rotate-right"></i> ตั้งค่า 5 กะมาตรฐาน (รามาฯ / นอกรามาฯ)
           </button>
           <button type="button" class="action-menu-item" id="dutyEditToggleBtn" onclick="closeAllActionMenus(); toggleDutyEditMode()">
             <i class="fi fi-rr-pencil"></i> โหมดจัดเวรสัปดาห์ (ลากวาง)
@@ -3401,7 +3448,7 @@ html.modal-open, body.modal-open {
     </div>
   </div>
 
-  <!-- Month / Week Navigation + Period & Member Filter Row -->
+  <!-- Month / Week Navigation + Shift & Member Filter Row -->
   <div class="toolbar-row week-nav-row" id="dutyWeekNav">
     <div class="toolbar-actions" style="align-items: center;">
       <button type="button" class="btn btn-secondary btn-icon" onclick="prevDutyPeriod()" title="ก่อนหน้า" aria-label="Previous">
@@ -3416,13 +3463,15 @@ html.modal-open, body.modal-open {
       <span class="week-label" id="dutyWeekRangeLabel">กำลังโหลด...</span>
     </div>
 
-    <!-- Period & Member Filters (Month View) -->
+    <!-- Site, Shift Period & Member Filters (Month View) -->
     <div class="duty-month-filters" id="dutyMonthFilters">
       <div class="class-period-filters" id="dutyPeriodFilters">
         <button type="button" class="period-filter-pill active" data-period="all" onclick="setDutyPeriodFilter('all')">ทั้งหมด</button>
-        <button type="button" class="period-filter-pill pf-morning" data-period="morning" onclick="setDutyPeriodFilter('morning')"><i class="fi fi-rr-sun"></i> ตอนเช้า</button>
-        <button type="button" class="period-filter-pill pf-afternoon" data-period="afternoon" onclick="setDutyPeriodFilter('afternoon')"><i class="fi fi-rr-cloud-sun"></i> ตอนบ่าย</button>
-        <button type="button" class="period-filter-pill pf-evening" data-period="evening" onclick="setDutyPeriodFilter('evening')"><i class="fi fi-rr-moon-stars"></i> ตอนเย็น</button>
+        <button type="button" class="period-filter-pill pf-rama" data-period="rama" onclick="setDutyPeriodFilter('rama')"><i class="fi fi-rr-hospital"></i> รามาฯ</button>
+        <button type="button" class="period-filter-pill pf-external" data-period="external" onclick="setDutyPeriodFilter('external')"><i class="fi fi-rr-ambulance"></i> นอกรามาฯ</button>
+        <button type="button" class="period-filter-pill pf-morning" data-period="morning" onclick="setDutyPeriodFilter('morning')"><i class="fi fi-rr-sun"></i> เวรเช้า</button>
+        <button type="button" class="period-filter-pill pf-afternoon" data-period="afternoon" onclick="setDutyPeriodFilter('afternoon')"><i class="fi fi-rr-cloud-sun"></i> เวรบ่าย</button>
+        <button type="button" class="period-filter-pill pf-evening" data-period="night" onclick="setDutyPeriodFilter('night')"><i class="fi fi-rr-moon-stars"></i> เวรดึก</button>
       </div>
       <select class="form-select duty-member-filter" id="dutyMemberFilterSelect" onchange="setDutyMemberFilter(this.value)" aria-label="Filter by member">
         <option value="all">สมาชิกทุกคน</option>
@@ -3431,13 +3480,15 @@ html.modal-open, body.modal-open {
   </div>
 </div>
 
-<!-- ── VIEW 1 (DEFAULT): MONTHLY DUTY CALENDAR BY PERIOD ── -->
+<!-- ── VIEW 1 (DEFAULT): MONTHLY DUTY CALENDAR BY SHIFT ── -->
 <div class="duty-month-view" id="dutyMonthView">
-  <div class="class-month-legend">
-    <span class="cml-item"><i class="fi fi-rr-sun" style="color:#f59e0b"></i> ตอนเช้า (ก่อน 12:00)</span>
-    <span class="cml-item"><i class="fi fi-rr-cloud-sun" style="color:#0ea5e9"></i> ตอนบ่าย (12:00–17:00)</span>
-    <span class="cml-item"><i class="fi fi-rr-moon-stars" style="color:#a78bfa"></i> ตอนเย็น (17:00+)</span>
-    <span class="cml-hint">คลิกที่วันใดก็ได้เพื่อดูรายละเอียดเวร เพิ่ม แก้ไข หรือลบ</span>
+  <div class="class-month-legend duty-shift-legend">
+    <span class="cml-item"><span class="cm-period-dot rama-morning"></span> เวรเช้า (รามาฯ) 07.00 – 15.00 น.</span>
+    <span class="cml-item"><span class="cm-period-dot rama-afternoon"></span> เวรบ่าย (รามาฯ) 15.00 – 23.00 น.</span>
+    <span class="cml-item"><span class="cm-period-dot ext-morning"></span> เวรเช้า (นอกรามาฯ) 08.00 – 16.00 น.</span>
+    <span class="cml-item"><span class="cm-period-dot ext-afternoon"></span> เวรบ่าย (นอกรามาฯ) 16.00 – 00.00 น.</span>
+    <span class="cml-item"><span class="cm-period-dot ext-night"></span> เวรดึก (นอกรามาฯ) 00.00 – 08.00 น.</span>
+    <span class="cml-hint">คลิกที่วันใดก็ได้เพื่อดูรายละเอียด เพิ่ม แก้ไข หรือลบเวร</span>
   </div>
   <div id="dutyMonthGridWrap"></div>
 </div>
@@ -3464,7 +3515,7 @@ html.modal-open, body.modal-open {
   </div>
 </div>
 
-<!-- ── DAY DUTY POPUP MODAL (แสดงตารางเวรรายวันแยกเป็นตอน) ── -->
+<!-- ── DAY DUTY POPUP MODAL (แสดงตารางเวรรายวันแยกตามกะ) ── -->
 <div class="modal-overlay hidden" id="dutyDayModal" onclick="if(event.target===this) closeDutyDayModal()" role="dialog" aria-modal="true" aria-labelledby="dutyDayModalTitle">
   <div class="modal-content" style="max-width: 600px;">
     <div class="modal-head" style="margin-bottom: 14px;">
@@ -3486,13 +3537,13 @@ html.modal-open, body.modal-open {
   </div>
 </div>
 
-<!-- ── MANAGE DUTY MEMBERS & SLOTS POPUP MODAL ─────────── -->
+<!-- ── MANAGE DUTY MEMBERS & SHIFTS POPUP MODAL ─────────── -->
 <div class="modal-overlay hidden" id="manageDutyModal" onclick="if(event.target===this) closeManageDutyModal()" role="dialog" aria-modal="true" aria-labelledby="manageDutyModalTitle">
   <div class="modal-content" style="max-width: 560px;">
     <div class="modal-head" style="margin-bottom: 14px;">
       <div>
-        <h2 class="card-title" id="manageDutyModalTitle"><i class="fi fi-rr-users-gear"></i> จัดการสมาชิก &amp; ช่วงเวลาเวร</h2>
-        <p class="study-sub" style="margin: 2px 0 0;">เพิ่มหรือลบรายชื่อสมาชิกและช่วงเวลากะเวร</p>
+        <h2 class="card-title" id="manageDutyModalTitle"><i class="fi fi-rr-users-gear"></i> จัดการสมาชิก &amp; กะเวร</h2>
+        <p class="study-sub" style="margin: 2px 0 0;">เพิ่มหรือลบรายชื่อสมาชิกและช่วงเวลากะเวร (รามาฯ / นอกรามาฯ)</p>
       </div>
       <button type="button" class="btn btn-secondary btn-icon" onclick="closeManageDutyModal()" aria-label="Close">
         <i class="fi fi-rr-cross-small"></i>
@@ -3514,15 +3565,20 @@ html.modal-open, body.modal-open {
         <div id="manageDutyMembersList" class="manage-subj-list"></div>
       </div>
 
-      <!-- Time Slots Section -->
+      <!-- Time Slots / Shifts Section -->
       <div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
           <h3 style="font-size:13px; font-weight:800; margin:0; display:flex; align-items:center; gap:6px;">
-            <i class="fi fi-rr-clock"></i> ช่วงเวลาเวร / ตอน (Time Slots)
+            <i class="fi fi-rr-clock"></i> กะเวร &amp; ช่วงเวลา (Shifts)
           </h3>
-          <button type="button" class="btn btn-sm btn-secondary" onclick="addTimeSlot()">
-            <i class="fi fi-rr-plus"></i> เพิ่มช่วงเวลา
-          </button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-secondary" onclick="resetDutyStandardSlots()" title="ตั้งค่า 5 กะมาตรฐาน">
+              <i class="fi fi-rr-rotate-right"></i> 5 กะมาตรฐาน
+            </button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="addTimeSlot()">
+              <i class="fi fi-rr-plus"></i> เพิ่มช่วงเวลา
+            </button>
+          </div>
         </div>
         <div id="manageDutySlotsList" class="manage-subj-list"></div>
       </div>
@@ -3551,13 +3607,13 @@ html.modal-open, body.modal-open {
           <input type="date" class="form-input" id="dutyDateInput" required />
         </div>
         <div class="form-group">
-          <label class="form-label" for="dutySlotSelect"><i class="fi fi-rr-clock"></i> ช่วงเวลา / ตอน *</label>
-          <select class="form-input" id="dutySlotSelect" required></select>
+          <label class="form-label" for="dutySlotSelect"><i class="fi fi-rr-clock"></i> กะเวร / ช่วงเวลา *</label>
+          <select class="form-input" id="dutySlotSelect" onchange="onDutySlotSelectChange()" required></select>
         </div>
       </div>
       <div class="form-group">
-        <label class="form-label" for="dutyNameInput"><i class="fi fi-rr-clipboard-list"></i> ชื่อเวร / หน้าที่ (Duty name)</label>
-        <input type="text" class="form-input" id="dutyNameInput" placeholder="เช่น เวรเช้า, Front desk, Lab duty" maxlength="200" />
+        <label class="form-label" for="dutyNameInput"><i class="fi fi-rr-clipboard-list"></i> ชื่อเวร / หน่วยงาน (Duty name)</label>
+        <input type="text" class="form-input" id="dutyNameInput" placeholder="เช่น เวรเช้า (รามาฯ), ER, หน่วยกู้ชีพนอกรามาฯ" maxlength="200" />
       </div>
       <div class="form-group">
         <label class="form-label" for="dutyNotesInput"><i class="fi fi-rr-notebook"></i> บันทึกเพิ่มเติม (Notes)</label>
@@ -3687,9 +3743,9 @@ html.modal-open, body.modal-open {
 <!-- ── VIEW 1: MONTHLY CLASS TIMETABLE BY PERIOD ── -->
 <div class="class-month-view hidden" id="classMonthView">
   <div class="class-month-legend">
-    <span class="cml-item"><span class="cm-period-dot morning"></span> ตอนเช้า (08:00–12:00)</span>
-    <span class="cml-item"><span class="cm-period-dot afternoon"></span> ตอนบ่าย (12:00–17:00)</span>
-    <span class="cml-item"><span class="cm-period-dot evening"></span> ตอนเย็น (17:00+)</span>
+    <span class="cml-item"><span class="cm-period-dot morning"></span> ตอนเช้า (08.00–12.00 น.)</span>
+    <span class="cml-item"><span class="cm-period-dot afternoon"></span> ตอนบ่าย (12.00–17.00 น.)</span>
+    <span class="cml-item"><span class="cm-period-dot evening"></span> ตอนเย็น (17.00 น.+)</span>
     <span class="cml-item"><span class="cm-period-dot exam"></span> วันสอบ / สัปดาห์สอบ</span>
     <span class="cml-hint">คลิกที่วันใดก็ได้เพื่อดูรายละเอียด เพิ่ม แก้ไข หรือลบคาบเรียน</span>
   </div>
@@ -3860,9 +3916,9 @@ html.modal-open, body.modal-open {
         <div class="form-group">
           <label class="form-label">เลือกตอนเรียนด่วน (Period)</label>
           <div class="period-preset-row">
-            <button type="button" class="btn btn-sm btn-secondary" onclick="applyBlockPeriodPreset('09:00','12:00')"><i class="fi fi-rr-sun"></i> ตอนเช้า (09:00–12:00)</button>
-            <button type="button" class="btn btn-sm btn-secondary" onclick="applyBlockPeriodPreset('13:00','16:00')"><i class="fi fi-rr-cloud-sun"></i> ตอนบ่าย (13:00–16:00)</button>
-            <button type="button" class="btn btn-sm btn-secondary" onclick="applyBlockPeriodPreset('17:00','19:00')"><i class="fi fi-rr-moon-stars"></i> ตอนเย็น (17:00–19:00)</button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="applyBlockPeriodPreset('09:00','12:00')"><i class="fi fi-rr-sun"></i> ตอนเช้า (09.00–12.00 น.)</button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="applyBlockPeriodPreset('13:00','16:00')"><i class="fi fi-rr-cloud-sun"></i> ตอนบ่าย (13.00–16.00 น.)</button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="applyBlockPeriodPreset('17:00','19:00')"><i class="fi fi-rr-moon-stars"></i> ตอนเย็น (17.00–19.00 น.)</button>
           </div>
         </div>
 
@@ -3879,12 +3935,12 @@ html.modal-open, body.modal-open {
 
         <div class="form-group">
           <label class="form-label" for="blockSlideUrl"><i class="fi fi-rr-document"></i> ลิงก์สไลด์ / เอกสาร (Slides / Handout URL)</label>
-          <input type="url" class="form-input" id="blockSlideUrl" placeholder="https://drive.google.com/..." />
+          <input type="url" class="form-input" id="blockSlideUrl" placeholder="วางลิงก์ Google Drive หรือไฟล์สไลด์..." />
         </div>
 
         <div class="form-group">
           <label class="form-label" for="blockMeetingUrl"><i class="fi fi-rr-video-camera-alt"></i> ลิงก์เรียนออนไลน์ (Zoom / Meet URL)</label>
-          <input type="url" class="form-input" id="blockMeetingUrl" placeholder="https://zoom.us/j/..." />
+          <input type="url" class="form-input" id="blockMeetingUrl" placeholder="วางลิงก์ Zoom หรือ Google Meet..." />
         </div>
 
         <div class="form-group">
@@ -4031,7 +4087,7 @@ html.modal-open, body.modal-open {
         </div>
 
         <div class="matrix-filter-bar">
-          <div class="matrix-filter-label"><i class="fi fi-rr-eye"></i> แสดงผลตารางคะแนน:</div>
+          <div class="matrix-filter-label"><i class="fi fi-rr-eye"></i> แสดงผลตารางคะแนน</div>
           <div class="matrix-filter-pills" id="matrixFilterPills"></div>
         </div>
         <div class="score-matrix-list" id="scoreMatrixContainer"></div>
@@ -4077,7 +4133,7 @@ html.modal-open, body.modal-open {
         </div>
 
         <div class="timer-preset-group">
-          <div class="timer-preset-label"><i class="fi fi-rr-stethoscope"></i> OSCE Station Simulation (Chimes at 01:00 left &amp; Time Up)</div>
+          <div class="timer-preset-label"><i class="fi fi-rr-stethoscope"></i> OSCE Station Simulation (เตือนก่อนหมดเวลา 1 นาที)</div>
           <div class="timer-preset-row">
             <button type="button" class="btn btn-sm timer-preset-btn osce-btn" id="preset_osce5" onclick="selectTimerPreset('osce5', 5, 'osce', 'OSCE Station 5m')">OSCE 5m</button>
             <button type="button" class="btn btn-sm timer-preset-btn osce-btn" id="preset_osce7" onclick="selectTimerPreset('osce7', 7, 'osce', 'OSCE Station 7m')">OSCE 7m</button>
@@ -4093,7 +4149,7 @@ html.modal-open, body.modal-open {
 
         <div class="timer-display-box" id="timerDisplayBox">
           <div class="timer-mode-caption" id="timerModeCaption">Pomodoro 25m</div>
-          <div class="timer-digits" id="studyTimerDisplay">25:00</div>
+          <div class="timer-digits" id="studyTimerDisplay">25.00</div>
           <div class="timer-progress-track">
             <div class="timer-progress-bar" id="studyTimerBar" style="width: 100%;"></div>
           </div>
@@ -4215,7 +4271,7 @@ html.modal-open, body.modal-open {
       <div class="whatif-simulator-box" id="whatIfSimulatorBox" style="margin-top: 16px;">
         <div class="whatif-head">
           <span><i class="fi fi-rr-sparkles"></i> What-If Simulator (ลองสมมติคะแนนสอบส่วนที่เหลือ)</span>
-          <span class="whatif-result" id="whatIfResultBadge">Projected: —</span>
+          <span class="whatif-result" id="whatIfResultBadge">Projected —</span>
         </div>
         <div class="whatif-controls">
           <input type="range" min="0" max="100" step="1" value="75" id="whatIfSlider" oninput="onWhatIfChange(this.value)" />
@@ -4289,11 +4345,21 @@ var CONFIG = {
   DAYS: ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],
   DAY_KEYS: ['monday','tuesday','wednesday','thursday','friday','saturday','sunday'],
   DUTY_DAYS: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
-  DUTY_DEFAULT_SLOTS: [
-    { start: '08:00', end: '12:00' },
-    { start: '12:00', end: '16:00' },
-    { start: '16:00', end: '20:00' }
+  DUTY_SHIFTS: [
+    { start: '07:00', end: '15:00', name: 'เวรเช้า (รามาฯ)',      shortTag: 'เช้า รามาฯ', site: 'rama',     siteLabel: 'รามาฯ',     periodKey: 'morning',   icon: 'fi-rr-sun',        tagClass: 'rama-morning',   order: 1 },
+    { start: '15:00', end: '23:00', name: 'เวรบ่าย (รามาฯ)',      shortTag: 'บ่าย รามาฯ', site: 'rama',     siteLabel: 'รามาฯ',     periodKey: 'afternoon', icon: 'fi-rr-cloud-sun',  tagClass: 'rama-afternoon', order: 2 },
+    { start: '08:00', end: '16:00', name: 'เวรเช้า (นอกรามาฯ)',   shortTag: 'เช้า นอกฯ',  site: 'external', siteLabel: 'นอกรามาฯ',  periodKey: 'morning',   icon: 'fi-rr-sun',        tagClass: 'ext-morning',    order: 3 },
+    { start: '16:00', end: '24:00', name: 'เวรบ่าย (นอกรามาฯ)',   shortTag: 'บ่าย นอกฯ',  site: 'external', siteLabel: 'นอกรามาฯ',  periodKey: 'afternoon', icon: 'fi-rr-cloud-sun',  tagClass: 'ext-afternoon',  order: 4 },
+    { start: '00:00', end: '08:00', name: 'เวรดึก (นอกรามาฯ)',    shortTag: 'ดึก นอกฯ',   site: 'external', siteLabel: 'นอกรามาฯ',  periodKey: 'night',     icon: 'fi-rr-moon-stars', tagClass: 'ext-night',      order: 5 }
   ],
+  DUTY_DEFAULT_SLOTS: [
+    { start: '07:00', end: '15:00' },
+    { start: '15:00', end: '23:00' },
+    { start: '08:00', end: '16:00' },
+    { start: '16:00', end: '24:00' },
+    { start: '00:00', end: '08:00' }
+  ],
+  DUTY_LEGACY_DEFAULT_KEYS: ['08:00-12:00', '12:00-16:00', '16:00-20:00'],
   COLORS: ['#6366f1','#8b5cf6','#ec4899','#ef4444','#f97316','#f59e0b','#10b981','#06b6d4','#3b82f6','#14b8a6'],
   PRIORITY_ORDER: { urgent:0, high:1, normal:2, low:3, holiday:4, done:99 }
 };
@@ -4721,6 +4787,21 @@ function formatDateShort(d) {
   return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }
 function formatTimeHHMM(d) { return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+/** Display time on UI without colon (AGENTS.md Rule 1: 07:00 -> 07.00, 24:00 -> 00.00) */
+function formatTimeUI(hhmm) {
+  if (!hhmm) return '';
+  var s = String(hhmm).trim();
+  if (s === '24:00') return '00.00';
+  return s.replace(/:/g, '.');
+}
+function formatTimeRangeUI(start, end) {
+  return formatTimeUI(start) + ' – ' + formatTimeUI(end) + ' น.';
+}
+function normalizeDutyEndTime(start, end) {
+  if (!end) return '';
+  if (end === '00:00' && timeToMin(start) > 0) return '24:00';
+  return end;
+}
 function getWeekStart(d) {
   var day = d.getDay(); // 0 = Sun
   var diff = (day === 0) ? -6 : 1 - day; // week starts on Monday
@@ -4851,12 +4932,12 @@ function initOverviewHub(forceFetch) {
     runServer('getDutyData', [], function(res) {
       if (res && res.success && res.data) {
         var data = res.data;
-        STATE.duty.slots = (data.slots && data.slots.length) ? data.slots : CONFIG.DUTY_DEFAULT_SLOTS.map(function(s) { return { start: s.start, end: s.end }; });
-        sortSlots(STATE.duty.slots);
         STATE.duty.members = data.members || [];
         STATE.duty.allAssignments = (data.assignments || []).map(function(a) {
-          return { id: newDutyId(), week_start: a.week_start || '', day: a.day, start: a.start, end: a.end, duty_name: a.duty_name || '', person: a.person, notes: a.notes || '' };
+          var endNorm = normalizeDutyEndTime(a.start, a.end);
+          return { id: newDutyId(), week_start: a.week_start || '', day: a.day, start: a.start, end: endNorm, duty_name: a.duty_name || '', person: a.person, notes: a.notes || '' };
         });
+        STATE.duty.slots = ensureStandardDutySlots(data.slots, STATE.duty.allAssignments);
         var currentWeekKey = formatDateISO(STATE.duty.weekStart);
         STATE.duty.assignments = STATE.duty.allAssignments.filter(function(a) {
           return a.week_start === currentWeekKey || (!a.week_start && currentWeekKey === formatDateISO(getWeekStart(new Date())));
@@ -4950,12 +5031,12 @@ function formatThaiWeekRange(monDate) {
 function getClassPeriod(startTime) {
   var dec = parseTimeToDecimal(startTime || '09:00');
   if (dec < 12) {
-    return { key: 'morning', label: 'เช้า', fullLabel: 'ตอนเช้า', timeRange: '08:00–12:00', icon: 'fi-rr-sun' };
+    return { key: 'morning', label: 'เช้า', fullLabel: 'ตอนเช้า', timeRange: '08.00–12.00 น.', icon: 'fi-rr-sun' };
   }
   if (dec < 17) {
-    return { key: 'afternoon', label: 'บ่าย', fullLabel: 'ตอนบ่าย', timeRange: '12:00–17:00', icon: 'fi-rr-cloud-sun' };
+    return { key: 'afternoon', label: 'บ่าย', fullLabel: 'ตอนบ่าย', timeRange: '12.00–17.00 น.', icon: 'fi-rr-cloud-sun' };
   }
-  return { key: 'evening', label: 'เย็น', fullLabel: 'ตอนเย็น', timeRange: '17:00+', icon: 'fi-rr-moon-stars' };
+  return { key: 'evening', label: 'เย็น', fullLabel: 'ตอนเย็น', timeRange: '17.00 น.+', icon: 'fi-rr-moon-stars' };
 }
 
 var EXAM_DETECT_REGEX = /สอบ|OSCE|SAQ|MCQ|Quiz|Exam|Final|Midterm|ปลายภาค|กลางภาค|ประเมินปลายภาค/i;
@@ -5211,21 +5292,21 @@ function renderExamCountdownPanel(allCls) {
     '<div class="exam-panel-hero ' + urgencyClass + '">' +
       '<div class="eph-left">' +
         '<div class="eph-top-tags">' +
-          '<span class="eph-week-badge"><i class="fi fi-rr-flame"></i> สัปดาห์สอบ: ' + escapeHtml(examWeekRangeThai) + '</span>' +
+          '<span class="eph-week-badge"><i class="fi fi-rr-flame"></i> สัปดาห์สอบ ' + escapeHtml(examWeekRangeThai) + '</span>' +
           '<span class="eph-count-badge">' + exams.length + ' วิชาที่สอบ</span>' +
         '</div>' +
         '<div class="eph-next-title">' +
           '<span class="eph-next-lbl">' +
             (nextExam.inProgress
-              ? '<i class="fi fi-rr-alarm-exclamation"></i> กำลังสอบตอนนี้:'
-              : '<i class="fi fi-rr-bullseye-arrow"></i> วิชาสอบถัดไป:') +
+              ? '<i class="fi fi-rr-alarm-exclamation"></i> กำลังสอบตอนนี้'
+              : '<i class="fi fi-rr-bullseye-arrow"></i> วิชาสอบถัดไป') +
           '</span> ' +
           '<strong>' + escapeHtml(nextExam.code + (nextExam.examTitle ? ' — ' + nextExam.examTitle : '')) + '</strong>' +
         '</div>' +
         (nextExam.fullCourseName ? '<div class="eph-next-course">' + escapeHtml(nextExam.fullCourseName) + '</div>' : '') +
         '<div class="eph-next-meta">' +
           '<span><i class="fi fi-rr-calendar"></i> ' + escapeHtml(formatThaiDateFull(nextExam.date)) + '</span>' +
-          '<span><i class="fi ' + nextExam.period.icon + '"></i> ' + escapeHtml(nextExam.period.fullLabel + ' ' + nextExam.startTime + '–' + nextExam.endTime) + '</span>' +
+          '<span><i class="fi ' + nextExam.period.icon + '"></i> ' + escapeHtml(nextExam.period.fullLabel + ' ' + formatTimeRangeUI(nextExam.startTime, nextExam.endTime)) + '</span>' +
           (nextExam.room ? '<span><i class="fi fi-rr-marker"></i> ' + escapeHtml(nextExam.room) + '</span>' : '') +
         '</div>' +
       '</div>' +
@@ -5234,11 +5315,8 @@ function renderExamCountdownPanel(allCls) {
           ? '<div class="eph-live-now"><i class="fi fi-rr-bell-ring"></i> กำลังสอบอยู่!</div>'
           : '<div class="eph-cd-boxes">' +
               '<div class="eph-cd-unit"><strong class="eph-cd-num" data-cd-part="d">' + pad2(cdDays) + '</strong><span>วัน</span></div>' +
-              '<div class="eph-cd-sep">:</div>' +
               '<div class="eph-cd-unit"><strong class="eph-cd-num" data-cd-part="h">' + pad2(cdHrs) + '</strong><span>ชม.</span></div>' +
-              '<div class="eph-cd-sep">:</div>' +
               '<div class="eph-cd-unit"><strong class="eph-cd-num" data-cd-part="m">' + pad2(cdMins) + '</strong><span>นาที</span></div>' +
-              '<div class="eph-cd-sep">:</div>' +
               '<div class="eph-cd-unit"><strong class="eph-cd-num" data-cd-part="s">' + pad2(cdSecs) + '</strong><span>วิ</span></div>' +
             '</div>'
         ) +
@@ -5274,7 +5352,7 @@ function renderExamCountdownPanel(allCls) {
         (ex.fullCourseName ? '<div class="exam-card-fullname">' + escapeHtml(ex.fullCourseName) + '</div>' : '') +
         '<div class="exam-card-meta">' +
           '<span class="ecm-item"><i class="fi fi-rr-calendar"></i> ' + escapeHtml(formatThaiDateShort(ex.date)) + '</span>' +
-          '<span class="ecm-item ecm-period ' + ex.period.key + '"><i class="fi ' + ex.period.icon + '"></i> ' + escapeHtml(ex.period.fullLabel + ' ' + ex.startTime + '–' + ex.endTime) + '</span>' +
+          '<span class="ecm-item ecm-period ' + ex.period.key + '"><i class="fi ' + ex.period.icon + '"></i> ' + escapeHtml(ex.period.fullLabel + ' ' + formatTimeRangeUI(ex.startTime, ex.endTime)) + '</span>' +
           (ex.room ? '<span class="ecm-item ecm-room"><i class="fi fi-rr-marker"></i> ' + escapeHtml(ex.room) + '</span>' : '') +
         '</div>' +
       '</div>';
@@ -5375,7 +5453,7 @@ function renderOverviewHub() {
           badges += '<a class="glance-link-badge" href="' + escapeHtml(c.meeting_url) + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();" title="Join Online"><i class="fi fi-rr-video-camera-alt"></i></a>';
         }
         return '<div class="glance-item" style="border-left-color:' + escapeHtml(c.color || '#6366f1') + '">' +
-          '<span class="glance-time">' + escapeHtml(c.start_time) + '–' + escapeHtml(c.end_time) + '</span>' +
+          '<span class="glance-time">' + escapeHtml(formatTimeUI(c.start_time) + '–' + formatTimeUI(c.end_time)) + '</span>' +
           '<span class="glance-main" title="' + escapeHtml(c.subject_code + ' ' + c.subject_name + (c.session_notes ? ' • ' + c.session_notes : '')) + '">' +
             escapeHtml(c.subject_code) + (c.subject_name ? ' • ' + escapeHtml(c.subject_name) : '') +
           '</span>' +
@@ -5406,9 +5484,11 @@ function renderOverviewHub() {
     } else {
       dutyListEl.innerHTML = todayDuties.map(function(a) {
         var col = memberColor(a.person);
+        var meta = getDutyShiftMeta(a.start, a.end);
+        var dLabel = a.duty_name || meta.name;
         return '<div class="glance-item" style="border-left-color:' + escapeHtml(col) + '">' +
-          '<span class="glance-time">' + escapeHtml(a.start) + '–' + escapeHtml(a.end) + '</span>' +
-          '<span class="glance-main">' + escapeHtml(a.person) + (a.duty_name ? ' • ' + escapeHtml(a.duty_name) : '') + '</span>' +
+          '<span class="glance-time">' + escapeHtml(formatTimeUI(a.start) + '–' + formatTimeUI(a.end)) + '</span>' +
+          '<span class="glance-main">' + escapeHtml(a.person) + (dLabel ? ' • ' + escapeHtml(dLabel) : '') + '</span>' +
           (a.notes ? '<span class="glance-tag">' + escapeHtml(a.notes) + '</span>' : '') +
         '</div>';
       }).join('');
@@ -5442,7 +5522,7 @@ function renderOverviewHub() {
         var startD = new Date(t.startTime);
         var timeTxt = showingUpcomingFallback
           ? formatDateShort(startD)
-          : (t.allDay ? 'All day' : formatTimeHHMM(startD));
+          : (t.allDay ? 'All day' : formatTimeUI(formatTimeHHMM(startD)));
         return '<div class="glance-item" style="border-left-color:' + pColor + '">' +
           '<span class="glance-time">' + escapeHtml(timeTxt) + '</span>' +
           '<span class="glance-main">' + escapeHtml(t.title) + '</span>' +
@@ -6051,8 +6131,9 @@ function formatTaskWhen(task) {
   var sameDay = start.toDateString() === end.toDateString();
   var dateStr = sameDay ? formatDateShort(start) : formatDateShort(start) + ' – ' + formatDateShort(end);
   if (task.allDay) return dateStr;
-  if (sameDay) return dateStr + ', ' + formatTimeHHMM(start) + ' – ' + formatTimeHHMM(end);
-  return dateStr + ' (' + formatTimeHHMM(start) + ' – ' + formatTimeHHMM(end) + ')';
+  var st = formatTimeUI(formatTimeHHMM(start)), en = formatTimeUI(formatTimeHHMM(end));
+  if (sameDay) return dateStr + ' • ' + st + ' – ' + en + ' น.';
+  return dateStr + ' (' + st + ' – ' + en + ' น.)';
 }
 
 var PRIORITY_BADGES = {
@@ -6208,7 +6289,7 @@ function renderTaskWeekView(tasks) {
         html += '<div class="kanban-task' + (task.isDone ? ' done' : '') + '" style="border-left-color:' + (PILL_COLORS[p] || '#6366f1') + ';"' + drag + click + '>';
         html += '<div class="kanban-task-title">' + escapeHtml(task.title) + '</div>';
         if (!task.allDay) {
-          html += '<div class="kanban-task-time"><i class="fi fi-rr-clock"></i> ' + formatTimeHHMM(new Date(task.startTime)) + '</div>';
+          html += '<div class="kanban-task-time"><i class="fi fi-rr-clock"></i> ' + formatTimeUI(formatTimeHHMM(new Date(task.startTime))) + ' น.</div>';
         } else if (isHoliday) {
           html += '<div class="kanban-task-time"><i class="fi fi-rr-sun"></i> Holiday</div>';
         }
@@ -6439,12 +6520,111 @@ var dutyIdCounter = 0;
 function newDutyId() { return 'duty_' + Date.now() + '_' + (++dutyIdCounter); }
 
 function slotKey(slot) { return slot.start + '-' + slot.end; }
-function slotLabel(slot) { return slot.start + ' – ' + slot.end; }
+function slotLabel(slot) { return formatTimeUI(slot.start) + ' – ' + formatTimeUI(slot.end) + ' น.'; }
 function timesOverlap(aStart, aEnd, bStart, bEnd) {
-  return timeToMin(aStart) < timeToMin(bEnd) && timeToMin(aEnd) > timeToMin(bStart);
+  var aS = timeToMin(aStart), aE = timeToMin(normalizeDutyEndTime(aStart, aEnd));
+  var bS = timeToMin(bStart), bE = timeToMin(normalizeDutyEndTime(bStart, bEnd));
+  return aS < bE && aE > bS;
 }
+
+/** Return metadata for any duty shift (matching the 5 clinical presets or sensible fallback) */
+function getDutyShiftMeta(start, end) {
+  var normEnd = normalizeDutyEndTime(start, end);
+  var key = start + '-' + normEnd;
+  var preset = (CONFIG.DUTY_SHIFTS || []).find(function(s) {
+    return (s.start + '-' + s.end) === key;
+  });
+  if (preset) return preset;
+
+  var mins = timeToMin(start);
+  if (mins < 360 || mins >= 1260) {
+    return { start: start, end: normEnd, name: 'เวรดึก', shortTag: 'ดึก', site: 'other', siteLabel: 'ทั่วไป', periodKey: 'night', icon: 'fi-rr-moon-stars', tagClass: 'ext-night', order: 50 };
+  }
+  if (mins < 720) {
+    return { start: start, end: normEnd, name: 'เวรเช้า', shortTag: 'เช้า', site: 'other', siteLabel: 'ทั่วไป', periodKey: 'morning', icon: 'fi-rr-sun', tagClass: 'morning', order: 20 };
+  }
+  return { start: start, end: normEnd, name: 'เวรบ่าย', shortTag: 'บ่าย', site: 'other', siteLabel: 'ทั่วไป', periodKey: 'afternoon', icon: 'fi-rr-cloud-sun', tagClass: 'afternoon', order: 30 };
+}
+
 function sortSlots(slots) {
-  slots.sort(function(a, b) { return timeToMin(a.start) - timeToMin(b.start) || timeToMin(a.end) - timeToMin(b.end); });
+  slots.sort(function(a, b) {
+    var ma = getDutyShiftMeta(a.start, a.end);
+    var mb = getDutyShiftMeta(b.start, b.end);
+    if (ma.order !== mb.order) return ma.order - mb.order;
+    return timeToMin(a.start) - timeToMin(b.start) || timeToMin(normalizeDutyEndTime(a.start, a.end)) - timeToMin(normalizeDutyEndTime(b.start, b.end));
+  });
+}
+
+/** Ensure all 5 standard Rama / External shifts exist while keeping any legacy slot still referenced by saved assignments */
+function ensureStandardDutySlots(rawSlots, assignments) {
+  var usedKeys = {};
+  (assignments || []).forEach(function(a) {
+    if (a && a.start && a.end) usedKeys[a.start + '-' + normalizeDutyEndTime(a.start, a.end)] = true;
+  });
+
+  var map = {};
+  var result = [];
+  function pushSlot(start, end) {
+    var normEnd = normalizeDutyEndTime(start, end);
+    if (!start || !normEnd) return;
+    var k = start + '-' + normEnd;
+    if (map[k]) return;
+    map[k] = true;
+    result.push({ start: start, end: normEnd });
+  }
+
+  // Always include the 5 official shifts
+  (CONFIG.DUTY_SHIFTS || []).forEach(function(s) { pushSlot(s.start, s.end); });
+
+  // Keep any existing non-legacy-default slot OR legacy slot still used by an assignment
+  var legacyDefaults = CONFIG.DUTY_LEGACY_DEFAULT_KEYS || [];
+  (rawSlots || []).forEach(function(s) {
+    if (!s || !s.start || !s.end) return;
+    var normEnd = normalizeDutyEndTime(s.start, s.end);
+    var k = s.start + '-' + normEnd;
+    if (map[k]) return;
+    if (legacyDefaults.indexOf(k) !== -1 && !usedKeys[k]) return;
+    pushSlot(s.start, normEnd);
+  });
+
+  // Ensure every assignment's slot is present so saveDutyData validation never fails
+  (assignments || []).forEach(function(a) {
+    if (a && a.start && a.end) pushSlot(a.start, a.end);
+  });
+
+  sortSlots(result);
+  return result;
+}
+
+function resetDutyStandardSlots() {
+  confirmDialog(
+    'ตั้งค่า 5 กะมาตรฐาน (รามาฯ / นอกรามาฯ)?',
+    'ระบบจะตั้งค่า 5 กะหลัก (เช้า/บ่าย รามาฯ และ เช้า/บ่าย/ดึก นอกรามาฯ) พร้อมเก็บกะเดิมที่ยังมีเวรค้างอยู่ไว้โดยไม่ลบข้อมูลเวร',
+    'ตั้งค่าเลย'
+  ).then(function(ok) {
+    if (!ok) return;
+    commitActiveWeekDutyToAll();
+    var usedKeys = {};
+    (STATE.duty.allAssignments || []).forEach(function(a) {
+      usedKeys[a.start + '-' + normalizeDutyEndTime(a.start, a.end)] = true;
+    });
+    var nextSlots = CONFIG.DUTY_SHIFTS.map(function(s) { return { start: s.start, end: s.end }; });
+    var map = {};
+    nextSlots.forEach(function(s) { map[slotKey(s)] = true; });
+    Object.keys(usedKeys).forEach(function(k) {
+      if (!map[k]) {
+        var pts = k.split('-');
+        if (pts.length === 2) { nextSlots.push({ start: pts[0], end: pts[1] }); map[k] = true; }
+      }
+    });
+    sortSlots(nextSlots);
+    STATE.duty.slots = nextSlots;
+    syncActiveWeekDutyFromAll();
+    renderDuty();
+    renderManageDutyModal();
+    if (!STATE.duty.editMode) saveDutyDirect('ตั้งค่า 5 กะมาตรฐานเรียบร้อย!');
+    else setDutyDirty(true);
+  });
 }
 
 function loadDutyModule(force) {
@@ -6454,12 +6634,12 @@ function loadDutyModule(force) {
     hideLoading();
     if (!isOk(res)) return;
     var data = res.data || {};
-    STATE.duty.slots = (data.slots && data.slots.length) ? data.slots : CONFIG.DUTY_DEFAULT_SLOTS.map(function(s) { return { start: s.start, end: s.end }; });
-    sortSlots(STATE.duty.slots);
     STATE.duty.members = data.members || [];
     STATE.duty.allAssignments = (data.assignments || []).map(function(a) {
-      return { id: newDutyId(), week_start: a.week_start || '', day: a.day, start: a.start, end: a.end, duty_name: a.duty_name || '', person: a.person, notes: a.notes || '' };
+      var endNorm = normalizeDutyEndTime(a.start, a.end);
+      return { id: newDutyId(), week_start: a.week_start || '', day: a.day, start: a.start, end: endNorm, duty_name: a.duty_name || '', person: a.person, notes: a.notes || '' };
     });
+    STATE.duty.slots = ensureStandardDutySlots(data.slots, STATE.duty.allAssignments);
     var currentWeekKey = formatDateISO(STATE.duty.weekStart);
     STATE.duty.assignments = STATE.duty.allAssignments.filter(function(a) {
       return a.week_start === currentWeekKey || (!a.week_start && currentWeekKey === formatDateISO(getWeekStart(new Date())));
@@ -6654,7 +6834,14 @@ function todayDutyWeek() {
   switchDutyWeek(getWeekStart(new Date()));
 }
 
-// ── Monthly Duty Calendar grouped by Period (ตอนเช้า / ตอนบ่าย / ตอนเย็น) ──
+// ── Monthly Duty Calendar grouped by Shift (รามาฯ / นอกรามาฯ) ──
+function matchesDutyFilter(a, filterKey) {
+  if (!filterKey || filterKey === 'all') return true;
+  var meta = getDutyShiftMeta(a.start, a.end);
+  if (filterKey === 'rama' || filterKey === 'external') return meta.site === filterKey;
+  return meta.periodKey === filterKey;
+}
+
 function renderDutyMonthView() {
   var wrap = $('dutyMonthGridWrap');
   if (!wrap) return;
@@ -6677,6 +6864,9 @@ function renderDutyMonthView() {
   });
   Object.keys(dayMap).forEach(function(k) {
     dayMap[k].sort(function(a, b) {
+      var ma = getDutyShiftMeta(a.start, a.end);
+      var mb = getDutyShiftMeta(b.start, b.end);
+      if (ma.order !== mb.order) return ma.order - mb.order;
       return timeToMin(a.start) - timeToMin(b.start) || (a.person || '').localeCompare(b.person || '');
     });
   });
@@ -6691,6 +6881,7 @@ function renderDutyMonthView() {
   });
   html += '</div>';
 
+  var firstCell = true;
   for (var wkMon = new Date(gridStart); wkMon <= gridEnd; wkMon = addDays(wkMon, 7)) {
     html += '<div class="cm-week-block"><div class="cm-week-row">';
     for (var i = 0; i < 7; i++) {
@@ -6700,12 +6891,14 @@ function renderDutyMonthView() {
       var isToday = iso === todayISO;
 
       var items = (dayMap[iso] || []).filter(function(a) {
-        if (pFilter !== 'all' && getClassPeriod(a.start).key !== pFilter) return false;
+        if (!matchesDutyFilter(a, pFilter)) return false;
         if (mFilter !== 'all' && a.person !== mFilter) return false;
         return true;
       });
 
-      var dayNumLabel = dObj.getDate() + (isOtherMonth || dObj.getDate() === 1 ? ' ' + THAI_MONTHS_SHORT[dObj.getMonth()] : '');
+      var showMonthAbbr = dObj.getDate() === 1 || firstCell;
+      firstCell = false;
+      var dayNumLabel = dObj.getDate() + (showMonthAbbr ? ' ' + THAI_MONTHS_SHORT[dObj.getMonth()] : '');
 
       html += '<div class="cm-cell' +
         (isOtherMonth ? ' other-month' : '') +
@@ -6720,19 +6913,19 @@ function renderDutyMonthView() {
 
       if (items.length > 0) {
         html += '<div class="cm-periods-list">';
-        ['morning', 'afternoon', 'evening'].forEach(function(pKey) {
-          var pItems = items.filter(function(a) { return getClassPeriod(a.start).key === pKey; });
-          pItems.forEach(function(a) {
-            var pInfo = getClassPeriod(a.start);
-            var col = memberColor(a.person);
-            html += '<div class="cm-period-chip period-' + pInfo.key + '" ' +
-              'style="--chip-color:' + escapeHtml(col) + '" ' +
-              'title="' + escapeHtml(pInfo.fullLabel + ' ' + a.start + '–' + a.end + ' • ' + a.person + (a.duty_name ? ' (' + a.duty_name + ')' : '')) + '">' +
-              '<span class="cm-p-tag ' + pInfo.key + '">' + pInfo.label + '</span>' +
-              '<span class="cm-p-code">' + escapeHtml(a.person) + '</span>' +
-              '<span class="cm-p-time">' + escapeHtml(a.start) + '</span>' +
-            '</div>';
-          });
+        items.forEach(function(a) {
+          var meta = getDutyShiftMeta(a.start, a.end);
+          var col = memberColor(a.person);
+          var tip = meta.name + ' ' + formatTimeRangeUI(a.start, a.end) + ' • ' + a.person + (a.duty_name && a.duty_name !== meta.name ? ' (' + a.duty_name + ')' : '');
+          html += '<div class="cm-period-chip cm-stacked-chip duty-chip-cal period-' + meta.periodKey + '" ' +
+            'style="--chip-color:' + escapeHtml(col) + '" ' +
+            'title="' + escapeHtml(tip) + '">' +
+            '<div class="cm-chip-top">' +
+              '<span class="cm-p-tag ' + meta.tagClass + '">' + escapeHtml(meta.shortTag) + '</span>' +
+              '<span class="cm-p-time">' + escapeHtml(formatTimeUI(a.start)) + '</span>' +
+            '</div>' +
+            '<span class="cm-p-code">' + escapeHtml(a.person) + '</span>' +
+          '</div>';
         });
         html += '</div>';
       }
@@ -6746,7 +6939,7 @@ function renderDutyMonthView() {
   wrap.innerHTML = html;
 }
 
-// ── Day Duty Pop-up Modal (แสดงเป็นตอน: เช้า / บ่าย / เย็น) ──
+// ── Day Duty Pop-up Modal (แสดงแยกตามกะ รามาฯ / นอกรามาฯ) ──
 function openDutyDayModal(isoDate) {
   if (!isoDate) return;
   STATE.duty.dayModalDate = isoDate;
@@ -6755,6 +6948,9 @@ function openDutyDayModal(isoDate) {
   var dayDuties = allDuty.filter(function(a) {
     return getExactDutyDateISO(a) === isoDate;
   }).sort(function(a, b) {
+    var ma = getDutyShiftMeta(a.start, a.end);
+    var mb = getDutyShiftMeta(b.start, b.end);
+    if (ma.order !== mb.order) return ma.order - mb.order;
     return timeToMin(a.start) - timeToMin(b.start) || (a.person || '').localeCompare(b.person || '');
   });
 
@@ -6765,53 +6961,57 @@ function openDutyDayModal(isoDate) {
   if (titleEl) titleEl.textContent = formatThaiDateFull(dObj);
   if (subEl) {
     subEl.textContent = dayDuties.length > 0
-      ? 'ทั้งหมด ' + dayDuties.length + ' เวรในวันนี้ (เรียงตามตอน)'
+      ? 'ทั้งหมด ' + dayDuties.length + ' เวรในวันนี้ (แยกตามกะเวร)'
       : 'ยังไม่มีเวรที่จัดไว้ในวันนี้';
   }
 
   if (contentEl) {
     if (dayDuties.length === 0) {
       var quickSlotBtns = (STATE.duty.slots || []).map(function(sl) {
-        var pInfo = getClassPeriod(sl.start);
+        var meta = getDutyShiftMeta(sl.start, sl.end);
         return '<button type="button" class="btn btn-sm btn-secondary" onclick="openAddDutyModalFromDay(' + arg(slotKey(sl)) + ')">' +
-          '<i class="fi ' + pInfo.icon + '"></i> เพิ่ม' + pInfo.fullLabel + ' (' + sl.start + '–' + sl.end + ')' +
+          '<i class="fi ' + meta.icon + '"></i> ' + escapeHtml(meta.name) + ' (' + formatTimeRangeUI(sl.start, sl.end) + ')' +
         '</button>';
       }).join('');
       contentEl.innerHTML =
-        '<div class="empty-state" style="padding: 28px 14px;">' +
+        '<div class="empty-state" style="padding: 24px 12px;">' +
           '<div class="empty-icon"><i class="fi fi-rr-shield-check"></i></div>' +
           '<div class="empty-title">ไม่มีตารางเวรในวันนี้</div>' +
-          '<div class="empty-sub">เลือกช่วงเวลาด้านล่างเพื่อเพิ่มผู้รับผิดชอบเวรทันที</div>' +
+          '<div class="empty-sub">เลือกกะเวรด้านล่างเพื่อเพิ่มผู้รับผิดชอบเวรทันที</div>' +
           '<div class="period-preset-row" style="justify-content:center; margin-top: 14px;">' +
             (quickSlotBtns || '<button type="button" class="btn btn-sm btn-primary" onclick="openAddDutyModalFromDay()"><i class="fi fi-rr-plus"></i> เพิ่มเวรวันนี้</button>') +
           '</div>' +
         '</div>';
     } else {
-      var periodsMeta = [
-        { key: 'morning',   title: 'ตอนเช้า',   range: 'ก่อน 12:00',       icon: 'fi-rr-sun' },
-        { key: 'afternoon', title: 'ตอนบ่าย',   range: '12:00 – 17:00',    icon: 'fi-rr-cloud-sun' },
-        { key: 'evening',   title: 'ตอนเย็น',   range: '17:00 เป็นต้นไป',  icon: 'fi-rr-moon-stars' }
+      var groupsMeta = [
+        { key: 'morning',   title: 'เวรเช้า',  range: 'รามาฯ 07.00–15.00 น. • นอกรามาฯ 08.00–16.00 น.', icon: 'fi-rr-sun',        cls: 'period-morning' },
+        { key: 'afternoon', title: 'เวรบ่าย',  range: 'รามาฯ 15.00–23.00 น. • นอกรามาฯ 16.00–00.00 น.', icon: 'fi-rr-cloud-sun',  cls: 'period-afternoon' },
+        { key: 'night',     title: 'เวรดึก',   range: 'นอกรามาฯ 00.00–08.00 น.',                         icon: 'fi-rr-moon-stars', cls: 'period-evening' }
       ];
       var html = '';
-      periodsMeta.forEach(function(pm) {
-        var pItems = dayDuties.filter(function(a) { return getClassPeriod(a.start).key === pm.key; });
+      groupsMeta.forEach(function(gm) {
+        var pItems = dayDuties.filter(function(a) { return getDutyShiftMeta(a.start, a.end).periodKey === gm.key; });
         if (pItems.length === 0) return;
-        var matchingSlot = (STATE.duty.slots || []).find(function(sl) { return getClassPeriod(sl.start).key === pm.key; });
+        var matchingSlot = (STATE.duty.slots || []).find(function(sl) { return getDutyShiftMeta(sl.start, sl.end).periodKey === gm.key; });
         var addSlotArg = matchingSlot ? arg(slotKey(matchingSlot)) : '';
 
-        html += '<div class="class-day-period-group period-' + pm.key + '">' +
+        html += '<div class="class-day-period-group ' + gm.cls + '">' +
           '<div class="cdpg-header">' +
-            '<span class="cdpg-title"><i class="fi ' + pm.icon + '"></i> ' + pm.title + ' <small>(' + pm.range + ')</small></span>' +
-            '<button type="button" class="btn btn-secondary btn-sm cdpg-add-btn" onclick="openAddDutyModalFromDay(' + addSlotArg + ')"><i class="fi fi-rr-plus"></i> เพิ่ม' + pm.title + '</button>' +
+            '<span class="cdpg-title"><i class="fi ' + gm.icon + '"></i> ' + gm.title + ' <small>(' + gm.range + ')</small></span>' +
+            '<button type="button" class="btn btn-secondary btn-sm cdpg-add-btn" onclick="openAddDutyModalFromDay(' + addSlotArg + ')"><i class="fi fi-rr-plus"></i> เพิ่ม' + gm.title + '</button>' +
           '</div>' +
           '<div class="cdpg-list">' +
             pItems.map(function(a) {
               var col = memberColor(a.person);
+              var meta = getDutyShiftMeta(a.start, a.end);
+              var siteIcon = meta.site === 'rama' ? 'fi-rr-hospital' : (meta.site === 'external' ? 'fi-rr-ambulance' : 'fi-rr-clock');
+              var displayTitle = a.duty_name || meta.name;
               return '<div class="class-day-card" style="border-left-color:' + escapeHtml(col) + '" onclick="openDutyModal(' + arg(a.id) + ')">' +
                 '<div class="cdc-top">' +
                   '<div class="cdc-badges">' +
                     '<span class="cdc-code" style="background:' + escapeHtml(col) + '"><i class="fi fi-rr-user"></i> ' + escapeHtml(a.person) + '</span>' +
-                    '<span class="cdc-time"><i class="fi fi-rr-clock"></i> ' + escapeHtml(a.start + ' – ' + a.end) + '</span>' +
+                    '<span class="cm-p-tag ' + meta.tagClass + '"><i class="fi ' + siteIcon + '"></i> ' + escapeHtml(meta.name) + '</span>' +
+                    '<span class="cdc-time"><i class="fi fi-rr-clock"></i> ' + escapeHtml(formatTimeRangeUI(a.start, a.end)) + '</span>' +
                   '</div>' +
                   '<div class="action-dropdown" onclick="event.stopPropagation()">' +
                     '<button type="button" class="action-btn menu-trigger" onclick="toggleActionMenu(this, event)" title="จัดการเวรนี้"><i class="fi fi-rr-menu-dots-vertical"></i></button>' +
@@ -6822,7 +7022,7 @@ function openDutyDayModal(isoDate) {
                     '</div>' +
                   '</div>' +
                 '</div>' +
-                (a.duty_name ? '<div class="cdc-topic">' + escapeHtml(a.duty_name) + '</div>' : '') +
+                (displayTitle !== meta.name ? '<div class="cdc-topic">' + escapeHtml(displayTitle) + '</div>' : '') +
                 (a.notes ? '<div class="cdc-notes"><i class="fi fi-rr-notebook"></i> ' + escapeHtml(a.notes) + '</div>' : '') +
               '</div>';
             }).join('') +
@@ -6902,12 +7102,12 @@ function renderManageDutyModal() {
       sList.innerHTML = '<div class="pool-empty">ยังไม่มีช่วงเวลาเวร</div>';
     } else {
       sList.innerHTML = slots.map(function(s) {
-        var pInfo = getClassPeriod(s.start);
+        var meta = getDutyShiftMeta(s.start, s.end);
         return '<div class="manage-subj-row">' +
-          '<span class="cm-p-tag ' + pInfo.key + '">' + pInfo.label + '</span>' +
+          '<span class="cm-p-tag ' + meta.tagClass + '">' + escapeHtml(meta.shortTag) + '</span>' +
           '<div class="msr-info">' +
-            '<div class="msr-code">' + escapeHtml(s.start + ' – ' + s.end) + '</div>' +
-            '<div class="msr-name">' + escapeHtml(pInfo.fullLabel) + '</div>' +
+            '<div class="msr-code">' + escapeHtml(meta.name) + '</div>' +
+            '<div class="msr-name">' + escapeHtml(formatTimeRangeUI(s.start, s.end)) + '</div>' +
           '</div>' +
           '<button type="button" class="action-btn delete" onclick="removeTimeSlot(' + arg(s.start) + ',' + arg(s.end) + ')" title="ลบช่วงเวลานี้"><i class="fi fi-rr-trash"></i></button>' +
         '</div>';
@@ -7085,8 +7285,8 @@ function addTimeSlot() {
   Swal.fire({
     title: 'เพิ่มช่วงเวลาเวร',
     html: '<div class="swal-time-row">' +
-            '<label>เวลาเริ่ม<input id="slotStartInput" type="time" class="swal2-input" value="08:00"></label>' +
-            '<label>เวลาสิ้นสุด<input id="slotEndInput" type="time" class="swal2-input" value="12:00"></label>' +
+            '<label>เวลาเริ่ม<input id="slotStartInput" type="time" class="swal2-input" value="07:00"></label>' +
+            '<label>เวลาสิ้นสุด (ใส่ 00.00 สำหรับเที่ยงคืน)<input id="slotEndInput" type="time" class="swal2-input" value="15:00"></label>' +
           '</div>',
     showCancelButton: true,
     confirmButtonText: 'เพิ่มช่วงเวลา',
@@ -7095,8 +7295,9 @@ function addTimeSlot() {
     preConfirm: function() {
       var s = $('slotStartInput').value, e = $('slotEndInput').value;
       if (!s || !e) { Swal.showValidationMessage('กรุณาระบุเวลาเริ่มและสิ้นสุด'); return false; }
+      e = normalizeDutyEndTime(s, e);
       if (timeToMin(e) <= timeToMin(s)) { Swal.showValidationMessage('เวลาสิ้นสุดต้องมากกว่าเวลาเริ่ม'); return false; }
-      if (STATE.duty.slots.some(function(x) { return x.start === s && x.end === e; })) {
+      if (STATE.duty.slots.some(function(x) { return x.start === s && normalizeDutyEndTime(x.start, x.end) === e; })) {
         Swal.showValidationMessage('มีช่วงเวลานี้อยู่แล้ว'); return false;
       }
       return { start: s, end: e };
@@ -7113,15 +7314,17 @@ function addTimeSlot() {
 }
 
 function removeTimeSlot(start, end) {
+  var normEnd = normalizeDutyEndTime(start, end);
   var allDuty = getEffectiveAllDuty();
-  var count = allDuty.filter(function(a) { return a.start === start && a.end === end; }).length;
-  confirmDialog('ลบช่วงเวลา ' + start + ' – ' + end + '?',
+  var count = allDuty.filter(function(a) { return a.start === start && normalizeDutyEndTime(a.start, a.end) === normEnd; }).length;
+  var meta = getDutyShiftMeta(start, normEnd);
+  confirmDialog('ลบกะ ' + meta.name + ' (' + formatTimeRangeUI(start, normEnd) + ')?',
     count ? ('รายการเวร ' + count + ' รายการในช่วงเวลานี้จะถูกลบไปด้วย') : 'ยังไม่มีเวรในช่วงเวลานี้',
     'ลบช่วงเวลา').then(function(ok) {
     if (!ok) return;
     commitActiveWeekDutyToAll();
-    STATE.duty.slots = STATE.duty.slots.filter(function(s) { return !(s.start === start && s.end === end); });
-    STATE.duty.allAssignments = STATE.duty.allAssignments.filter(function(a) { return !(a.start === start && a.end === end); });
+    STATE.duty.slots = STATE.duty.slots.filter(function(s) { return !(s.start === start && normalizeDutyEndTime(s.start, s.end) === normEnd); });
+    STATE.duty.allAssignments = STATE.duty.allAssignments.filter(function(a) { return !(a.start === start && normalizeDutyEndTime(a.start, a.end) === normEnd); });
     syncActiveWeekDutyFromAll();
     clearSelections();
     renderDuty();
@@ -7137,7 +7340,7 @@ function renderDutyGrid() {
   if (!grid) return;
   var editing = STATE.duty.editMode;
   var todayIdx = (new Date().getDay() + 6) % 7;
-  var html = '<div class="duty-head">Time</div>';
+  var html = '<div class="duty-head">กะเวร / เวลา</div>';
 
   CONFIG.DUTY_DAYS.forEach(function(d, i) {
     var dayDate = addDays(STATE.duty.weekStart, i);
@@ -7148,13 +7351,16 @@ function renderDutyGrid() {
   });
 
   STATE.duty.slots.forEach(function(slot) {
-    html += '<div class="duty-slot-label"><span class="slot-times">' + slot.start + ' – ' + slot.end + '</span>' +
+    var meta = getDutyShiftMeta(slot.start, slot.end);
+    html += '<div class="duty-slot-label">' +
+      '<span class="cm-p-tag ' + meta.tagClass + '">' + escapeHtml(meta.name) + '</span>' +
+      '<span class="slot-times">' + escapeHtml(formatTimeRangeUI(slot.start, slot.end)) + '</span>' +
       '<button type="button" class="slot-remove" data-action="del-slot" data-start="' + slot.start + '" data-end="' + slot.end + '"><i class="fi fi-rr-minus-small"></i> Remove</button></div>';
 
     CONFIG.DUTY_DAYS.forEach(function(day) {
       html += '<div class="duty-cell" data-day="' + day + '" data-start="' + slot.start + '" data-end="' + slot.end + '">';
       STATE.duty.assignments.filter(function(a) {
-        return a.day === day && a.start === slot.start && a.end === slot.end;
+        return a.day === day && a.start === slot.start && normalizeDutyEndTime(a.start, a.end) === normalizeDutyEndTime(slot.start, slot.end);
       }).forEach(function(a) {
         var sel = STATE.duty.selected && STATE.duty.selected.type === 'assign' && STATE.duty.selected.id === a.id;
         html += '<div class="duty-chip' + (sel ? ' touch-selected' : '') + '" ' + (editing ? 'draggable="true" ' : '') +
@@ -7187,8 +7393,8 @@ function findDutyConflict(person, day, start, end, ignoreId) {
 
 function warnDutyConflict(person, day, other) {
   Swal.fire({
-    icon: 'warning', title: 'Time conflict!',
-    text: person + ' is already on duty on ' + day + ' ' + other.start + ' – ' + other.end + '.',
+    icon: 'warning', title: 'เวลาเวรชนกัน!',
+    text: person + ' มีเวรอยู่แล้วในวัน ' + day + ' ช่วง ' + formatTimeRangeUI(other.start, other.end),
     timer: 3200, showConfirmButton: false
   });
 }
@@ -7352,23 +7558,37 @@ function populateDutyModalSelects(selectedPerson, selectedSlotKey) {
     var hasCur = selectedSlotKey && slots.some(function(s) { return slotKey(s) === selectedSlotKey; });
     var opts = slots.map(function(s) {
       var val = slotKey(s);
-      var pInfo = getClassPeriod(s.start);
+      var meta = getDutyShiftMeta(s.start, s.end);
       return '<option value="' + val + '"' + (val === selectedSlotKey ? ' selected' : '') + '>' +
-        pInfo.fullLabel + ' • ' + s.start + ' – ' + s.end + '</option>';
+        escapeHtml(meta.name + ' • ' + formatTimeRangeUI(s.start, s.end)) + '</option>';
     });
     if (selectedSlotKey && !hasCur) {
       var pts = selectedSlotKey.split('-');
-      opts.unshift('<option value="' + escapeHtml(selectedSlotKey) + '" selected>' + pts[0] + ' – ' + pts[1] + '</option>');
+      var metaCur = getDutyShiftMeta(pts[0], pts[1]);
+      opts.unshift('<option value="' + escapeHtml(selectedSlotKey) + '" selected>' + escapeHtml(metaCur.name + ' • ' + formatTimeRangeUI(pts[0], pts[1])) + '</option>');
     }
     sSel.innerHTML = opts.join('');
     sSel.value = selectedSlotKey || (slots[0] ? slotKey(slots[0]) : '');
   }
 }
 
+function onDutySlotSelectChange() {
+  var sSel = $('dutySlotSelect');
+  var nameInp = $('dutyNameInput');
+  if (!sSel || !nameInp) return;
+  var curName = nameInp.value.trim();
+  var isPresetOrEmpty = !curName || (CONFIG.DUTY_SHIFTS || []).some(function(sh) { return sh.name === curName; });
+  if (isPresetOrEmpty && sSel.value) {
+    var pts = sSel.value.split('-');
+    var meta = getDutyShiftMeta(pts[0], pts[1]);
+    nameInp.value = meta.name;
+  }
+}
+
 function openAddDutyModal(isoDate, defaultSlotKey) {
   closeDutyDayModal();
   if (!STATE.duty.members || STATE.duty.members.length === 0) {
-    showWarning('ยังไม่มีรายชื่อสมาชิก', 'กรุณาเพิ่มสมาชิกใน "จัดการสมาชิก & ช่วงเวลาเวร" ก่อนครับ');
+    showWarning('ยังไม่มีรายชื่อสมาชิก', 'กรุณาเพิ่มสมาชิกใน "จัดการสมาชิก & กะเวร" ก่อนครับ');
     openManageDutyModal();
     return;
   }
@@ -7376,11 +7596,14 @@ function openAddDutyModal(isoDate, defaultSlotKey) {
     STATE.duty.slots = CONFIG.DUTY_DEFAULT_SLOTS.map(function(s) { return { start: s.start, end: s.end }; });
   }
   var targetISO = (isoDate && /^\d{4}-\d{2}-\d{2}$/.test(isoDate)) ? isoDate : formatDateISO(new Date());
+  var targetSlotKey = defaultSlotKey || slotKey(STATE.duty.slots[0]);
+  var slotPts = targetSlotKey.split('-');
+  var targetMeta = getDutyShiftMeta(slotPts[0], slotPts[1]);
   if ($('dutyModalTitle')) $('dutyModalTitle').innerHTML = '<i class="fi fi-rr-plus"></i> เพิ่มตารางเวรใหม่';
   $('dutyEditId').value = '';
-  populateDutyModalSelects(STATE.duty.members[0].name, defaultSlotKey || slotKey(STATE.duty.slots[0]));
+  populateDutyModalSelects(STATE.duty.members[0].name, targetSlotKey);
   if ($('dutyDateInput')) $('dutyDateInput').value = targetISO;
-  $('dutyNameInput').value = '';
+  $('dutyNameInput').value = targetMeta ? targetMeta.name : '';
   $('dutyNotesInput').value = '';
   if ($('dutyDeleteBtn')) $('dutyDeleteBtn').classList.add('hidden');
   $('dutyModal').classList.remove('hidden');
@@ -7522,7 +7745,7 @@ function confirmDeleteDuty(id) {
   var a = allDuty.find(function(x) { return x.id === id; });
   confirmDialog(
     'ลบรายการเวรนี้?',
-    a ? (a.person + ' (' + a.start + '–' + a.end + (a.duty_name ? ' • ' + a.duty_name : '') + ')') : '',
+    a ? (a.person + ' (' + formatTimeRangeUI(a.start, a.end) + (a.duty_name ? ' • ' + a.duty_name : '') + ')') : '',
     'ลบเวร'
   ).then(function(ok) {
     if (!ok) return;
@@ -8053,6 +8276,7 @@ function renderClassMonthView() {
   html += '</div>';
 
   // Render week-by-week so Exam Weeks get a clear banner!
+  var firstClassCell = true;
   for (var wkMon = new Date(gridStart); wkMon <= gridEnd; wkMon = addDays(wkMon, 7)) {
     var wkDays = [];
     var wkExamCount = 0;
@@ -8086,7 +8310,9 @@ function renderClassMonthView() {
         return getClassPeriod(c.start_time).key === filterPeriod;
       });
 
-      var dayNumLabel = dayInfo.date.getDate() + (isOtherMonth || dayInfo.date.getDate() === 1 ? ' ' + THAI_MONTHS_SHORT[dayInfo.date.getMonth()] : '');
+      var showMonthAbbr = dayInfo.date.getDate() === 1 || firstClassCell;
+      firstClassCell = false;
+      var dayNumLabel = dayInfo.date.getDate() + (showMonthAbbr ? ' ' + THAI_MONTHS_SHORT[dayInfo.date.getMonth()] : '');
 
       html += '<div class="cm-cell' +
         (isOtherMonth ? ' other-month' : '') +
@@ -8108,12 +8334,14 @@ function renderClassMonthView() {
           pItems.forEach(function(c) {
             var pInfo = getClassPeriod(c.start_time);
             var examCls = isExamClass(c);
-            html += '<div class="cm-period-chip period-' + pInfo.key + (examCls ? ' is-exam' : '') + '" ' +
+            html += '<div class="cm-period-chip cm-stacked-chip period-' + pInfo.key + (examCls ? ' is-exam' : '') + '" ' +
               'style="--chip-color:' + escapeHtml(c.color || '#6366f1') + '" ' +
-              'title="' + escapeHtml(pInfo.fullLabel + ' ' + c.start_time + '–' + c.end_time + ' • ' + c.subject_code + ' ' + c.subject_name + (c.room ? ' (' + c.room + ')' : '')) + '">' +
-              '<span class="cm-p-tag ' + pInfo.key + '">' + (examCls ? 'สอบ' : pInfo.label) + '</span>' +
+              'title="' + escapeHtml(pInfo.fullLabel + ' ' + formatTimeRangeUI(c.start_time, c.end_time) + ' • ' + c.subject_code + ' ' + c.subject_name + (c.room ? ' (' + c.room + ')' : '')) + '">' +
+              '<div class="cm-chip-top">' +
+                '<span class="cm-p-tag ' + pInfo.key + '">' + (examCls ? 'สอบ' : pInfo.label) + '</span>' +
+                '<span class="cm-p-time">' + escapeHtml(formatTimeUI(c.start_time)) + '</span>' +
+              '</div>' +
               '<span class="cm-p-code">' + escapeHtml(c.subject_code || c.subject_name) + '</span>' +
-              '<span class="cm-p-time">' + escapeHtml(c.start_time) + '</span>' +
             '</div>';
           });
         });
@@ -8159,7 +8387,7 @@ function openClassDayModal(isoDate) {
     if (examsToday.length > 0) {
       examBanner.classList.remove('hidden');
       examBanner.innerHTML = '<i class="fi fi-rr-flame"></i> <div><strong>วันสอบ! (' + examsToday.length + ' วิชา)</strong> — ' +
-        examsToday.map(function(e) { return escapeHtml(e.subject_code + ' ' + e.subject_name + ' (' + e.start_time + '–' + e.end_time + ')'); }).join(' • ') + '</div>';
+        examsToday.map(function(e) { return escapeHtml(e.subject_code + ' ' + e.subject_name + ' (' + formatTimeRangeUI(e.start_time, e.end_time) + ')'); }).join(' • ') + '</div>';
     } else {
       examBanner.classList.add('hidden');
       examBanner.innerHTML = '';
@@ -8181,9 +8409,9 @@ function openClassDayModal(isoDate) {
         '</div>';
     } else {
       var periodsMeta = [
-        { key: 'morning',   title: 'ตอนเช้า',   range: '08:00 – 12:00', icon: 'fi-rr-sun',        preset: ['09:00', '12:00'] },
-        { key: 'afternoon', title: 'ตอนบ่าย',   range: '12:00 – 17:00', icon: 'fi-rr-cloud-sun',  preset: ['13:00', '16:00'] },
-        { key: 'evening',   title: 'ตอนเย็น',   range: '17:00 เป็นต้นไป', icon: 'fi-rr-moon-stars', preset: ['17:00', '19:00'] }
+        { key: 'morning',   title: 'ตอนเช้า',   range: '08.00 – 12.00 น.', icon: 'fi-rr-sun',        preset: ['09:00', '12:00'] },
+        { key: 'afternoon', title: 'ตอนบ่าย',   range: '12.00 – 17.00 น.', icon: 'fi-rr-cloud-sun',  preset: ['13:00', '16:00'] },
+        { key: 'evening',   title: 'ตอนเย็น',   range: '17.00 น. เป็นต้นไป', icon: 'fi-rr-moon-stars', preset: ['17:00', '19:00'] }
       ];
 
       var sectionsHtml = '';
@@ -8213,7 +8441,7 @@ function openClassDayModal(isoDate) {
                 '<div class="cdc-top">' +
                   '<div class="cdc-badges">' +
                     '<span class="cdc-code" style="background:' + escapeHtml(c.color || '#6366f1') + '">' + escapeHtml(c.subject_code || 'CLASS') + '</span>' +
-                    '<span class="cdc-time"><i class="fi fi-rr-clock"></i> ' + escapeHtml(c.start_time + ' – ' + c.end_time) + '</span>' +
+                    '<span class="cdc-time"><i class="fi fi-rr-clock"></i> ' + escapeHtml(formatTimeRangeUI(c.start_time, c.end_time)) + '</span>' +
                     (examFlag ? '<span class="cdc-exam-pill"><i class="fi fi-rr-flame"></i> สอบ</span>' : '') +
                   '</div>' +
                   '<div class="action-dropdown" onclick="event.stopPropagation()">' +
@@ -8427,7 +8655,7 @@ function renderTimetable() {
     if (wkExams.length > 0 && STATE.classViewMode === 'week') {
       weekBanner.classList.remove('hidden');
       weekBanner.innerHTML = '<i class="fi fi-rr-flame"></i> <strong>สัปดาห์สอบ</strong> ' +
-        '<span>(' + escapeHtml(formatThaiWeekRange(STATE.classWeekStart)) + ' • ' + wkExams.length + ' วิชาที่สอบ: ' +
+        '<span>(' + escapeHtml(formatThaiWeekRange(STATE.classWeekStart)) + ' • ' + wkExams.length + ' วิชาที่สอบ — ' +
         wkExams.map(function(e) { return escapeHtml(e.subject_code + ' ' + e.subject_name); }).join(', ') + ')</span>';
     } else {
       weekBanner.classList.add('hidden');
@@ -8456,7 +8684,7 @@ function renderTimetable() {
 
   var html = ['<div class="tt-header-cell"></div>'];
   for (var i = 0; i < totalHours; i++) {
-    html.push('<div class="tt-header-cell" style="grid-column: span 2;">' + pad2(CONFIG.GRID_START + i) + ':00</div>');
+    html.push('<div class="tt-header-cell" style="grid-column: span 2;">' + pad2(CONFIG.GRID_START + i) + '.00</div>');
   }
 
   CONFIG.CLASS_DAYS.forEach(function(day, idx) {
@@ -8502,7 +8730,7 @@ function buildClassBlock(cls) {
     'data-class-id="' + escapeHtml(cls.id) + '" style="left:' + left + '%; width:' + width + '%; background:' + escapeHtml(cls.color || '#6366f1') + ';">' +
     '<div class="cb-line cb-code">' + escapeHtml(cls.subject_code) + (badges.length ? ' <span class="cb-badges">' + badges.join('') + '</span>' : '') + '</div>' +
     (cls.subject_name ? '<div class="cb-line">' + escapeHtml(cls.subject_name) + '</div>' : '') +
-    '<div class="cb-line cb-meta">' + escapeHtml(cls.start_time) + ' - ' + escapeHtml(cls.end_time) + '</div>' +
+    '<div class="cb-line cb-meta">' + escapeHtml(formatTimeRangeUI(cls.start_time, cls.end_time)) + '</div>' +
     (cls.room ? '<div class="cb-line cb-meta">' + escapeHtml(cls.room) + '</div>' : '') +
     '<button type="button" class="class-block-edit" data-action="edit-block" data-id="' + escapeHtml(cls.id) + '" title="Session details & links"><i class="fi fi-rr-edit"></i></button>' +
     '<button type="button" class="class-block-del" data-action="del-block" data-id="' + escapeHtml(cls.id) + '" title="Remove"><i class="fi fi-rr-trash"></i></button>' +
@@ -8520,8 +8748,8 @@ function findClassOverlap(day, start, end, ignoreId) {
 
 function warnClassConflict(other) {
   Swal.fire({
-    icon: 'warning', title: 'Time conflict!',
-    text: 'This time is already used by ' + other.subject_code + ' (' + other.start_time + ' - ' + other.end_time + ').',
+    icon: 'warning', title: 'เวลาเรียนชนกัน!',
+    text: 'ช่วงเวลานี้มีวิชา ' + other.subject_code + ' (' + formatTimeRangeUI(other.start_time, other.end_time) + ') อยู่แล้ว',
     timer: 3200, showConfirmButton: false
   });
 }
@@ -10213,7 +10441,7 @@ function renderStudyTimerUI() {
   var t = STATE.study.timer;
   var mins = Math.floor(t.remainingSec / 60);
   var secs = t.remainingSec % 60;
-  var clockStr = pad2(mins) + ':' + pad2(secs);
+  var clockStr = pad2(mins) + '.' + pad2(secs);
 
   var disp = $('studyTimerDisplay');
   if (disp) disp.textContent = clockStr;
@@ -10288,7 +10516,7 @@ function renderStudySessionLogs() {
       '<span class="study-log-tag ' + (isOsce ? 'osce' : 'study') + '">' + (isOsce ? 'OSCE' : 'Focus') + '</span>' +
       '<span class="study-log-subj">' + escapeHtml(s.subject) + '</span>' +
       '<span class="study-log-desc">' + escapeHtml(s.label) + ' (' + escapeHtml(s.minutes) + 'm)</span>' +
-      '<span class="study-log-time">' + escapeHtml(s.date + ' ' + (s.time || '')) + '</span>' +
+      '<span class="study-log-time">' + escapeHtml(s.date + ' ' + formatTimeUI(s.time || '')) + '</span>' +
     '</div>';
   }).join('');
 }
@@ -10833,7 +11061,7 @@ function updateGradeCalculations() {
     if (Math.abs(diff) < 0.05) {
       bannerEl.className = 'grade-weight-banner ok';
       bannerEl.innerHTML = '<span><i class="fi fi-rr-check-circle"></i> Total Weight = <strong>100%</strong> (Balanced)</span>' +
-        (stats.gradedWeight > 0 ? '<span>Current Avg on Graded Items: <strong>' + stats.currentPerformancePct.toFixed(1) + '%</strong></span>' : '');
+        (stats.gradedWeight > 0 ? '<span>Current Avg on Graded Items <strong>' + stats.currentPerformancePct.toFixed(1) + '%</strong></span>' : '');
     } else {
       var msg = diff < 0
         ? 'Total Weight is <strong>' + stats.totalWeight.toFixed(1) + '%</strong> (Missing <strong>' + Math.abs(diff).toFixed(1) + '%</strong> to reach 100%)'
@@ -10851,7 +11079,7 @@ function updateGradeCalculations() {
   var simPoint = scoreToContinuousPoint(simTotal);
   var simBadge = $('whatIfResultBadge');
   if (simBadge) {
-    simBadge.innerHTML = 'Projected Total: <strong>' + simTotal.toFixed(2) + '%</strong> → แต้มประจำ <strong>' + simPoint.toFixed(2) + '</strong> (เกรด <strong>' + simGrade + '</strong>)';
+    simBadge.innerHTML = 'Projected Total <strong>' + simTotal.toFixed(2) + '%</strong> → แต้มประจำ <strong>' + simPoint.toFixed(2) + '</strong> (เกรด <strong>' + simGrade + '</strong>)';
   }
 
   // Grade Target Cards (Matching Reference Cutoffs: A=87.75, B+=81.25, B=75.00, C+=62.50, C=50.00, D+=37.50, D=25.00)
@@ -10994,7 +11222,7 @@ function renderScoreMatrixSheet() {
           '<thead>' +
             '<tr>' +
               '<th class="matrix-subj-th" onclick="selectStudySubject(' + arg(s.code) + ', true)" title="คลิกเพื่อเลือกวิชานี้">' +
-                '<span class="matrix-tag">รายวิชา</span> ' + escapeHtml(s.code + ': ' + s.name) + activeBadge +
+                '<span class="matrix-tag">รายวิชา</span> ' + escapeHtml(s.code + ' — ' + s.name) + activeBadge +
                 ' <button type="button" class="btn btn-secondary btn-icon btn-sm" style="margin-left:6px;width:24px;height:24px;display:inline-flex;vertical-align:middle;" onclick="event.stopPropagation();editStudySubjectPrompt(' + arg(s.code) + ')" title="แก้ไขชื่อ/รหัสวิชา"><i class="fi fi-rr-edit" style="font-size:11px;"></i></button>' +
               '</th>' +
               headerCells +
@@ -11009,7 +11237,7 @@ function renderScoreMatrixSheet() {
               '<td class="matrix-total-weight">' + st.totalWeight.toFixed(0) + '%</td>' +
               '<td class="matrix-grade-cell" rowspan="2">' +
                 '<span class="matrix-grade-badge ' + (isPassingGradeLetter(currentGrade) ? 'grade-pass' : 'grade-f') + '">' + escapeHtml(currentGrade) + '</span>' +
-                (st.gradedWeight > 0 && st.remainingWeight > 0 ? '<div class="matrix-proj-hint" title="เกรดแนวโน้มหากรักษาค่าเฉลี่ยเดิม">แนวโน้ม: ' + escapeHtml(st.projectedGrade) + '</div>' : '') +
+                (st.gradedWeight > 0 && st.remainingWeight > 0 ? '<div class="matrix-proj-hint" title="เกรดแนวโน้มหากรักษาค่าเฉลี่ยเดิม">แนวโน้ม ' + escapeHtml(st.projectedGrade) + '</div>' : '') +
               '</td>' +
             '</tr>' +
             '<tr>' +

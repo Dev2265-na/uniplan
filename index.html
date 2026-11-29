@@ -91,7 +91,7 @@
       <button class="topbar-timer-pill hidden" id="topbarTimerPill" onclick="switchModule('study')" title="Open Study & OSCE Timer">
         <i class="fi fi-rr-stopwatch"></i>
         <span id="topbarTimerMode">Pomodoro</span>
-        <strong id="topbarTimerClock">25:00</strong>
+        <strong id="topbarTimerClock">25.00</strong>
       </button>
       <div class="sync-indicator" id="syncIndicator" style="display:none">
         <span class="sync-dot saved" id="syncDot"></span>
@@ -303,7 +303,7 @@
         </div>
 
         <div class="matrix-filter-bar">
-          <div class="matrix-filter-label"><i class="fi fi-rr-eye"></i> แสดงผลตารางคะแนน:</div>
+          <div class="matrix-filter-label"><i class="fi fi-rr-eye"></i> แสดงผลตารางคะแนน</div>
           <div class="matrix-filter-pills" id="matrixFilterPills"></div>
         </div>
         <div class="score-matrix-list" id="scoreMatrixContainer"></div>
@@ -349,7 +349,7 @@
         </div>
 
         <div class="timer-preset-group">
-          <div class="timer-preset-label"><i class="fi fi-rr-stethoscope"></i> OSCE Station Simulation (Chimes at 01:00 left &amp; Time Up)</div>
+          <div class="timer-preset-label"><i class="fi fi-rr-stethoscope"></i> OSCE Station Simulation (เตือนก่อนหมดเวลา 1 นาที)</div>
           <div class="timer-preset-row">
             <button type="button" class="btn btn-sm timer-preset-btn osce-btn" id="preset_osce5" onclick="selectTimerPreset('osce5', 5, 'osce', 'OSCE Station 5m')">OSCE 5m</button>
             <button type="button" class="btn btn-sm timer-preset-btn osce-btn" id="preset_osce7" onclick="selectTimerPreset('osce7', 7, 'osce', 'OSCE Station 7m')">OSCE 7m</button>
@@ -365,7 +365,7 @@
 
         <div class="timer-display-box" id="timerDisplayBox">
           <div class="timer-mode-caption" id="timerModeCaption">Pomodoro 25m</div>
-          <div class="timer-digits" id="studyTimerDisplay">25:00</div>
+          <div class="timer-digits" id="studyTimerDisplay">25.00</div>
           <div class="timer-progress-track">
             <div class="timer-progress-bar" id="studyTimerBar" style="width: 100%;"></div>
           </div>
@@ -487,7 +487,7 @@
       <div class="whatif-simulator-box" id="whatIfSimulatorBox" style="margin-top: 16px;">
         <div class="whatif-head">
           <span><i class="fi fi-rr-sparkles"></i> What-If Simulator (ลองสมมติคะแนนสอบส่วนที่เหลือ)</span>
-          <span class="whatif-result" id="whatIfResultBadge">Projected: —</span>
+          <span class="whatif-result" id="whatIfResultBadge">Projected —</span>
         </div>
         <div class="whatif-controls">
           <input type="range" min="0" max="100" step="1" value="75" id="whatIfSlider" oninput="onWhatIfChange(this.value)" />

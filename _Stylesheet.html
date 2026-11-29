@@ -515,7 +515,7 @@ select option, select optgroup,
 .grid-scroll { flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0 16px; touch-action: pan-x; }
 
 /* ── DUTY GRID ────────────────────────────────────── */
-.duty-grid { display: grid; grid-template-columns: 130px repeat(7, minmax(150px, 1fr)); min-width: 1040px; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-glass); }
+.duty-grid { display: grid; grid-template-columns: 168px repeat(7, minmax(150px, 1fr)); min-width: 1100px; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-glass); }
 .duty-head, .duty-slot-label { background: var(--bg-secondary); border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); }
 .duty-head { padding: 12px 6px; text-align: center; font-weight: 700; font-size: 13px; color: var(--text-secondary); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; line-height: 1.45; }
 .duty-head.today { color: var(--accent-hover); background: var(--accent-light); }
@@ -2366,6 +2366,8 @@ html.modal-open, body.modal-open {
 }
 .period-filter-pill:hover { border-color: var(--accent); color: var(--text-primary); }
 .period-filter-pill.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+.period-filter-pill.pf-rama.active      { background: #e11d48; border-color: #e11d48; }
+.period-filter-pill.pf-external.active  { background: #0d9488; border-color: #0d9488; }
 .period-filter-pill.pf-morning.active   { background: #d97706; border-color: #d97706; }
 .period-filter-pill.pf-afternoon.active { background: #0284c7; border-color: #0284c7; }
 .period-filter-pill.pf-evening.active   { background: #7c3aed; border-color: #7c3aed; }
@@ -2384,10 +2386,15 @@ html.modal-open, body.modal-open {
 }
 .cml-item { display: inline-flex; align-items: center; gap: 6px; }
 .cm-period-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-.cm-period-dot.morning   { background: #f59e0b; }
-.cm-period-dot.afternoon { background: #0ea5e9; }
-.cm-period-dot.evening   { background: #8b5cf6; }
-.cm-period-dot.exam      { background: #ef4444; }
+.cm-period-dot.morning        { background: #f59e0b; }
+.cm-period-dot.afternoon      { background: #0ea5e9; }
+.cm-period-dot.evening        { background: #8b5cf6; }
+.cm-period-dot.exam           { background: #ef4444; }
+.cm-period-dot.rama-morning   { background: #d97706; }
+.cm-period-dot.rama-afternoon { background: #0284c7; }
+.cm-period-dot.ext-morning    { background: #059669; }
+.cm-period-dot.ext-afternoon  { background: #4f46e5; }
+.cm-period-dot.ext-night      { background: #7c3aed; }
 .cml-hint { margin-left: auto; font-size: 11px; color: var(--text-muted); }
 
 .cm-calendar-card {
@@ -2472,6 +2479,7 @@ html.modal-open, body.modal-open {
   padding: 2px 7px;
   border-radius: 999px;
   line-height: 1.5;
+  white-space: nowrap;
 }
 .cm-day-num.today { background: var(--accent); color: #ffffff; }
 .cm-day-num.weekend { color: var(--danger); }
@@ -2517,7 +2525,23 @@ html.modal-open, body.modal-open {
   background: rgba(239, 68, 68, 0.16);
   border-left-color: #ef4444;
 }
+.cm-period-chip.cm-stacked-chip {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  padding: 4px 6px;
+}
+.cm-chip-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+}
 .cm-p-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   font-size: 9.5px;
   font-weight: 800;
   padding: 2px 5px;
@@ -2525,11 +2549,25 @@ html.modal-open, body.modal-open {
   flex-shrink: 0;
   color: #ffffff;
   line-height: 1.45;
+  white-space: nowrap;
 }
-.cm-p-tag.morning   { background: #d97706; }
-.cm-p-tag.afternoon { background: #0284c7; }
-.cm-p-tag.evening   { background: #7c3aed; }
+.cm-p-tag.morning        { background: #d97706; }
+.cm-p-tag.afternoon      { background: #0284c7; }
+.cm-p-tag.evening        { background: #7c3aed; }
+.cm-p-tag.rama-morning   { background: #d97706; }
+.cm-p-tag.rama-afternoon { background: #0284c7; }
+.cm-p-tag.ext-morning    { background: #059669; }
+.cm-p-tag.ext-afternoon  { background: #4f46e5; }
+.cm-p-tag.ext-night      { background: #7c3aed; }
 .cm-period-chip.is-exam .cm-p-tag { background: #dc2626; }
+.cm-period-chip.duty-chip-cal {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+}
+.cm-period-chip.duty-chip-cal .cm-p-code {
+  width: 100%;
+}
 .cm-p-code {
   font-weight: 700;
   color: var(--text-primary);
@@ -2668,6 +2706,12 @@ html.modal-open, body.modal-open {
   user-select: none;
 }
 .exam-flag-toggle input { width: 16px; height: 16px; accent-color: #ef4444; cursor: pointer; }
+
+.module-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
 
 /* ── MONTHLY DUTY ROTA BY PERIOD ─────────────────── */
 .duty-month-filters {

@@ -102,9 +102,9 @@
 <!-- ── VIEW 1: MONTHLY CLASS TIMETABLE BY PERIOD ── -->
 <div class="class-month-view hidden" id="classMonthView">
   <div class="class-month-legend">
-    <span class="cml-item"><span class="cm-period-dot morning"></span> ตอนเช้า (08:00–12:00)</span>
-    <span class="cml-item"><span class="cm-period-dot afternoon"></span> ตอนบ่าย (12:00–17:00)</span>
-    <span class="cml-item"><span class="cm-period-dot evening"></span> ตอนเย็น (17:00+)</span>
+    <span class="cml-item"><span class="cm-period-dot morning"></span> ตอนเช้า (08.00–12.00 น.)</span>
+    <span class="cml-item"><span class="cm-period-dot afternoon"></span> ตอนบ่าย (12.00–17.00 น.)</span>
+    <span class="cml-item"><span class="cm-period-dot evening"></span> ตอนเย็น (17.00 น.+)</span>
     <span class="cml-item"><span class="cm-period-dot exam"></span> วันสอบ / สัปดาห์สอบ</span>
     <span class="cml-hint">คลิกที่วันใดก็ได้เพื่อดูรายละเอียด เพิ่ม แก้ไข หรือลบคาบเรียน</span>
   </div>
@@ -275,9 +275,9 @@
         <div class="form-group">
           <label class="form-label">เลือกตอนเรียนด่วน (Period)</label>
           <div class="period-preset-row">
-            <button type="button" class="btn btn-sm btn-secondary" onclick="applyBlockPeriodPreset('09:00','12:00')"><i class="fi fi-rr-sun"></i> ตอนเช้า (09:00–12:00)</button>
-            <button type="button" class="btn btn-sm btn-secondary" onclick="applyBlockPeriodPreset('13:00','16:00')"><i class="fi fi-rr-cloud-sun"></i> ตอนบ่าย (13:00–16:00)</button>
-            <button type="button" class="btn btn-sm btn-secondary" onclick="applyBlockPeriodPreset('17:00','19:00')"><i class="fi fi-rr-moon-stars"></i> ตอนเย็น (17:00–19:00)</button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="applyBlockPeriodPreset('09:00','12:00')"><i class="fi fi-rr-sun"></i> ตอนเช้า (09.00–12.00 น.)</button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="applyBlockPeriodPreset('13:00','16:00')"><i class="fi fi-rr-cloud-sun"></i> ตอนบ่าย (13.00–16.00 น.)</button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="applyBlockPeriodPreset('17:00','19:00')"><i class="fi fi-rr-moon-stars"></i> ตอนเย็น (17.00–19.00 น.)</button>
           </div>
         </div>
 
@@ -294,12 +294,12 @@
 
         <div class="form-group">
           <label class="form-label" for="blockSlideUrl"><i class="fi fi-rr-document"></i> ลิงก์สไลด์ / เอกสาร (Slides / Handout URL)</label>
-          <input type="url" class="form-input" id="blockSlideUrl" placeholder="https://drive.google.com/..." />
+          <input type="url" class="form-input" id="blockSlideUrl" placeholder="วางลิงก์ Google Drive หรือไฟล์สไลด์..." />
         </div>
 
         <div class="form-group">
           <label class="form-label" for="blockMeetingUrl"><i class="fi fi-rr-video-camera-alt"></i> ลิงก์เรียนออนไลน์ (Zoom / Meet URL)</label>
-          <input type="url" class="form-input" id="blockMeetingUrl" placeholder="https://zoom.us/j/..." />
+          <input type="url" class="form-input" id="blockMeetingUrl" placeholder="วางลิงก์ Zoom หรือ Google Meet..." />
         </div>
 
         <div class="form-group">

@@ -1,4 +1,4 @@
-<!-- _DutyModule.html — Module 2: Duty / Rota (Monthly by Period + Weekly View) -->
+<!-- _DutyModule.html — Module 2: Duty / Rota (Monthly by Shift + Weekly View) -->
 
 <!-- ── CONTROLS ──────────────────────────────────────── -->
 <div class="card section-gap toolbar-card" id="dutyControls">
@@ -37,7 +37,10 @@
             <i class="fi fi-rr-plus"></i> เพิ่มตารางเวรใหม่
           </button>
           <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); openManageDutyModal()">
-            <i class="fi fi-rr-users-gear"></i> จัดการสมาชิก &amp; ช่วงเวลาเวร
+            <i class="fi fi-rr-users-gear"></i> จัดการสมาชิก &amp; กะเวร
+          </button>
+          <button type="button" class="action-menu-item" onclick="closeAllActionMenus(); resetDutyStandardSlots()">
+            <i class="fi fi-rr-rotate-right"></i> ตั้งค่า 5 กะมาตรฐาน (รามาฯ / นอกรามาฯ)
           </button>
           <button type="button" class="action-menu-item" id="dutyEditToggleBtn" onclick="closeAllActionMenus(); toggleDutyEditMode()">
             <i class="fi fi-rr-pencil"></i> โหมดจัดเวรสัปดาห์ (ลากวาง)
@@ -79,7 +82,7 @@
     </div>
   </div>
 
-  <!-- Month / Week Navigation + Period & Member Filter Row -->
+  <!-- Month / Week Navigation + Shift & Member Filter Row -->
   <div class="toolbar-row week-nav-row" id="dutyWeekNav">
     <div class="toolbar-actions" style="align-items: center;">
       <button type="button" class="btn btn-secondary btn-icon" onclick="prevDutyPeriod()" title="ก่อนหน้า" aria-label="Previous">
@@ -94,13 +97,15 @@
       <span class="week-label" id="dutyWeekRangeLabel">กำลังโหลด...</span>
     </div>
 
-    <!-- Period & Member Filters (Month View) -->
+    <!-- Site, Shift Period & Member Filters (Month View) -->
     <div class="duty-month-filters" id="dutyMonthFilters">
       <div class="class-period-filters" id="dutyPeriodFilters">
         <button type="button" class="period-filter-pill active" data-period="all" onclick="setDutyPeriodFilter('all')">ทั้งหมด</button>
-        <button type="button" class="period-filter-pill pf-morning" data-period="morning" onclick="setDutyPeriodFilter('morning')"><i class="fi fi-rr-sun"></i> ตอนเช้า</button>
-        <button type="button" class="period-filter-pill pf-afternoon" data-period="afternoon" onclick="setDutyPeriodFilter('afternoon')"><i class="fi fi-rr-cloud-sun"></i> ตอนบ่าย</button>
-        <button type="button" class="period-filter-pill pf-evening" data-period="evening" onclick="setDutyPeriodFilter('evening')"><i class="fi fi-rr-moon-stars"></i> ตอนเย็น</button>
+        <button type="button" class="period-filter-pill pf-rama" data-period="rama" onclick="setDutyPeriodFilter('rama')"><i class="fi fi-rr-hospital"></i> รามาฯ</button>
+        <button type="button" class="period-filter-pill pf-external" data-period="external" onclick="setDutyPeriodFilter('external')"><i class="fi fi-rr-ambulance"></i> นอกรามาฯ</button>
+        <button type="button" class="period-filter-pill pf-morning" data-period="morning" onclick="setDutyPeriodFilter('morning')"><i class="fi fi-rr-sun"></i> เวรเช้า</button>
+        <button type="button" class="period-filter-pill pf-afternoon" data-period="afternoon" onclick="setDutyPeriodFilter('afternoon')"><i class="fi fi-rr-cloud-sun"></i> เวรบ่าย</button>
+        <button type="button" class="period-filter-pill pf-evening" data-period="night" onclick="setDutyPeriodFilter('night')"><i class="fi fi-rr-moon-stars"></i> เวรดึก</button>
       </div>
       <select class="form-select duty-member-filter" id="dutyMemberFilterSelect" onchange="setDutyMemberFilter(this.value)" aria-label="Filter by member">
         <option value="all">สมาชิกทุกคน</option>
@@ -109,13 +114,15 @@
   </div>
 </div>
 
-<!-- ── VIEW 1 (DEFAULT): MONTHLY DUTY CALENDAR BY PERIOD ── -->
+<!-- ── VIEW 1 (DEFAULT): MONTHLY DUTY CALENDAR BY SHIFT ── -->
 <div class="duty-month-view" id="dutyMonthView">
-  <div class="class-month-legend">
-    <span class="cml-item"><i class="fi fi-rr-sun" style="color:#f59e0b"></i> ตอนเช้า (ก่อน 12:00)</span>
-    <span class="cml-item"><i class="fi fi-rr-cloud-sun" style="color:#0ea5e9"></i> ตอนบ่าย (12:00–17:00)</span>
-    <span class="cml-item"><i class="fi fi-rr-moon-stars" style="color:#a78bfa"></i> ตอนเย็น (17:00+)</span>
-    <span class="cml-hint">คลิกที่วันใดก็ได้เพื่อดูรายละเอียดเวร เพิ่ม แก้ไข หรือลบ</span>
+  <div class="class-month-legend duty-shift-legend">
+    <span class="cml-item"><span class="cm-period-dot rama-morning"></span> เวรเช้า (รามาฯ) 07.00 – 15.00 น.</span>
+    <span class="cml-item"><span class="cm-period-dot rama-afternoon"></span> เวรบ่าย (รามาฯ) 15.00 – 23.00 น.</span>
+    <span class="cml-item"><span class="cm-period-dot ext-morning"></span> เวรเช้า (นอกรามาฯ) 08.00 – 16.00 น.</span>
+    <span class="cml-item"><span class="cm-period-dot ext-afternoon"></span> เวรบ่าย (นอกรามาฯ) 16.00 – 00.00 น.</span>
+    <span class="cml-item"><span class="cm-period-dot ext-night"></span> เวรดึก (นอกรามาฯ) 00.00 – 08.00 น.</span>
+    <span class="cml-hint">คลิกที่วันใดก็ได้เพื่อดูรายละเอียด เพิ่ม แก้ไข หรือลบเวร</span>
   </div>
   <div id="dutyMonthGridWrap"></div>
 </div>
@@ -142,7 +149,7 @@
   </div>
 </div>
 
-<!-- ── DAY DUTY POPUP MODAL (แสดงตารางเวรรายวันแยกเป็นตอน) ── -->
+<!-- ── DAY DUTY POPUP MODAL (แสดงตารางเวรรายวันแยกตามกะ) ── -->
 <div class="modal-overlay hidden" id="dutyDayModal" onclick="if(event.target===this) closeDutyDayModal()" role="dialog" aria-modal="true" aria-labelledby="dutyDayModalTitle">
   <div class="modal-content" style="max-width: 600px;">
     <div class="modal-head" style="margin-bottom: 14px;">
@@ -164,13 +171,13 @@
   </div>
 </div>
 
-<!-- ── MANAGE DUTY MEMBERS & SLOTS POPUP MODAL ─────────── -->
+<!-- ── MANAGE DUTY MEMBERS & SHIFTS POPUP MODAL ─────────── -->
 <div class="modal-overlay hidden" id="manageDutyModal" onclick="if(event.target===this) closeManageDutyModal()" role="dialog" aria-modal="true" aria-labelledby="manageDutyModalTitle">
   <div class="modal-content" style="max-width: 560px;">
     <div class="modal-head" style="margin-bottom: 14px;">
       <div>
-        <h2 class="card-title" id="manageDutyModalTitle"><i class="fi fi-rr-users-gear"></i> จัดการสมาชิก &amp; ช่วงเวลาเวร</h2>
-        <p class="study-sub" style="margin: 2px 0 0;">เพิ่มหรือลบรายชื่อสมาชิกและช่วงเวลากะเวร</p>
+        <h2 class="card-title" id="manageDutyModalTitle"><i class="fi fi-rr-users-gear"></i> จัดการสมาชิก &amp; กะเวร</h2>
+        <p class="study-sub" style="margin: 2px 0 0;">เพิ่มหรือลบรายชื่อสมาชิกและช่วงเวลากะเวร (รามาฯ / นอกรามาฯ)</p>
       </div>
       <button type="button" class="btn btn-secondary btn-icon" onclick="closeManageDutyModal()" aria-label="Close">
         <i class="fi fi-rr-cross-small"></i>
@@ -192,15 +199,20 @@
         <div id="manageDutyMembersList" class="manage-subj-list"></div>
       </div>
 
-      <!-- Time Slots Section -->
+      <!-- Time Slots / Shifts Section -->
       <div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
           <h3 style="font-size:13px; font-weight:800; margin:0; display:flex; align-items:center; gap:6px;">
-            <i class="fi fi-rr-clock"></i> ช่วงเวลาเวร / ตอน (Time Slots)
+            <i class="fi fi-rr-clock"></i> กะเวร &amp; ช่วงเวลา (Shifts)
           </h3>
-          <button type="button" class="btn btn-sm btn-secondary" onclick="addTimeSlot()">
-            <i class="fi fi-rr-plus"></i> เพิ่มช่วงเวลา
-          </button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-secondary" onclick="resetDutyStandardSlots()" title="ตั้งค่า 5 กะมาตรฐาน">
+              <i class="fi fi-rr-rotate-right"></i> 5 กะมาตรฐาน
+            </button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="addTimeSlot()">
+              <i class="fi fi-rr-plus"></i> เพิ่มช่วงเวลา
+            </button>
+          </div>
         </div>
         <div id="manageDutySlotsList" class="manage-subj-list"></div>
       </div>
@@ -229,13 +241,13 @@
           <input type="date" class="form-input" id="dutyDateInput" required />
         </div>
         <div class="form-group">
-          <label class="form-label" for="dutySlotSelect"><i class="fi fi-rr-clock"></i> ช่วงเวลา / ตอน *</label>
-          <select class="form-input" id="dutySlotSelect" required></select>
+          <label class="form-label" for="dutySlotSelect"><i class="fi fi-rr-clock"></i> กะเวร / ช่วงเวลา *</label>
+          <select class="form-input" id="dutySlotSelect" onchange="onDutySlotSelectChange()" required></select>
         </div>
       </div>
       <div class="form-group">
-        <label class="form-label" for="dutyNameInput"><i class="fi fi-rr-clipboard-list"></i> ชื่อเวร / หน้าที่ (Duty name)</label>
-        <input type="text" class="form-input" id="dutyNameInput" placeholder="เช่น เวรเช้า, Front desk, Lab duty" maxlength="200" />
+        <label class="form-label" for="dutyNameInput"><i class="fi fi-rr-clipboard-list"></i> ชื่อเวร / หน่วยงาน (Duty name)</label>
+        <input type="text" class="form-input" id="dutyNameInput" placeholder="เช่น เวรเช้า (รามาฯ), ER, หน่วยกู้ชีพนอกรามาฯ" maxlength="200" />
       </div>
       <div class="form-group">
         <label class="form-label" for="dutyNotesInput"><i class="fi fi-rr-notebook"></i> บันทึกเพิ่มเติม (Notes)</label>
