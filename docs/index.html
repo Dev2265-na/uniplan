@@ -2844,12 +2844,22 @@ html.modal-open, body.modal-open {
 [data-theme="light"] .cm-cell:hover { background: #f1f5f9; }
 [data-theme="light"] .cm-cell.is-today { background: rgba(79, 70, 229, 0.10); }
 [data-theme="light"] .cm-cell.other-month { background: rgba(241, 245, 249, 0.65); opacity: 0.78; }
-[data-theme="light"] .period-filter-pill {
+[data-theme="light"] .period-filter-pill:not(.active) {
   background: #ffffff;
   color: #334155;
   border-color: rgba(15, 23, 42, 0.14);
 }
-[data-theme="light"] .period-filter-pill.active { color: #ffffff; }
+[data-theme="light"] .period-filter-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+[data-theme="light"] .period-filter-pill.pf-rama.active      { background: #e11d48; border-color: #e11d48; color: #ffffff; }
+[data-theme="light"] .period-filter-pill.pf-external.active  { background: #0d9488; border-color: #0d9488; color: #ffffff; }
+[data-theme="light"] .period-filter-pill.pf-morning.active   { background: #d97706; border-color: #d97706; color: #ffffff; }
+[data-theme="light"] .period-filter-pill.pf-afternoon.active { background: #0284c7; border-color: #0284c7; color: #ffffff; }
+[data-theme="light"] .period-filter-pill.pf-evening.active   { background: #7c3aed; border-color: #7c3aed; color: #ffffff; }
+[data-theme="light"] .period-filter-pill.pf-exam.active      { background: #dc2626; border-color: #dc2626; color: #ffffff; }
 [data-theme="light"] .class-day-card,
 [data-theme="light"] .manage-subj-row {
   background: #f8fafc;
@@ -2901,8 +2911,19 @@ html.modal-open, body.modal-open {
   .nav-btn.active .nav-icon { background: var(--accent-light); padding: 4px 12px; border-radius: 14px; }
 
   .main-content { margin-left: 12px; margin-right: 12px; margin-bottom: 96px; padding-bottom: 0; }
-  .topbar { padding: 12px 4px; }
-  .topbar-title { font-size: 20px; }
+  .topbar { padding: 12px 4px; gap: 8px; }
+  .topbar-title {
+    font-size: 19px;
+    line-height: 1.55;
+    padding: 2px 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .topbar-actions { gap: 6px; flex-shrink: 0; }
+  .sync-indicator { padding: 6px 8px; gap: 0; }
+  .sync-indicator .syncText { display: none; }
   .menu-toggle { display: none; }
 
   html, body {
@@ -2951,20 +2972,31 @@ html.modal-open, body.modal-open {
     min-height: 76px;
     padding: 4px 2px;
     gap: 3px;
+    overflow: hidden;
   }
   .cm-day-num { font-size: 10px; padding: 2px 5px; line-height: 1.45; }
   .cm-exam-tag { font-size: 8.5px; padding: 2px 5px; line-height: 1.4; }
   .cm-exam-tag i { display: none; }
   .cm-period-chip {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
     gap: 2px;
-    padding: 3px 4px;
+    padding: 3px 3px;
     border-left-width: 2px;
     font-size: 9.5px;
     line-height: 1.5;
+    overflow: hidden;
   }
-  .cm-p-tag { font-size: 8.5px; padding: 1px 4px; line-height: 1.45; }
+  .cm-chip-top { width: 100%; max-width: 100%; overflow: hidden; }
+  .cm-period-chip .cm-p-tag {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 7.5px;
+    padding: 2px 3px;
+    line-height: 1.55;
+  }
   .cm-p-code { width: 100%; font-size: 9.5px; line-height: 1.55; padding: 1px 0; }
   .cm-p-time { display: none; }
 
@@ -7575,7 +7607,7 @@ function renderDutyGrid() {
     html += '<div class="duty-slot-label">' +
       '<span class="cm-p-tag ' + meta.tagClass + '">' + escapeHtml(meta.name) + '</span>' +
       '<span class="slot-times">' + escapeHtml(formatTimeRangeUI(slot.start, slot.end)) + '</span>' +
-      '<button type="button" class="slot-remove" data-action="del-slot" data-start="' + slot.start + '" data-end="' + slot.end + '"><i class="fi fi-rr-minus-small"></i> Remove</button></div>';
+      '<button type="button" class="slot-remove" data-action="del-slot" data-start="' + slot.start + '" data-end="' + slot.end + '"><i class="fi fi-rr-minus-small"></i> ' + escapeHtml(t('ลบ', 'Remove')) + '</button></div>';
 
     CONFIG.DUTY_DAYS.forEach(function(day) {
       html += '<div class="duty-cell" data-day="' + day + '" data-start="' + slot.start + '" data-end="' + slot.end + '">';
@@ -8559,7 +8591,7 @@ function renderClassMonthView() {
               'style="--chip-color:' + escapeHtml(c.color || '#6366f1') + '" ' +
               'title="' + escapeHtml(pInfo.fullLabel + ' ' + formatTimeRangeUI(c.start_time, c.end_time) + ' • ' + c.subject_code + ' ' + c.subject_name + (c.room ? ' (' + c.room + ')' : '')) + '">' +
               '<div class="cm-chip-top">' +
-                '<span class="cm-p-tag ' + pInfo.key + '">' + (examCls ? 'สอบ' : pInfo.label) + '</span>' +
+                '<span class="cm-p-tag ' + pInfo.key + '">' + (examCls ? t('สอบ', 'Exam') : pInfo.label) + '</span>' +
                 '<span class="cm-p-time">' + escapeHtml(formatTimeUI(c.start_time)) + '</span>' +
               '</div>' +
               '<span class="cm-p-code">' + escapeHtml(c.subject_code || c.subject_name) + '</span>' +

@@ -3132,7 +3132,7 @@ function renderDutyGrid() {
     html += '<div class="duty-slot-label">' +
       '<span class="cm-p-tag ' + meta.tagClass + '">' + escapeHtml(meta.name) + '</span>' +
       '<span class="slot-times">' + escapeHtml(formatTimeRangeUI(slot.start, slot.end)) + '</span>' +
-      '<button type="button" class="slot-remove" data-action="del-slot" data-start="' + slot.start + '" data-end="' + slot.end + '"><i class="fi fi-rr-minus-small"></i> Remove</button></div>';
+      '<button type="button" class="slot-remove" data-action="del-slot" data-start="' + slot.start + '" data-end="' + slot.end + '"><i class="fi fi-rr-minus-small"></i> ' + escapeHtml(t('ลบ', 'Remove')) + '</button></div>';
 
     CONFIG.DUTY_DAYS.forEach(function(day) {
       html += '<div class="duty-cell" data-day="' + day + '" data-start="' + slot.start + '" data-end="' + slot.end + '">';
@@ -4116,7 +4116,7 @@ function renderClassMonthView() {
               'style="--chip-color:' + escapeHtml(c.color || '#6366f1') + '" ' +
               'title="' + escapeHtml(pInfo.fullLabel + ' ' + formatTimeRangeUI(c.start_time, c.end_time) + ' • ' + c.subject_code + ' ' + c.subject_name + (c.room ? ' (' + c.room + ')' : '')) + '">' +
               '<div class="cm-chip-top">' +
-                '<span class="cm-p-tag ' + pInfo.key + '">' + (examCls ? 'สอบ' : pInfo.label) + '</span>' +
+                '<span class="cm-p-tag ' + pInfo.key + '">' + (examCls ? t('สอบ', 'Exam') : pInfo.label) + '</span>' +
                 '<span class="cm-p-time">' + escapeHtml(formatTimeUI(c.start_time)) + '</span>' +
               '</div>' +
               '<span class="cm-p-code">' + escapeHtml(c.subject_code || c.subject_name) + '</span>' +
