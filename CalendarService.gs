@@ -36,6 +36,9 @@ var THAI_HOLIDAY_CALENDAR_ID = 'th.thai#holiday@group.v.calendar.google.com';
 // Discord Webhook URL for UniPlan notifications & rota sharing
 var DISCORD_WEBHOOK_URL = ['https://discord.com/api', 'webhooks', '1516324154930892891', '1H4mjugCKn1K1rzFngheFxsPZQqwSigkIIXJ483wOfCMyN5jcoqvRAxHAHGV1AynVvEP'].join('/');
 
+// Flaticon UIcons rendered as PNG badges (hosted on GitHub Pages) for Discord embed icons
+var DISCORD_ICON_BASE = 'https://dev2265-na.github.io/uniplan/icons/discord/';
+
 var CalendarService = (function() {
 
   /**
@@ -661,7 +664,7 @@ var CalendarService = (function() {
         });
 
         fields.push({
-          name: '📅 ' + dayCode + ' (' + dateLabel + ')',
+          name: dayCode + ' • ' + dateLabel,
           value: lines.join('\n'),
           inline: false
         });
@@ -685,11 +688,13 @@ var CalendarService = (function() {
 
       var payload = {
         embeds: [{
-          title: '🛡️ Duty Rota — ' + titleWeek + (memberFilter !== 'all' ? ' (' + memberFilter + ')' : ''),
-          description: 'Total shifts: **' + filtered.length + '**',
+          author: { name: 'UniPlan • Duty Rota', icon_url: DISCORD_ICON_BASE + 'duty.png' },
+          title: 'Duty Rota — ' + titleWeek + (memberFilter !== 'all' ? ' (' + memberFilter + ')' : ''),
+          description: 'Total shifts **' + filtered.length + '**',
           color: 6514417, // #6366f1
+          thumbnail: { url: DISCORD_ICON_BASE + 'duty.png' },
           fields: fields,
-          footer: { text: 'UniPlan • Synced from Duty Rota' },
+          footer: { text: 'UniPlan • Synced from Duty Rota', icon_url: DISCORD_ICON_BASE + 'uniplan.png' },
           timestamp: new Date().toISOString()
         }]
       };
@@ -852,9 +857,9 @@ var CalendarService = (function() {
 
         var lines = dayClasses.map(function(c) {
           var extras = [];
-          if (c.room) extras.push('📍 `' + c.room + '`');
-          if (c.slide_url) extras.push('[📄 Slides](' + c.slide_url + ')');
-          if (c.meeting_url) extras.push('[🎥 Join](' + c.meeting_url + ')');
+          if (c.room) extras.push('Room `' + c.room + '`');
+          if (c.slide_url) extras.push('[Slides](' + c.slide_url + ')');
+          if (c.meeting_url) extras.push('[Join](' + c.meeting_url + ')');
           return '• `' + c.start_time + '–' + c.end_time + '` **' + c.subject_code + '**' +
                  (c.subject_name ? ' — ' + c.subject_name : '') +
                  (extras.length ? ' (' + extras.join(' • ') + ')' : '') +
@@ -862,7 +867,7 @@ var CalendarService = (function() {
         });
 
         fields.push({
-          name: '📚 ' + dObj.label + ' (' + dateLabel + ')',
+          name: dObj.label + ' • ' + dateLabel,
           value: lines.join('\n').substring(0, 1020),
           inline: false
         });
@@ -886,11 +891,13 @@ var CalendarService = (function() {
 
       var payload = {
         embeds: [{
-          title: '🎓 Class Timetable — ' + titleWeek + (subjectFilter !== 'all' ? ' (' + subjectFilter + ')' : ''),
-          description: 'Total sessions: **' + filtered.length + '**',
+          author: { name: 'UniPlan • Class Timetable', icon_url: DISCORD_ICON_BASE + 'class.png' },
+          title: 'Class Timetable — ' + titleWeek + (subjectFilter !== 'all' ? ' (' + subjectFilter + ')' : ''),
+          description: 'Total sessions **' + filtered.length + '**',
           color: 1096065, // #10b981
+          thumbnail: { url: DISCORD_ICON_BASE + 'class.png' },
           fields: fields,
-          footer: { text: 'UniPlan • Synced from Class Schedule' },
+          footer: { text: 'UniPlan • Synced from Class Schedule', icon_url: DISCORD_ICON_BASE + 'uniplan.png' },
           timestamp: new Date().toISOString()
         }]
       };
