@@ -41,12 +41,117 @@ var DISCORD_ICON_BASE = 'https://dev2265-na.github.io/uniplan/icons/discord/';
 
 var CalendarService = (function() {
 
+  var INTEGRATIONS_PROP_KEY = 'uniplan_integrations_v1';
+
   /**
-   * Get the dedicated calendar — auto-detect or auto-create.
-   * Uses PropertiesService to cache the Calendar ID for speed.
+   * Read saved notification channels & calendar preferences from Script Properties.
    */
-  function getOrCreateDedicatedCalendar() {
+  function readIntegrationConfig() {
+    var fallback = {
+      channels: [],
+      defaultDutyChannelId: '',
+      defaultClassChannelId: '',
+      primaryCalendarId: '',
+      extraCalendarIds: []
+    };
+    try {
+      var raw = PropertiesService.getScriptProperties().getProperty(INTEGRATIONS_PROP_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          fallback.channels = Array.isArray(parsed.channels) ? parsed.channels : [];
+          fallback.defaultDutyChannelId = parsed.defaultDutyChannelId || '';
+          fallback.defaultClassChannelId = parsed.defaultClassChannelId || '';
+          fallback.primaryCalendarId = parsed.primaryCalendarId || '';
+          fallback.extraCalendarIds = Array.isArray(parsed.extraCalendarIds) ? parsed.extraCalendarIds : [];
+        }
+      }
+    } catch (e) {}
+
+    // Seed legacy webhook as default channel if none saved yet
+    if (fallback.channels.length === 0) {
+      var envUrl = '';
+      try { envUrl = PropertiesService.getScriptProperties().getProperty('DISCORD_WEBHOOK_URL') || ''; } catch (e) {}
+      var legacyUrl = envUrl || DISCORD_WEBHOOK_URL;
+      if (legacyUrl) {
+        fallback.channels.push({
+          id: 'default_discord',
+          name: 'Discord หลัก',
+          type: 'discord',
+          url: legacyUrl,
+          target: 'both'
+        });
+      }
+    }
+    return fallback;
+  }
+
+  function writeIntegrationConfig(cfg) {
+    var clean = {
+      channels: Array.isArray(cfg.channels) ? cfg.channels : [],
+      defaultDutyChannelId: cfg.defaultDutyChannelId || '',
+      defaultClassChannelId: cfg.defaultClassChannelId || '',
+      primaryCalendarId: cfg.primaryCalendarId || '',
+      extraCalendarIds: Array.isArray(cfg.extraCalendarIds) ? cfg.extraCalendarIds : []
+    };
+    PropertiesService.getScriptProperties().setProperty(INTEGRATIONS_PROP_KEY, JSON.stringify(clean));
+    if (clean.primaryCalendarId) {
+      try { PropertiesService.getUserProperties().setProperty('calendargas_calendar_id', clean.primaryCalendarId); } catch (e) {}
+    }
+    return clean;
+  }
+
+  function isValidDiscordWebhook(url) {
+    return /^https:\/\/(discord\.com|discordapp\.com|ptb\.discord\.com|canary\.discord\.com)\/api\/webhooks\/\d+\/[A-Za-z0-9_-]+/.test(String(url || '').trim());
+  }
+
+  /**
+   * Resolve Discord Webhook URL by channelId, module default, or first configured channel.
+   */
+  function resolveDiscordWebhookUrl(channelId, kind) {
+    var cfg = readIntegrationConfig();
+    var list = cfg.channels || [];
+    if (channelId) {
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].id === channelId && list[i].url) return list[i].url;
+      }
+    }
+    var defId = kind === 'duty' ? cfg.defaultDutyChannelId : (kind === 'class' ? cfg.defaultClassChannelId : '');
+    if (defId) {
+      for (var j = 0; j < list.length; j++) {
+        if (list[j].id === defId && list[j].url) return list[j].url;
+      }
+    }
+    if (list.length > 0 && list[0].url) return list[0].url;
+    var envUrl = '';
+    try { envUrl = PropertiesService.getScriptProperties().getProperty('DISCORD_WEBHOOK_URL') || ''; } catch (e) {}
+    return envUrl || DISCORD_WEBHOOK_URL || '';
+  }
+
+  /**
+   * Get the dedicated calendar — honors user's selected primaryCalendarId first,
+   * then falls back to legacy / cached / auto-created 'CalendarGAS Tasks'.
+   */
+  function getOrCreateDedicatedCalendar(preferredCalendarId) {
     var props = PropertiesService.getUserProperties();
+
+    if (preferredCalendarId) {
+      try {
+        var prefCal = CalendarApp.getCalendarById(preferredCalendarId);
+        if (prefCal) return prefCal;
+      } catch (e) {}
+    }
+
+    var cfg = readIntegrationConfig();
+    if (cfg.primaryCalendarId) {
+      try {
+        var cfgCal = CalendarApp.getCalendarById(cfg.primaryCalendarId);
+        if (cfgCal) {
+          props.setProperty('calendargas_calendar_id', cfg.primaryCalendarId);
+          return cfgCal;
+        }
+      } catch (e) {}
+    }
     
     // Attempt to use legacy calendar first to prevent data loss for existing users
     // This is safely wrapped in try-catch so it won't break for new users
@@ -92,7 +197,7 @@ var CalendarService = (function() {
   }
 
   /**
-   * Collect all relevant task calendars (dedicated + legacy + owned 'CalendarGAS Tasks')
+   * Collect all relevant task calendars (primary + extra user calendars + legacy + owned 'CalendarGAS Tasks')
    * so tasks are always found even if created in a previous calendar instance.
    */
   function getAllTaskCalendars() {
@@ -110,6 +215,18 @@ var CalendarService = (function() {
     }
 
     try { addCal(getOrCreateDedicatedCalendar()); } catch (e) {}
+
+    // Include user-selected extra calendars from Settings
+    try {
+      var cfg = readIntegrationConfig();
+      var extras = cfg.extraCalendarIds || [];
+      for (var k = 0; k < extras.length; k++) {
+        try {
+          var ec = CalendarApp.getCalendarById(extras[k]);
+          if (ec) addCal(ec);
+        } catch (e) {}
+      }
+    } catch (e) {}
 
     var knownGroupIds = [
       LEGACY_CALENDAR_ID,
@@ -590,7 +707,7 @@ var CalendarService = (function() {
         return { success: true, created: 0, skipped: 0, total: 0 };
       }
 
-      var cal = getOrCreateDedicatedCalendar();
+      var cal = getOrCreateDedicatedCalendar(options.calendarId);
       var created = 0;
       var skipped = 0;
 
@@ -749,7 +866,12 @@ var CalendarService = (function() {
         }]
       };
 
-      var response = UrlFetchApp.fetch(DISCORD_WEBHOOK_URL, {
+      var webhookUrl = resolveDiscordWebhookUrl(options.channelId, 'duty');
+      if (!webhookUrl) {
+        return { success: false, error: isTh ? 'ยังไม่ได้ตั้งค่าช่องทาง Discord (เปิดเมนูตั้งค่าเพื่อเพิ่ม Webhook)' : 'No Discord webhook configured. Open Settings to add a channel.' };
+      }
+
+      var response = UrlFetchApp.fetch(webhookUrl, {
         method: 'post',
         contentType: 'application/json',
         payload: JSON.stringify(payload),
@@ -824,7 +946,7 @@ var CalendarService = (function() {
         return { success: true, created: 0, skipped: 0, total: 0 };
       }
 
-      var cal = getOrCreateDedicatedCalendar();
+      var cal = getOrCreateDedicatedCalendar(options.calendarId);
       var created = 0;
       var skipped = 0;
 
@@ -964,7 +1086,12 @@ var CalendarService = (function() {
         }]
       };
 
-      var response = UrlFetchApp.fetch(DISCORD_WEBHOOK_URL, {
+      var webhookUrl = resolveDiscordWebhookUrl(options.channelId, 'class');
+      if (!webhookUrl) {
+        return { success: false, error: isTh ? 'ยังไม่ได้ตั้งค่าช่องทาง Discord (เปิดเมนูตั้งค่าเพื่อเพิ่ม Webhook)' : 'No Discord webhook configured. Open Settings to add a channel.' };
+      }
+
+      var response = UrlFetchApp.fetch(webhookUrl, {
         method: 'post',
         contentType: 'application/json',
         payload: JSON.stringify(payload),
@@ -977,6 +1104,164 @@ var CalendarService = (function() {
       }
 
       return { success: true, count: filtered.length };
+    } catch (e) {
+      return { success: false, error: e.message };
+    }
+  }
+
+  /**
+   * List all accessible Google Calendars + saved integration settings (Discord channels & calendar selection)
+   */
+  function getIntegrationSettings() {
+    try {
+      var cfg = readIntegrationConfig();
+      var calendars = [];
+      var activeCalId = '';
+      try { activeCalId = getOrCreateDedicatedCalendar().getId(); } catch (e) {}
+
+      try {
+        var allCals = CalendarApp.getAllCalendars();
+        for (var i = 0; i < allCals.length; i++) {
+          var c = allCals[i];
+          var cid = c.getId();
+          if (cid === THAI_HOLIDAY_CALENDAR_ID) continue;
+          calendars.push({
+            id: cid,
+            name: c.getName() || cid,
+            color: c.getColor() || '#6366f1',
+            isOwned: c.isOwnedByMe ? c.isOwnedByMe() : false,
+            isPrimary: cid === (cfg.primaryCalendarId || activeCalId)
+          });
+        }
+      } catch (e) {}
+
+      return {
+        success: true,
+        data: {
+          channels: cfg.channels,
+          defaultDutyChannelId: cfg.defaultDutyChannelId,
+          defaultClassChannelId: cfg.defaultClassChannelId,
+          primaryCalendarId: cfg.primaryCalendarId || activeCalId,
+          extraCalendarIds: cfg.extraCalendarIds,
+          calendars: calendars
+        }
+      };
+    } catch (e) {
+      return { success: false, error: e.message };
+    }
+  }
+
+  /**
+   * Save notification channels & calendar preferences to GAS Script Properties
+   */
+  function saveIntegrationSettings(settings) {
+    try {
+      settings = settings || {};
+      var channels = Array.isArray(settings.channels) ? settings.channels : [];
+      var cleanChannels = [];
+      for (var i = 0; i < channels.length; i++) {
+        var ch = channels[i];
+        if (!ch || !ch.url) continue;
+        var u = String(ch.url).trim();
+        if (!isValidDiscordWebhook(u)) {
+          return { success: false, error: 'Invalid Discord Webhook URL: ' + (ch.name || u) };
+        }
+        cleanChannels.push({
+          id: ch.id || ('ch_' + Date.now() + '_' + i),
+          name: String(ch.name || 'Discord').trim().substring(0, 60),
+          type: 'discord',
+          url: u,
+          target: ch.target || 'both'
+        });
+      }
+
+      var saved = writeIntegrationConfig({
+        channels: cleanChannels,
+        defaultDutyChannelId: settings.defaultDutyChannelId || '',
+        defaultClassChannelId: settings.defaultClassChannelId || '',
+        primaryCalendarId: settings.primaryCalendarId || '',
+        extraCalendarIds: Array.isArray(settings.extraCalendarIds) ? settings.extraCalendarIds : []
+      });
+
+      return { success: true, data: saved };
+    } catch (e) {
+      return { success: false, error: e.message };
+    }
+  }
+
+  /**
+   * Create a new Google Calendar in the user's Google account
+   */
+  function createUserCalendar(payload) {
+    try {
+      payload = payload || {};
+      var name = String(payload.name || '').trim();
+      if (!name) return { success: false, error: 'Calendar name is required' };
+      var opts = { summary: String(payload.summary || 'Created by UniPlan').trim() };
+      if (payload.color) opts.color = String(payload.color);
+
+      var newCal = CalendarApp.createCalendar(name, opts);
+      var newId = newCal.getId();
+
+      var cfg = readIntegrationConfig();
+      if (payload.setAsPrimary) {
+        cfg.primaryCalendarId = newId;
+      } else {
+        if (cfg.extraCalendarIds.indexOf(newId) === -1) cfg.extraCalendarIds.push(newId);
+      }
+      writeIntegrationConfig(cfg);
+
+      return {
+        success: true,
+        calendar: {
+          id: newId,
+          name: newCal.getName(),
+          color: newCal.getColor() || '#6366f1',
+          isOwned: true,
+          isPrimary: !!payload.setAsPrimary
+        }
+      };
+    } catch (e) {
+      return { success: false, error: e.message };
+    }
+  }
+
+  /**
+   * Send a test notification to a Discord Webhook URL
+   */
+  function testNotificationChannel(payload) {
+    try {
+      payload = payload || {};
+      var url = String(payload.url || '').trim();
+      if (!isValidDiscordWebhook(url)) {
+        return { success: false, error: 'Invalid Discord Webhook URL' };
+      }
+      var isTh = payload.lang !== 'en';
+      var chName = String(payload.name || 'Discord').trim();
+      var body = {
+        embeds: [{
+          author: { name: 'UniPlan • ' + chName, icon_url: DISCORD_ICON_BASE + 'uniplan.png' },
+          title: isTh ? 'ทดสอบการเชื่อมต่อสำเร็จ' : 'Connection test successful',
+          description: isTh
+            ? 'ช่องทาง **' + chName + '** พร้อมรับการแจ้งเตือนตารางเวรและตารางเรียนจาก UniPlan แล้ว'
+            : 'Channel **' + chName + '** is ready to receive Duty Rota and Class Timetable updates from UniPlan.',
+          color: 5195493,
+          thumbnail: { url: DISCORD_ICON_BASE + 'uniplan.png' },
+          footer: { text: isTh ? 'UniPlan • ทดสอบระบบแจ้งเตือน' : 'UniPlan • Notification test', icon_url: DISCORD_ICON_BASE + 'uniplan.png' },
+          timestamp: new Date().toISOString()
+        }]
+      };
+      var res = UrlFetchApp.fetch(url, {
+        method: 'post',
+        contentType: 'application/json',
+        payload: JSON.stringify(body),
+        muteHttpExceptions: true
+      });
+      var code = res.getResponseCode();
+      if (code < 200 || code >= 300) {
+        return { success: false, error: 'Discord returned HTTP ' + code };
+      }
+      return { success: true };
     } catch (e) {
       return { success: false, error: e.message };
     }
@@ -995,7 +1280,11 @@ var CalendarService = (function() {
     syncDutyToCalendar: syncDutyToCalendar,
     sendDutyToDiscord: sendDutyToDiscord,
     syncClassesToCalendar: syncClassesToCalendar,
-    sendClassesToDiscord: sendClassesToDiscord
+    sendClassesToDiscord: sendClassesToDiscord,
+    getIntegrationSettings: getIntegrationSettings,
+    saveIntegrationSettings: saveIntegrationSettings,
+    createUserCalendar: createUserCalendar,
+    testNotificationChannel: testNotificationChannel
   };
 
 })();

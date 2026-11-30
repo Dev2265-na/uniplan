@@ -101,6 +101,9 @@
         <i class="fi fi-rr-globe"></i>
         <span id="langToggleLabel">TH</span>
       </button>
+      <button id="settingsBtn" onclick="openIntegrationSettingsModal()" title="ตั้งค่าการแจ้งเตือนและปฏิทิน" class="btn-icon theme-btn" aria-label="Settings">
+        <i class="fi fi-rr-settings"></i>
+      </button>
       <button id="topbarRefreshBtn" onclick="refreshAppOnDevice()" title="รีเฟรชข้อมูลและอัปเดตหน้าเว็บ (สำหรับ iPad / Home Screen)" class="btn-icon theme-btn">
         <i class="fi fi-rr-refresh"></i>
       </button>
@@ -527,6 +530,102 @@
         </button>
         <button type="button" class="btn btn-sm btn-secondary" onclick="closeSubjectDetailModal()">
           ปิด
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── INTEGRATION SETTINGS MODAL (CHANNELS & CALENDARS) ── -->
+<div class="modal-overlay hidden" id="integrationSettingsModal" onclick="if(event.target===this) closeIntegrationSettingsModal()">
+  <div class="modal-box modal-lg">
+    <div class="modal-header">
+      <h3 class="modal-title-flex">
+        <i class="fi fi-rr-settings"></i>
+        <span data-th="ตั้งค่าการแจ้งเตือนและปฏิทิน" data-en="Notifications & Calendars">ตั้งค่าการแจ้งเตือนและปฏิทิน</span>
+      </h3>
+      <button class="modal-close" type="button" onclick="closeIntegrationSettingsModal()" aria-label="Close"><i class="fi fi-rr-cross-small"></i></button>
+    </div>
+
+    <div class="settings-tabs">
+      <button type="button" class="settings-tab active" id="settingsTabChannels" onclick="switchSettingsTab('channels')">
+        <i class="fi fi-rr-bell"></i>
+        <span data-th="ช่องทางแจ้งเตือน (Discord)" data-en="Discord Channels">ช่องทางแจ้งเตือน (Discord)</span>
+      </button>
+      <button type="button" class="settings-tab" id="settingsTabCalendars" onclick="switchSettingsTab('calendars')">
+        <i class="fi fi-rr-calendar"></i>
+        <span data-th="ปฏิทิน Google" data-en="Google Calendars">ปฏิทิน Google</span>
+      </button>
+    </div>
+
+    <div class="settings-body">
+      <!-- TAB 1: DISCORD CHANNELS -->
+      <div id="settingsPaneChannels">
+        <p class="settings-hint" data-th="เพิ่ม Discord Webhook ได้หลายห้อง (เช่น ห้องเวร ห้องเรียน หรือห้องส่วนตัว) ระบบจะเก็บค่าไว้ในบัญชี Google Apps Script ของคุณ" data-en="Add multiple Discord Webhook channels (such as Duty, Classes, or Personal). Settings are saved in your Google Apps Script account.">เพิ่ม Discord Webhook ได้หลายห้อง (เช่น ห้องเวร ห้องเรียน หรือห้องส่วนตัว) ระบบจะเก็บค่าไว้ในบัญชี Google Apps Script ของคุณ</p>
+
+        <div id="settingsChannelList" class="settings-list"></div>
+
+        <div class="settings-add-box">
+          <div class="settings-sub-title" data-th="เพิ่มช่องทาง Discord ใหม่" data-en="Add Discord Channel">เพิ่มช่องทาง Discord ใหม่</div>
+          <div class="settings-add-grid">
+            <input type="text" id="newChannelName" class="form-input" data-ph-th="ชื่อห้อง เช่น ห้องเวร / ห้องเรียน" data-ph-en="Channel name (e.g. Duty / Classes)" placeholder="ชื่อห้อง เช่น ห้องเวร / ห้องเรียน" maxlength="60">
+            <input type="url" id="newChannelUrl" class="form-input" data-ph-th="วางลิงก์ Discord Webhook URL" data-ph-en="Paste Discord Webhook URL" placeholder="วางลิงก์ Discord Webhook URL">
+            <button type="button" class="btn btn-sm btn-primary" onclick="addDiscordChannelFromForm()">
+              <i class="fi fi-rr-plus"></i> <span data-th="เพิ่มช่องทาง" data-en="Add">เพิ่มช่องทาง</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="settings-defaults-grid">
+          <div class="form-group">
+            <label for="defaultDutyChannelSelect" data-th="ห้องหลักสำหรับตารางเวร" data-en="Default channel for Duty Rota">ห้องหลักสำหรับตารางเวร</label>
+            <select id="defaultDutyChannelSelect" class="form-select"></select>
+          </div>
+          <div class="form-group">
+            <label for="defaultClassChannelSelect" data-th="ห้องหลักสำหรับตารางเรียน" data-en="Default channel for Class Timetable">ห้องหลักสำหรับตารางเรียน</label>
+            <select id="defaultClassChannelSelect" class="form-select"></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: GOOGLE CALENDARS -->
+      <div id="settingsPaneCalendars" class="hidden">
+        <p class="settings-hint" data-th="เลือกปฏิทินหลักสำหรับบันทึกงานและซิงก์ตาราง หรือเปิดปฏิทินอื่นในบัญชี Google ของคุณเพื่อแสดงร่วมกัน" data-en="Choose your primary calendar for saving tasks and syncing schedules, or enable additional calendars from your Google account.">เลือกปฏิทินหลักสำหรับบันทึกงานและซิงก์ตาราง หรือเปิดปฏิทินอื่นในบัญชี Google ของคุณเพื่อแสดงร่วมกัน</p>
+
+        <div class="form-group">
+          <label for="primaryCalendarSelect" data-th="ปฏิทินหลัก (ใช้บันทึกงานและซิงก์)" data-en="Primary Calendar (for tasks & sync)">ปฏิทินหลัก (ใช้บันทึกงานและซิงก์)</label>
+          <select id="primaryCalendarSelect" class="form-select"></select>
+        </div>
+
+        <div class="settings-sub-title" style="margin-top:14px;" data-th="ปฏิทินเพิ่มเติมที่แสดงร่วมกัน" data-en="Additional Calendars to Display">ปฏิทินเพิ่มเติมที่แสดงร่วมกัน</div>
+        <div id="settingsCalendarList" class="settings-list"></div>
+
+        <div class="settings-add-box">
+          <div class="settings-sub-title" data-th="สร้างปฏิทิน Google ใหม่" data-en="Create New Google Calendar">สร้างปฏิทิน Google ใหม่</div>
+          <div class="settings-add-grid">
+            <input type="text" id="newCalendarName" class="form-input" data-ph-th="ชื่อปฏิทินใหม่ เช่น ตารางเรียน / เวร" data-ph-en="New calendar name (e.g. UniPlan)" placeholder="ชื่อปฏิทินใหม่ เช่น ตารางเรียน / เวร" maxlength="60">
+            <label class="settings-check-inline">
+              <input type="checkbox" id="newCalendarSetPrimary" checked>
+              <span data-th="ตั้งเป็นปฏิทินหลัก" data-en="Set as primary">ตั้งเป็นปฏิทินหลัก</span>
+            </label>
+            <button type="button" class="btn btn-sm btn-primary" onclick="createNewUserCalendarFromForm()">
+              <i class="fi fi-rr-plus"></i> <span data-th="สร้างปฏิทิน" data-en="Create">สร้างปฏิทิน</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-actions split" style="margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border);">
+      <div>
+        <button type="button" class="btn btn-sm btn-secondary" onclick="loadIntegrationSettings(true)">
+          <i class="fi fi-rr-refresh"></i> <span data-th="โหลดรายการใหม่" data-en="Reload">โหลดรายการใหม่</span>
+        </button>
+      </div>
+      <div class="modal-actions-right">
+        <button type="button" class="btn btn-sm btn-secondary" onclick="closeIntegrationSettingsModal()" data-th="ปิด" data-en="Close">ปิด</button>
+        <button type="button" class="btn btn-sm btn-primary" onclick="saveIntegrationSettingsFromModal()">
+          <i class="fi fi-rr-disk"></i> <span data-th="บันทึกการตั้งค่า" data-en="Save Settings">บันทึกการตั้งค่า</span>
         </button>
       </div>
     </div>

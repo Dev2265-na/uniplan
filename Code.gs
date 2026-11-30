@@ -64,8 +64,12 @@ function handleApiRequest(action, args) {
     sendClassesToDiscord:  sendClassesToDiscord,
     getStudyData:          getStudyData,
     saveStudyData:         saveStudyData,
-    seedSampleData:        seedSampleData,
-    getSpreadsheetUrl:     getSpreadsheetUrl
+    seedSampleData:          seedSampleData,
+    getSpreadsheetUrl:       getSpreadsheetUrl,
+    getIntegrationSettings:  getIntegrationSettings,
+    saveIntegrationSettings: saveIntegrationSettings,
+    createUserCalendar:      createUserCalendar,
+    testNotificationChannel: testNotificationChannel
   };
 
   var fn = handlers[action];
@@ -259,4 +263,24 @@ function seedSampleData(force) {
  */
 function getSpreadsheetUrl() {
   return SheetsService.getSpreadsheetUrl();
+}
+
+// ============================================================
+// Module 5: Integration Settings (Notification Channels & Calendars)
+// ============================================================
+
+function getIntegrationSettings() {
+  return CalendarService.getIntegrationSettings();
+}
+
+function saveIntegrationSettings(settings) {
+  return CalendarService.saveIntegrationSettings(settings);
+}
+
+function createUserCalendar(payload) {
+  return CalendarService.createUserCalendar(payload);
+}
+
+function testNotificationChannel(payload) {
+  return CalendarService.testNotificationChannel(payload);
 }

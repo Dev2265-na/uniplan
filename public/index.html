@@ -3172,6 +3172,145 @@ html.modal-open, body.modal-open {
   .filter-select { flex: 1; min-width: 130px; }
   .task-actions { flex-direction: column; }
 }
+
+/* ── INTEGRATION SETTINGS MODAL ──────────────────────── */
+.modal-title-flex {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.settings-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+}
+.settings-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.settings-tab.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+.settings-hint {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text-muted);
+  margin: 0 0 12px 0;
+}
+.settings-sub-title {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+}
+.settings-row-info {
+  min-width: 0;
+  flex: 1;
+}
+.settings-row-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.settings-row-sub {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 1px 0;
+}
+.settings-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.settings-cal-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.settings-add-box {
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
+  border: 1px dashed var(--border-hover);
+  margin-bottom: 14px;
+}
+.settings-add-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr auto;
+  gap: 8px;
+  align-items: center;
+}
+.settings-defaults-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.settings-check-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+[data-theme="light"] .settings-row,
+[data-theme="light"] .settings-add-box {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.10);
+}
+[data-theme="light"] .settings-tab:not(.active) {
+  background: #ffffff;
+  color: #334155;
+  border-color: rgba(15, 23, 42, 0.14);
+}
+@media (max-width: 720px) {
+  .settings-add-grid, .settings-defaults-grid { grid-template-columns: 1fr; }
+}
 </style>
 
 </head>
@@ -3248,6 +3387,9 @@ html.modal-open, body.modal-open {
       <button id="langToggleBtn" onclick="toggleLanguage()" title="สลับภาษา ไทย / อังกฤษ" class="btn-icon theme-btn lang-toggle-btn" aria-label="Switch language">
         <i class="fi fi-rr-globe"></i>
         <span id="langToggleLabel">TH</span>
+      </button>
+      <button id="settingsBtn" onclick="openIntegrationSettingsModal()" title="ตั้งค่าการแจ้งเตือนและปฏิทิน" class="btn-icon theme-btn" aria-label="Settings">
+        <i class="fi fi-rr-settings"></i>
       </button>
       <button id="topbarRefreshBtn" onclick="refreshAppOnDevice()" title="รีเฟรชข้อมูลและอัปเดตหน้าเว็บ (สำหรับ iPad / Home Screen)" class="btn-icon theme-btn">
         <i class="fi fi-rr-refresh"></i>
@@ -4457,6 +4599,102 @@ html.modal-open, body.modal-open {
         </button>
         <button type="button" class="btn btn-sm btn-secondary" onclick="closeSubjectDetailModal()">
           ปิด
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── INTEGRATION SETTINGS MODAL (CHANNELS & CALENDARS) ── -->
+<div class="modal-overlay hidden" id="integrationSettingsModal" onclick="if(event.target===this) closeIntegrationSettingsModal()">
+  <div class="modal-box modal-lg">
+    <div class="modal-header">
+      <h3 class="modal-title-flex">
+        <i class="fi fi-rr-settings"></i>
+        <span data-th="ตั้งค่าการแจ้งเตือนและปฏิทิน" data-en="Notifications & Calendars">ตั้งค่าการแจ้งเตือนและปฏิทิน</span>
+      </h3>
+      <button class="modal-close" type="button" onclick="closeIntegrationSettingsModal()" aria-label="Close"><i class="fi fi-rr-cross-small"></i></button>
+    </div>
+
+    <div class="settings-tabs">
+      <button type="button" class="settings-tab active" id="settingsTabChannels" onclick="switchSettingsTab('channels')">
+        <i class="fi fi-rr-bell"></i>
+        <span data-th="ช่องทางแจ้งเตือน (Discord)" data-en="Discord Channels">ช่องทางแจ้งเตือน (Discord)</span>
+      </button>
+      <button type="button" class="settings-tab" id="settingsTabCalendars" onclick="switchSettingsTab('calendars')">
+        <i class="fi fi-rr-calendar"></i>
+        <span data-th="ปฏิทิน Google" data-en="Google Calendars">ปฏิทิน Google</span>
+      </button>
+    </div>
+
+    <div class="settings-body">
+      <!-- TAB 1: DISCORD CHANNELS -->
+      <div id="settingsPaneChannels">
+        <p class="settings-hint" data-th="เพิ่ม Discord Webhook ได้หลายห้อง (เช่น ห้องเวร ห้องเรียน หรือห้องส่วนตัว) ระบบจะเก็บค่าไว้ในบัญชี Google Apps Script ของคุณ" data-en="Add multiple Discord Webhook channels (such as Duty, Classes, or Personal). Settings are saved in your Google Apps Script account.">เพิ่ม Discord Webhook ได้หลายห้อง (เช่น ห้องเวร ห้องเรียน หรือห้องส่วนตัว) ระบบจะเก็บค่าไว้ในบัญชี Google Apps Script ของคุณ</p>
+
+        <div id="settingsChannelList" class="settings-list"></div>
+
+        <div class="settings-add-box">
+          <div class="settings-sub-title" data-th="เพิ่มช่องทาง Discord ใหม่" data-en="Add Discord Channel">เพิ่มช่องทาง Discord ใหม่</div>
+          <div class="settings-add-grid">
+            <input type="text" id="newChannelName" class="form-input" data-ph-th="ชื่อห้อง เช่น ห้องเวร / ห้องเรียน" data-ph-en="Channel name (e.g. Duty / Classes)" placeholder="ชื่อห้อง เช่น ห้องเวร / ห้องเรียน" maxlength="60">
+            <input type="url" id="newChannelUrl" class="form-input" data-ph-th="วางลิงก์ Discord Webhook URL" data-ph-en="Paste Discord Webhook URL" placeholder="วางลิงก์ Discord Webhook URL">
+            <button type="button" class="btn btn-sm btn-primary" onclick="addDiscordChannelFromForm()">
+              <i class="fi fi-rr-plus"></i> <span data-th="เพิ่มช่องทาง" data-en="Add">เพิ่มช่องทาง</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="settings-defaults-grid">
+          <div class="form-group">
+            <label for="defaultDutyChannelSelect" data-th="ห้องหลักสำหรับตารางเวร" data-en="Default channel for Duty Rota">ห้องหลักสำหรับตารางเวร</label>
+            <select id="defaultDutyChannelSelect" class="form-select"></select>
+          </div>
+          <div class="form-group">
+            <label for="defaultClassChannelSelect" data-th="ห้องหลักสำหรับตารางเรียน" data-en="Default channel for Class Timetable">ห้องหลักสำหรับตารางเรียน</label>
+            <select id="defaultClassChannelSelect" class="form-select"></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: GOOGLE CALENDARS -->
+      <div id="settingsPaneCalendars" class="hidden">
+        <p class="settings-hint" data-th="เลือกปฏิทินหลักสำหรับบันทึกงานและซิงก์ตาราง หรือเปิดปฏิทินอื่นในบัญชี Google ของคุณเพื่อแสดงร่วมกัน" data-en="Choose your primary calendar for saving tasks and syncing schedules, or enable additional calendars from your Google account.">เลือกปฏิทินหลักสำหรับบันทึกงานและซิงก์ตาราง หรือเปิดปฏิทินอื่นในบัญชี Google ของคุณเพื่อแสดงร่วมกัน</p>
+
+        <div class="form-group">
+          <label for="primaryCalendarSelect" data-th="ปฏิทินหลัก (ใช้บันทึกงานและซิงก์)" data-en="Primary Calendar (for tasks & sync)">ปฏิทินหลัก (ใช้บันทึกงานและซิงก์)</label>
+          <select id="primaryCalendarSelect" class="form-select"></select>
+        </div>
+
+        <div class="settings-sub-title" style="margin-top:14px;" data-th="ปฏิทินเพิ่มเติมที่แสดงร่วมกัน" data-en="Additional Calendars to Display">ปฏิทินเพิ่มเติมที่แสดงร่วมกัน</div>
+        <div id="settingsCalendarList" class="settings-list"></div>
+
+        <div class="settings-add-box">
+          <div class="settings-sub-title" data-th="สร้างปฏิทิน Google ใหม่" data-en="Create New Google Calendar">สร้างปฏิทิน Google ใหม่</div>
+          <div class="settings-add-grid">
+            <input type="text" id="newCalendarName" class="form-input" data-ph-th="ชื่อปฏิทินใหม่ เช่น ตารางเรียน / เวร" data-ph-en="New calendar name (e.g. UniPlan)" placeholder="ชื่อปฏิทินใหม่ เช่น ตารางเรียน / เวร" maxlength="60">
+            <label class="settings-check-inline">
+              <input type="checkbox" id="newCalendarSetPrimary" checked>
+              <span data-th="ตั้งเป็นปฏิทินหลัก" data-en="Set as primary">ตั้งเป็นปฏิทินหลัก</span>
+            </label>
+            <button type="button" class="btn btn-sm btn-primary" onclick="createNewUserCalendarFromForm()">
+              <i class="fi fi-rr-plus"></i> <span data-th="สร้างปฏิทิน" data-en="Create">สร้างปฏิทิน</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-actions split" style="margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border);">
+      <div>
+        <button type="button" class="btn btn-sm btn-secondary" onclick="loadIntegrationSettings(true)">
+          <i class="fi fi-rr-refresh"></i> <span data-th="โหลดรายการใหม่" data-en="Reload">โหลดรายการใหม่</span>
+        </button>
+      </div>
+      <div class="modal-actions-right">
+        <button type="button" class="btn btn-sm btn-secondary" onclick="closeIntegrationSettingsModal()" data-th="ปิด" data-en="Close">ปิด</button>
+        <button type="button" class="btn btn-sm btn-primary" onclick="saveIntegrationSettingsFromModal()">
+          <i class="fi fi-rr-disk"></i> <span data-th="บันทึกการตั้งค่า" data-en="Save Settings">บันทึกการตั้งค่า</span>
         </button>
       </div>
     </div>
@@ -8251,47 +8489,55 @@ function syncDutyToCalendarPrompt() {
 }
 
 function sendDutyToDiscordPrompt() {
-  var currentWeekKey = formatDateISO(STATE.duty.weekStart);
-  var weekLabel = ($('dutyWeekRangeLabel') && $('dutyWeekRangeLabel').textContent) || currentWeekKey;
-  var memberOpts = '<option value="all">All members (Full Rota)</option>' +
-    (STATE.duty.members || []).map(function(m) {
-      return '<option value="' + escapeHtml(m.name) + '">' + escapeHtml(m.name) + ' only</option>';
-    }).join('');
+  ensureIntegrationsLoaded(function() {
+    var currentWeekKey = formatDateISO(STATE.duty.weekStart);
+    var weekLabel = ($('dutyWeekRangeLabel') && $('dutyWeekRangeLabel').textContent) || currentWeekKey;
+    var memberOpts = '<option value="all">' + escapeHtml(t('สมาชิกทุกคน (ทั้งตาราง)', 'All members (Full Rota)')) + '</option>' +
+      (STATE.duty.members || []).map(function(m) {
+        return '<option value="' + escapeHtml(m.name) + '">' + escapeHtml(m.name) + '</option>';
+      }).join('');
+    var chOpts = getDiscordChannelOptionsHtml('duty');
 
-  Swal.fire({
-    title: 'Send Rota to Discord',
-    html:
-      '<p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">Post a formatted summary of <strong>' + escapeHtml(weekLabel) + '</strong> to your Discord channel.</p>' +
-      '<div class="swal-form-group">' +
-        '<label for="swalDiscordMember">Filter by member</label>' +
-        '<select id="swalDiscordMember" class="swal-form-select">' + memberOpts + '</select>' +
-      '</div>',
-    showCancelButton: true,
-    confirmButtonText: 'Send to Discord',
-    cancelButtonText: 'Cancel',
-    confirmButtonColor: '#6366f1',
-    preConfirm: function() {
-      return {
-        weekStart: currentWeekKey,
-        member: $('swalDiscordMember').value,
-        lang: STATE.lang || 'th'
-      };
-    }
-  }).then(function(result) {
-    if (!result.isConfirmed || !result.value) return;
-    showLoading();
-    ensureDutySavedBeforeAction(function() {
-      runServer('sendDutyToDiscord', [result.value], function(res) {
-        hideLoading();
-        if (!isOk(res)) return;
-        Swal.fire({
-          icon: 'success',
-          title: 'Sent to Discord!',
-          text: 'Posted ' + (res.count || 0) + ' duty shift(s) for ' + weekLabel + '.',
-          timer: 2200,
-          showConfirmButton: false
-        });
-      }, function(e) { hideLoading(); handleError(e); });
+    Swal.fire({
+      title: t('ส่งตารางเวรเข้า Discord', 'Send Rota to Discord'),
+      html:
+        '<p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">' + escapeHtml(t('ส่งสรุปตารางเวรประจำสัปดาห์ ', 'Post a formatted summary of ')) + '<strong>' + escapeHtml(weekLabel) + '</strong></p>' +
+        '<div class="swal-form-group">' +
+          '<label for="swalDiscordChannel">' + escapeHtml(t('ช่องทาง Discord', 'Discord Channel')) + '</label>' +
+          '<select id="swalDiscordChannel" class="swal-form-select">' + chOpts + '</select>' +
+        '</div>' +
+        '<div class="swal-form-group">' +
+          '<label for="swalDiscordMember">' + escapeHtml(t('กรองตามสมาชิก', 'Filter by member')) + '</label>' +
+          '<select id="swalDiscordMember" class="swal-form-select">' + memberOpts + '</select>' +
+        '</div>',
+      showCancelButton: true,
+      confirmButtonText: t('ส่งเข้า Discord', 'Send to Discord'),
+      cancelButtonText: t('ยกเลิก', 'Cancel'),
+      confirmButtonColor: '#6366f1',
+      preConfirm: function() {
+        return {
+          weekStart: currentWeekKey,
+          member: $('swalDiscordMember').value,
+          channelId: $('swalDiscordChannel') ? $('swalDiscordChannel').value : '',
+          lang: STATE.lang || 'th'
+        };
+      }
+    }).then(function(result) {
+      if (!result.isConfirmed || !result.value) return;
+      showLoading();
+      ensureDutySavedBeforeAction(function() {
+        runServer('sendDutyToDiscord', [result.value], function(res) {
+          hideLoading();
+          if (!isOk(res)) return;
+          Swal.fire({
+            icon: 'success',
+            title: t('ส่งเข้า Discord แล้ว!', 'Sent to Discord!'),
+            text: t('ส่งตารางเวรจำนวน ' + (res.count || 0) + ' เวร เรียบร้อย', 'Posted ' + (res.count || 0) + ' duty shift(s) for ' + weekLabel + '.'),
+            timer: 2200,
+            showConfirmButton: false
+          });
+        }, function(e) { hideLoading(); handleError(e); });
+      });
     });
   });
 }
@@ -9945,49 +10191,57 @@ function sendClassesDiscordClientFallback(opts, weekLabel) {
 }
 
 function sendClassesToDiscordPrompt() {
-  var currentWeekKey = formatDateISO(STATE.classWeekStart);
-  var weekLabel = ($('classWeekRangeLabel') && $('classWeekRangeLabel').textContent) || currentWeekKey;
-  var subjOpts = getAvailableSubjectOptionsHtml('All subjects (Full Timetable)');
+  ensureIntegrationsLoaded(function() {
+    var currentWeekKey = formatDateISO(STATE.classWeekStart);
+    var weekLabel = ($('classWeekRangeLabel') && $('classWeekRangeLabel').textContent) || currentWeekKey;
+    var subjOpts = getAvailableSubjectOptionsHtml(t('ทุกวิชา (ทั้งตาราง)', 'All subjects (Full Timetable)'));
+    var chOpts = getDiscordChannelOptionsHtml('class');
 
-  Swal.fire({
-    title: 'Send Class Schedule to Discord',
-    html:
-      '<p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">Post a formatted timetable of <strong>' + escapeHtml(weekLabel) + '</strong> (including Slide &amp; Zoom links) to your Discord channel.</p>' +
-      '<div class="swal-form-group">' +
-        '<label for="swalClassDiscordSubject">Filter by subject</label>' +
-        '<select id="swalClassDiscordSubject" class="swal-form-select">' + subjOpts + '</select>' +
-      '</div>',
-    showCancelButton: true,
-    confirmButtonText: 'Send to Discord',
-    cancelButtonText: 'Cancel',
-    confirmButtonColor: '#6366f1',
-    preConfirm: function() {
-      return {
-        weekStart: currentWeekKey,
-        subjectCode: $('swalClassDiscordSubject').value,
-        lang: STATE.lang || 'th'
-      };
-    }
-  }).then(function(result) {
-    if (!result.isConfirmed || !result.value) return;
-    showLoading();
-    ensureClassesSavedBeforeAction(function() {
-      runServer('sendClassesToDiscord', [result.value], function(res) {
-        if (res && !res.success && String(res.error || '').indexOf('Unknown API action') !== -1) {
+    Swal.fire({
+      title: t('ส่งตารางเรียนเข้า Discord', 'Send Class Schedule to Discord'),
+      html:
+        '<p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">' + escapeHtml(t('ส่งสรุปตารางเรียนประจำสัปดาห์ ', 'Post a formatted timetable of ')) + '<strong>' + escapeHtml(weekLabel) + '</strong></p>' +
+        '<div class="swal-form-group">' +
+          '<label for="swalClassDiscordChannel">' + escapeHtml(t('ช่องทาง Discord', 'Discord Channel')) + '</label>' +
+          '<select id="swalClassDiscordChannel" class="swal-form-select">' + chOpts + '</select>' +
+        '</div>' +
+        '<div class="swal-form-group">' +
+          '<label for="swalClassDiscordSubject">' + escapeHtml(t('กรองตามวิชา', 'Filter by subject')) + '</label>' +
+          '<select id="swalClassDiscordSubject" class="swal-form-select">' + subjOpts + '</select>' +
+        '</div>',
+      showCancelButton: true,
+      confirmButtonText: t('ส่งเข้า Discord', 'Send to Discord'),
+      cancelButtonText: t('ยกเลิก', 'Cancel'),
+      confirmButtonColor: '#6366f1',
+      preConfirm: function() {
+        return {
+          weekStart: currentWeekKey,
+          subjectCode: $('swalClassDiscordSubject').value,
+          channelId: $('swalClassDiscordChannel') ? $('swalClassDiscordChannel').value : '',
+          lang: STATE.lang || 'th'
+        };
+      }
+    }).then(function(result) {
+      if (!result.isConfirmed || !result.value) return;
+      showLoading();
+      ensureClassesSavedBeforeAction(function() {
+        runServer('sendClassesToDiscord', [result.value], function(res) {
+          if (res && !res.success && String(res.error || '').indexOf('Unknown API action') !== -1) {
+            sendClassesDiscordClientFallback(result.value, weekLabel);
+            return;
+          }
+          hideLoading();
+          if (!isOk(res)) return;
+          Swal.fire({
+            icon: 'success',
+            title: t('ส่งเข้า Discord แล้ว!', 'Sent to Discord!'),
+            text: t('ส่งตารางเรียนจำนวน ' + (res.count || 0) + ' คาบ เรียบร้อย', 'Posted ' + (res.count || 0) + ' class session(s) for ' + weekLabel + '.'),
+            timer: 2200,
+            showConfirmButton: false
+          });
+        }, function() {
           sendClassesDiscordClientFallback(result.value, weekLabel);
-          return;
-        }
-        hideLoading();
-        if (!isOk(res)) return;
-        Swal.fire({
-          icon: 'success',
-          title: 'Sent to Discord!',
-          text: 'Posted ' + (res.count || 0) + ' class session(s) for ' + weekLabel + '.',
-          timer: 2200,
-          showConfirmButton: false
         });
-      }, function() {
-        sendClassesDiscordClientFallback(result.value, weekLabel);
       });
     });
   });
@@ -11744,6 +11998,285 @@ function toggleRefCutoffs() {
   if (box) {
     box.classList.toggle('hidden');
   }
+}
+
+// ═══════════════════════════════════════════════════════════
+// SECTION 5: INTEGRATION SETTINGS (DISCORD CHANNELS & CALENDARS)
+// ═══════════════════════════════════════════════════════════
+
+STATE.integrations = {
+  loaded: false,
+  channels: [],
+  defaultDutyChannelId: '',
+  defaultClassChannelId: '',
+  primaryCalendarId: '',
+  extraCalendarIds: [],
+  calendars: []
+};
+
+function ensureIntegrationsLoaded(cb) {
+  if (STATE.integrations.loaded) {
+    if (cb) cb();
+    return;
+  }
+  loadIntegrationSettings(false, cb);
+}
+
+function loadIntegrationSettings(force, onDone) {
+  if (STATE.integrations.loaded && !force) {
+    renderIntegrationSettingsModal();
+    if (onDone) onDone();
+    return;
+  }
+  runServer('getIntegrationSettings', [], function(res) {
+    if (res && res.success && res.data) {
+      STATE.integrations.loaded = true;
+      STATE.integrations.channels = Array.isArray(res.data.channels) ? res.data.channels : [];
+      STATE.integrations.defaultDutyChannelId = res.data.defaultDutyChannelId || '';
+      STATE.integrations.defaultClassChannelId = res.data.defaultClassChannelId || '';
+      STATE.integrations.primaryCalendarId = res.data.primaryCalendarId || '';
+      STATE.integrations.extraCalendarIds = Array.isArray(res.data.extraCalendarIds) ? res.data.extraCalendarIds : [];
+      STATE.integrations.calendars = Array.isArray(res.data.calendars) ? res.data.calendars : [];
+    }
+    renderIntegrationSettingsModal();
+    if (onDone) onDone();
+  }, function() {
+    renderIntegrationSettingsModal();
+    if (onDone) onDone();
+  });
+}
+
+function openIntegrationSettingsModal(initialTab) {
+  var modal = $('integrationSettingsModal');
+  if (!modal) return;
+  modal.classList.remove('hidden');
+  if (typeof lockBodyScroll === 'function') lockBodyScroll();
+  switchSettingsTab(initialTab || 'channels');
+  loadIntegrationSettings(true);
+}
+
+function closeIntegrationSettingsModal() {
+  var modal = $('integrationSettingsModal');
+  if (modal) modal.classList.add('hidden');
+  if (typeof unlockBodyScroll === 'function') unlockBodyScroll();
+}
+
+function switchSettingsTab(tab) {
+  var isCh = tab !== 'calendars';
+  if ($('settingsTabChannels')) $('settingsTabChannels').classList.toggle('active', isCh);
+  if ($('settingsTabCalendars')) $('settingsTabCalendars').classList.toggle('active', !isCh);
+  if ($('settingsPaneChannels')) $('settingsPaneChannels').classList.toggle('hidden', !isCh);
+  if ($('settingsPaneCalendars')) $('settingsPaneCalendars').classList.toggle('hidden', isCh);
+}
+
+function maskWebhookUrl(url) {
+  var s = String(url || '');
+  var idx = s.indexOf('/webhooks/');
+  if (idx === -1) return s.substring(0, 32) + '...';
+  var parts = s.substring(idx + 10).split('/');
+  return 'discord.com/.../' + (parts[0] || '') + '/' + ((parts[1] || '').substring(0, 6)) + '••••';
+}
+
+function getDiscordChannelOptionsHtml(kind) {
+  var list = STATE.integrations.channels || [];
+  if (list.length === 0) {
+    return '<option value="">' + escapeHtml(t('ใช้ช่องทางเริ่มต้นของระบบ', 'System default channel')) + '</option>';
+  }
+  var defId = kind === 'duty' ? STATE.integrations.defaultDutyChannelId : STATE.integrations.defaultClassChannelId;
+  return list.map(function(ch) {
+    var sel = (defId && ch.id === defId) ? ' selected' : '';
+    return '<option value="' + escapeHtml(ch.id) + '"' + sel + '>' + escapeHtml(ch.name) + '</option>';
+  }).join('');
+}
+
+function renderIntegrationSettingsModal() {
+  var chListEl = $('settingsChannelList');
+  if (chListEl) {
+    var channels = STATE.integrations.channels || [];
+    if (channels.length === 0) {
+      chListEl.innerHTML = '<div class="empty-state" style="padding:14px;">' + escapeHtml(t('ยังไม่มีช่องทางแจ้งเตือน เพิ่ม Discord Webhook ด้านล่างได้เลย', 'No channels yet. Add a Discord Webhook below.')) + '</div>';
+    } else {
+      chListEl.innerHTML = channels.map(function(ch) {
+        return '<div class="settings-row">' +
+          '<div class="settings-row-info">' +
+            '<div class="settings-row-name"><i class="fi fi-rr-bell"></i> ' + escapeHtml(ch.name) + '</div>' +
+            '<div class="settings-row-sub">' + escapeHtml(maskWebhookUrl(ch.url)) + '</div>' +
+          '</div>' +
+          '<div class="settings-row-actions">' +
+            '<button type="button" class="btn btn-sm btn-secondary" onclick="testDiscordChannelById(' + arg(ch.id) + ')" title="' + escapeHtml(t('ทดสอบส่ง', 'Test')) + '">' +
+              '<i class="fi fi-rr-paper-plane"></i> ' + escapeHtml(t('ทดสอบ', 'Test')) +
+            '</button>' +
+            '<button type="button" class="btn btn-sm btn-danger" onclick="removeDiscordChannel(' + arg(ch.id) + ')" title="' + escapeHtml(t('ลบ', 'Delete')) + '">' +
+              '<i class="fi fi-rr-trash"></i>' +
+            '</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+  }
+
+  var dutySel = $('defaultDutyChannelSelect');
+  var classSel = $('defaultClassChannelSelect');
+  if (dutySel && classSel) {
+    var opts = '<option value="">' + escapeHtml(t('ใช้ห้องแรกในรายการ', 'Use first channel')) + '</option>' +
+      (STATE.integrations.channels || []).map(function(ch) {
+        return '<option value="' + escapeHtml(ch.id) + '">' + escapeHtml(ch.name) + '</option>';
+      }).join('');
+    dutySel.innerHTML = opts;
+    classSel.innerHTML = opts;
+    dutySel.value = STATE.integrations.defaultDutyChannelId || '';
+    classSel.value = STATE.integrations.defaultClassChannelId || '';
+  }
+
+  var primSel = $('primaryCalendarSelect');
+  var calListEl = $('settingsCalendarList');
+  var cals = STATE.integrations.calendars || [];
+  if (primSel) {
+    if (cals.length === 0) {
+      primSel.innerHTML = '<option value="">' + escapeHtml(t('ปฏิทินอัตโนมัติ (CalendarGAS Tasks)', 'Auto Calendar (CalendarGAS Tasks)')) + '</option>';
+    } else {
+      primSel.innerHTML = cals.map(function(c) {
+        var sel = c.id === STATE.integrations.primaryCalendarId ? ' selected' : '';
+        return '<option value="' + escapeHtml(c.id) + '"' + sel + '>' + escapeHtml(c.name) + (c.isOwned ? '' : ' (' + t('แชร์', 'Shared') + ')') + '</option>';
+      }).join('');
+    }
+  }
+  if (calListEl) {
+    if (cals.length === 0) {
+      calListEl.innerHTML = '<div class="empty-state" style="padding:14px;">' + escapeHtml(t('ไม่พบปฏิทินในบัญชี Google', 'No Google Calendars found')) + '</div>';
+    } else {
+      var extras = STATE.integrations.extraCalendarIds || [];
+      calListEl.innerHTML = cals.map(function(c) {
+        var isPrim = c.id === STATE.integrations.primaryCalendarId;
+        var checked = isPrim || extras.indexOf(c.id) !== -1;
+        return '<label class="settings-row" style="cursor:pointer;">' +
+          '<div class="settings-row-info">' +
+            '<div class="settings-row-name">' +
+              '<span class="settings-cal-dot" style="background:' + escapeHtml(c.color || '#6366f1') + '"></span>' +
+              '<span>' + escapeHtml(c.name) + '</span>' +
+              (isPrim ? '<span class="dm-count-pill">' + escapeHtml(t('หลัก', 'Primary')) + '</span>' : '') +
+            '</div>' +
+          '</div>' +
+          '<input type="checkbox" class="settings-extra-cal-cb" value="' + escapeHtml(c.id) + '"' + (checked ? ' checked' : '') + (isPrim ? ' disabled' : '') + '>' +
+        '</label>';
+      }).join('');
+    }
+  }
+}
+
+function addDiscordChannelFromForm() {
+  var nameEl = $('newChannelName');
+  var urlEl = $('newChannelUrl');
+  var name = nameEl ? nameEl.value.trim() : '';
+  var url = urlEl ? urlEl.value.trim() : '';
+  if (!name) {
+    Swal.fire({ icon: 'warning', title: t('กรุณาใส่ชื่อห้อง', 'Channel name required') });
+    return;
+  }
+  if (!/^https:\/\/(discord\.com|discordapp\.com|ptb\.discord\.com|canary\.discord\.com)\/api\/webhooks\/\d+\/[A-Za-z0-9_-]+/.test(url)) {
+    Swal.fire({ icon: 'warning', title: t('ลิงก์ Discord Webhook ไม่ถูกต้อง', 'Invalid Discord Webhook URL') });
+    return;
+  }
+  STATE.integrations.channels.push({
+    id: 'ch_' + Date.now(),
+    name: name,
+    type: 'discord',
+    url: url,
+    target: 'both'
+  });
+  if (nameEl) nameEl.value = '';
+  if (urlEl) urlEl.value = '';
+  renderIntegrationSettingsModal();
+}
+
+function removeDiscordChannel(id) {
+  STATE.integrations.channels = (STATE.integrations.channels || []).filter(function(ch) { return ch.id !== id; });
+  if (STATE.integrations.defaultDutyChannelId === id) STATE.integrations.defaultDutyChannelId = '';
+  if (STATE.integrations.defaultClassChannelId === id) STATE.integrations.defaultClassChannelId = '';
+  renderIntegrationSettingsModal();
+}
+
+function testDiscordChannelById(id) {
+  var ch = (STATE.integrations.channels || []).find(function(c) { return c.id === id; });
+  if (!ch) return;
+  showLoading();
+  runServer('testNotificationChannel', [{ url: ch.url, name: ch.name, lang: STATE.lang || 'th' }], function(res) {
+    hideLoading();
+    if (!isOk(res)) return;
+    Swal.fire({
+      icon: 'success',
+      title: t('ส่งข้อความทดสอบสำเร็จ!', 'Test message sent!'),
+      text: t('ตรวจสอบข้อความในห้อง ' + ch.name + ' ได้เลย', 'Check your Discord channel ' + ch.name),
+      timer: 2200,
+      showConfirmButton: false
+    });
+  }, function(e) { hideLoading(); handleError(e); });
+}
+
+function createNewUserCalendarFromForm() {
+  var nameEl = $('newCalendarName');
+  var primEl = $('newCalendarSetPrimary');
+  var name = nameEl ? nameEl.value.trim() : '';
+  if (!name) {
+    Swal.fire({ icon: 'warning', title: t('กรุณาใส่ชื่อปฏิทิน', 'Calendar name required') });
+    return;
+  }
+  var setAsPrimary = primEl ? primEl.checked : true;
+  showLoading();
+  runServer('createUserCalendar', [{ name: name, setAsPrimary: setAsPrimary }], function(res) {
+    hideLoading();
+    if (!isOk(res)) return;
+    if (nameEl) nameEl.value = '';
+    loadIntegrationSettings(true, function() {
+      invalidateTaskCache();
+      Swal.fire({
+        icon: 'success',
+        title: t('สร้างปฏิทินใหม่แล้ว!', 'Calendar created!'),
+        text: name,
+        timer: 2000,
+        showConfirmButton: false
+      });
+    });
+  }, function(e) { hideLoading(); handleError(e); });
+}
+
+function saveIntegrationSettingsFromModal() {
+  var dutySel = $('defaultDutyChannelSelect');
+  var classSel = $('defaultClassChannelSelect');
+  var primSel = $('primaryCalendarSelect');
+  var extraCbs = document.querySelectorAll('.settings-extra-cal-cb');
+  var extraIds = [];
+  extraCbs.forEach(function(cb) {
+    if (cb.checked && !cb.disabled && cb.value) extraIds.push(cb.value);
+  });
+
+  var payload = {
+    channels: STATE.integrations.channels || [],
+    defaultDutyChannelId: dutySel ? dutySel.value : '',
+    defaultClassChannelId: classSel ? classSel.value : '',
+    primaryCalendarId: primSel ? primSel.value : '',
+    extraCalendarIds: extraIds
+  };
+
+  showLoading();
+  runServer('saveIntegrationSettings', [payload], function(res) {
+    hideLoading();
+    if (!isOk(res)) return;
+    STATE.integrations.defaultDutyChannelId = payload.defaultDutyChannelId;
+    STATE.integrations.defaultClassChannelId = payload.defaultClassChannelId;
+    STATE.integrations.primaryCalendarId = payload.primaryCalendarId;
+    STATE.integrations.extraCalendarIds = payload.extraCalendarIds;
+    invalidateTaskCache();
+    closeIntegrationSettingsModal();
+    if (STATE.currentModule === 'task') loadTaskModule(true);
+    if (STATE.currentModule === 'home') renderHomeModule();
+    Swal.fire({
+      icon: 'success',
+      title: t('บันทึกการตั้งค่าแล้ว!', 'Settings saved!'),
+      timer: 1800,
+      showConfirmButton: false
+    });
+  }, function(e) { hideLoading(); handleError(e); });
 }
 </script>
 
