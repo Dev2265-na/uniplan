@@ -6263,13 +6263,13 @@ function renderStudyTimerUI() {
   var badge = $('timerStatusBadge');
   if (badge) {
     if (isOsceWarn) {
-      badge.textContent = '1-Min Warning!';
+      badge.textContent = isThai() ? 'เหลือ 1 นาทีสุดท้าย!' : '1-Min Warning!';
       badge.className = 'timer-status-badge warn';
     } else if (t.running) {
-      badge.textContent = t.mode === 'osce' ? 'OSCE Active' : 'Focusing...';
+      badge.textContent = t.mode === 'osce' ? (isThai() ? 'กำลังสอบ OSCE' : 'OSCE Active') : (isThai() ? 'กำลังโฟกัส...' : 'Focusing...');
       badge.className = 'timer-status-badge running';
     } else {
-      badge.textContent = 'Ready';
+      badge.textContent = isThai() ? 'พร้อมใช้งาน' : 'Ready';
       badge.className = 'timer-status-badge';
     }
   }
@@ -6277,8 +6277,8 @@ function renderStudyTimerUI() {
   var startBtn = $('timerStartPauseBtn');
   if (startBtn) {
     startBtn.innerHTML = t.running
-      ? '<i class="fi fi-rr-pause"></i> Pause'
-      : '<i class="fi fi-rr-play"></i> Start';
+      ? '<i class="fi fi-rr-pause"></i> ' + (isThai() ? 'หยุดชั่วคราว' : 'Pause')
+      : '<i class="fi fi-rr-play"></i> ' + (isThai() ? 'เริ่มจับเวลา' : 'Start');
   }
 
   // Update topbar live pill so timer is visible across all modules
@@ -6301,10 +6301,12 @@ function renderStudySessionLogs() {
 
   var sessions = STATE.study.sessions || [];
   var totalMins = sessions.reduce(function(sum, s) { return sum + (Number(s.minutes) || 0); }, 0);
-  if (totalEl) totalEl.textContent = totalMins + ' mins total (' + sessions.length + ' sessions)';
+  if (totalEl) totalEl.textContent = isThai()
+    ? 'รวม ' + totalMins + ' นาที (' + sessions.length + ' รอบ)'
+    : totalMins + ' mins total (' + sessions.length + ' sessions)';
 
   if (sessions.length === 0) {
-    listEl.innerHTML = '<div class="glance-empty">No completed study or OSCE sessions yet. Start a timer above!</div>';
+    listEl.innerHTML = '<div class="glance-empty">' + escapeHtml(t('ยังไม่มีประวัติการจับเวลา กดเริ่มจับเวลาด้านบนได้เลย', 'No completed study or OSCE sessions yet. Start a timer above!')) + '</div>';
     return;
   }
 

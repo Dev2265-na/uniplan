@@ -383,20 +383,20 @@
 
         <div class="timer-controls-row">
           <button type="button" class="btn btn-primary" id="timerStartPauseBtn" onclick="toggleStudyTimer()">
-            <i class="fi fi-rr-play"></i> Start
+            <i class="fi fi-rr-play"></i> <span data-th="เริ่มจับเวลา" data-en="Start">เริ่มจับเวลา</span>
           </button>
           <button type="button" class="btn btn-secondary" onclick="resetStudyTimer()">
-            <i class="fi fi-rr-refresh"></i> Reset
+            <i class="fi fi-rr-refresh"></i> <span data-th="รีเซ็ต" data-en="Reset">รีเซ็ต</span>
           </button>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="testTimerChime()" title="Test audio chime">
-            <i class="fi fi-rr-volume"></i> Test Bell
+          <button type="button" class="btn btn-secondary btn-sm" onclick="testTimerChime()" title="ทดสอบเสียงเตือน">
+            <i class="fi fi-rr-volume"></i> <span data-th="ทดสอบเสียง" data-en="Test Bell">ทดสอบเสียง</span>
           </button>
         </div>
 
         <div class="study-log-section">
           <div class="study-log-head">
-            <span><i class="fi fi-rr-chart-histogram"></i> Completed Study &amp; OSCE Sessions</span>
-            <span class="count-pill" id="studyTotalMinsPill">0 mins total</span>
+            <span><i class="fi fi-rr-chart-histogram"></i> <span data-th="ประวัติการอ่านและจำลอง OSCE" data-en="Completed Study & OSCE Sessions">ประวัติการอ่านและจำลอง OSCE</span></span>
+            <span class="count-pill" id="studyTotalMinsPill" data-th="รวม 0 นาที" data-en="0 mins total">รวม 0 นาที</span>
           </div>
           <div class="study-log-list" id="studySessionLogList"></div>
         </div>
