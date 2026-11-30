@@ -4,7 +4,6 @@
 
 // ── Calendar Name (used for auto-detect / auto-create) ──────
 var DEDICATED_CALENDAR_NAME = 'CalendarGAS Tasks';
-var LEGACY_CALENDAR_ID = '9ef6e0f63421ecb219ae4d87fa15d17745428631dd498b07e3e0cfa223234683@group.calendar.google.com';
 
 // Priority → GAS Calendar Color Number
 // สีใน Google Calendar (string number 1-11)
@@ -33,8 +32,8 @@ var LEGACY_DONE_PREFIX = 'เสร็จแล้ว - ';
 // Public Thai holiday calendar (Google)
 var THAI_HOLIDAY_CALENDAR_ID = 'th.thai#holiday@group.v.calendar.google.com';
 
-// Discord Webhook URL for UniPlan notifications & rota sharing
-var DISCORD_WEBHOOK_URL = ['https://discord.com/api', 'webhooks', '1516324154930892891', '1H4mjugCKn1K1rzFngheFxsPZQqwSigkIIXJ483wOfCMyN5jcoqvRAxHAHGV1AynVvEP'].join('/');
+// Discord Webhook URL is stored strictly in GAS ScriptProperties (configured via Settings UI)
+var DISCORD_WEBHOOK_URL = '';
 
 // Flaticon UIcons rendered as PNG badges (hosted on GitHub Pages) for Discord embed icons
 var DISCORD_ICON_BASE = 'https://dev2265-na.github.io/uniplan/icons/discord/';
@@ -153,19 +152,6 @@ var CalendarService = (function() {
       } catch (e) {}
     }
     
-    // Attempt to use legacy calendar first to prevent data loss for existing users
-    // This is safely wrapped in try-catch so it won't break for new users
-    try {
-      var legacyCal = CalendarApp.getCalendarById(LEGACY_CALENDAR_ID);
-      if (!legacyCal) {
-        try { legacyCal = CalendarApp.subscribeToCalendar(LEGACY_CALENDAR_ID); } catch(subErr) {}
-      }
-      if (legacyCal) {
-        props.setProperty('calendargas_calendar_id', LEGACY_CALENDAR_ID);
-        return legacyCal;
-      }
-    } catch(e) {}
-
     var cachedId = props.getProperty('calendargas_calendar_id');
     
     // Try cached ID 
@@ -181,7 +167,7 @@ var CalendarService = (function() {
     // Search all calendars owned by user for matching name
     var calendars = CalendarApp.getAllOwnedCalendars();
     for (var i = 0; i < calendars.length; i++) {
-      if (calendars[i].getName() === DEDICATED_CALENDAR_NAME && calendars[i].getId() !== LEGACY_CALENDAR_ID) {
+      if (calendars[i].getName() === DEDICATED_CALENDAR_NAME) {
         props.setProperty('calendargas_calendar_id', calendars[i].getId());
         return calendars[i];
       }
@@ -197,7 +183,7 @@ var CalendarService = (function() {
   }
 
   /**
-   * Collect all relevant task calendars (primary + extra user calendars + legacy + owned 'CalendarGAS Tasks')
+   * Collect all relevant task calendars (primary + extra user calendars + owned 'CalendarGAS Tasks')
    * so tasks are always found even if created in a previous calendar instance.
    */
   function getAllTaskCalendars() {
@@ -227,17 +213,6 @@ var CalendarService = (function() {
         } catch (e) {}
       }
     } catch (e) {}
-
-    var knownGroupIds = [
-      LEGACY_CALENDAR_ID,
-      '58a156ffae5a210dff9a4632db2fefbb8d08cbb940b52dd0c550c67ecba55e97@group.calendar.google.com'
-    ];
-    for (var i = 0; i < knownGroupIds.length; i++) {
-      try {
-        var gc = CalendarApp.getCalendarById(knownGroupIds[i]);
-        if (gc) addCal(gc);
-      } catch (e) {}
-    }
 
     try {
       var owned = CalendarApp.getAllOwnedCalendars();
@@ -1042,8 +1017,8 @@ var CalendarService = (function() {
                      (c.room ? '   ' + (isTh ? 'ห้อง ' : 'Room ') + c.room : ''));
           if (c.session_notes) lines.push('    ' + c.session_notes);
           var l = [];
-          if (c.slide_url) l.push('[Slides](' + c.slide_url + ')');
-          if (c.meeting_url) l.push('[Join](' + c.meeting_url + ')');
+          if (c.slide_url && /^https?:\/\//i.test(String(c.slide_url).trim())) l.push('[Slides](' + String(c.slide_url).trim() + ')');
+          if (c.meeting_url && /^https?:\/\//i.test(String(c.meeting_url).trim())) l.push('[Join](' + String(c.meeting_url).trim() + ')');
           if (l.length) links.push('**' + c.subject_code + '** • ' + l.join(' • '));
         });
 
@@ -1109,8 +1084,16 @@ var CalendarService = (function() {
     }
   }
 
+  function maskDiscordWebhookUrl_(url) {
+    var s = String(url || '');
+    var idx = s.indexOf('/webhooks/');
+    if (idx === -1) return 'discord.com/••••';
+    var parts = s.substring(idx + 10).split('/');
+    return 'discord.com/.../' + (parts[0] || '') + '/' + ((parts[1] || '').substring(0, 6)) + '••••';
+  }
+
   /**
-   * List all accessible Google Calendars + saved integration settings (Discord channels & calendar selection)
+   * List all accessible Google Calendars + saved integration settings (webhook tokens are ALWAYS masked!)
    */
   function getIntegrationSettings() {
     try {
@@ -1135,15 +1118,30 @@ var CalendarService = (function() {
         }
       } catch (e) {}
 
+      // Never expose raw webhook secrets to the browser
+      var maskedChannels = (cfg.channels || []).map(function(ch) {
+        return {
+          id: ch.id,
+          name: ch.name,
+          type: ch.type || 'discord',
+          target: ch.target || 'both',
+          urlMasked: maskDiscordWebhookUrl_(ch.url)
+        };
+      });
+
+      var pinEnabled = false;
+      try { pinEnabled = (typeof isAccessPinEnabled_ === 'function') ? isAccessPinEnabled_() : false; } catch (e) {}
+
       return {
         success: true,
         data: {
-          channels: cfg.channels,
+          channels: maskedChannels,
           defaultDutyChannelId: cfg.defaultDutyChannelId,
           defaultClassChannelId: cfg.defaultClassChannelId,
           primaryCalendarId: cfg.primaryCalendarId || activeCalId,
           extraCalendarIds: cfg.extraCalendarIds,
-          calendars: calendars
+          calendars: calendars,
+          pinEnabled: pinEnabled
         }
       };
     } catch (e) {
@@ -1152,19 +1150,27 @@ var CalendarService = (function() {
   }
 
   /**
-   * Save notification channels & calendar preferences to GAS Script Properties
+   * Save notification channels & calendar preferences to GAS Script Properties.
+   * Existing channels retain their stored secret URL on the server unless a new URL is provided.
    */
   function saveIntegrationSettings(settings) {
     try {
       settings = settings || {};
+      var existing = readIntegrationConfig();
+      var existingById = {};
+      (existing.channels || []).forEach(function(ec) {
+        if (ec && ec.id && ec.url) existingById[ec.id] = ec.url;
+      });
+
       var channels = Array.isArray(settings.channels) ? settings.channels : [];
       var cleanChannels = [];
       for (var i = 0; i < channels.length; i++) {
         var ch = channels[i];
-        if (!ch || !ch.url) continue;
-        var u = String(ch.url).trim();
+        if (!ch) continue;
+        var u = ch.url ? String(ch.url).trim() : (ch.id && existingById[ch.id] ? existingById[ch.id] : '');
+        if (!u) continue;
         if (!isValidDiscordWebhook(u)) {
-          return { success: false, error: 'Invalid Discord Webhook URL: ' + (ch.name || u) };
+          return { success: false, error: 'Invalid Discord Webhook URL' };
         }
         cleanChannels.push({
           id: ch.id || ('ch_' + Date.now() + '_' + i),
@@ -1183,7 +1189,18 @@ var CalendarService = (function() {
         extraCalendarIds: Array.isArray(settings.extraCalendarIds) ? settings.extraCalendarIds : []
       });
 
-      return { success: true, data: saved };
+      return {
+        success: true,
+        data: {
+          channels: saved.channels.map(function(c) {
+            return { id: c.id, name: c.name, type: c.type, target: c.target, urlMasked: maskDiscordWebhookUrl_(c.url) };
+          }),
+          defaultDutyChannelId: saved.defaultDutyChannelId,
+          defaultClassChannelId: saved.defaultClassChannelId,
+          primaryCalendarId: saved.primaryCalendarId,
+          extraCalendarIds: saved.extraCalendarIds
+        }
+      };
     } catch (e) {
       return { success: false, error: e.message };
     }
@@ -1227,17 +1244,25 @@ var CalendarService = (function() {
   }
 
   /**
-   * Send a test notification to a Discord Webhook URL
+   * Send a test notification to a Discord Webhook (resolves stored URL by channelId on server!)
    */
   function testNotificationChannel(payload) {
     try {
       payload = payload || {};
       var url = String(payload.url || '').trim();
+      var chName = String(payload.name || 'Discord').trim();
+      if (!url && payload.channelId) {
+        var cfg = readIntegrationConfig();
+        var match = (cfg.channels || []).filter(function(c) { return c.id === payload.channelId; })[0];
+        if (match) {
+          url = match.url || '';
+          if (!payload.name && match.name) chName = match.name;
+        }
+      }
       if (!isValidDiscordWebhook(url)) {
         return { success: false, error: 'Invalid Discord Webhook URL' };
       }
       var isTh = payload.lang !== 'en';
-      var chName = String(payload.name || 'Discord').trim();
       var body = {
         embeds: [{
           author: { name: 'UniPlan • ' + chName, icon_url: DISCORD_ICON_BASE + 'uniplan.png' },

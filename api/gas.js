@@ -7,13 +7,6 @@ const GAS_API_URL =
   process.env.GAS_API_URL ||
   'https://script.google.com/macros/s/AKfycbw2lkjIzii6tYC-G_5q-4fbsN9dr3vG8SEcygSveb3N2n9tq7LV40_-vLdQM2kk6ATIgw/exec';
 
-const DISCORD_WEBHOOK_URL = [
-  'https://discord.com/api',
-  'webhooks',
-  '1516324154930892891',
-  '1H4mjugCKn1K1rzFngheFxsPZQqwSigkIIXJ483wOfCMyN5jcoqvRAxHAHGV1AynVvEP'
-].join('/');
-
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
@@ -31,21 +24,9 @@ module.exports = async function handler(req, res) {
     if (!payload || !payload.action) {
       payload = {
         action: (req.query && req.query.action) || '',
-        args: (req.query && req.query.args) ? JSON.parse(req.query.args) : []
+        args: (req.query && req.query.args) ? JSON.parse(req.query.args) : [],
+        pin: (req.query && req.query.pin) || ''
       };
-    }
-
-    if (payload.action === 'sendDiscordEmbed') {
-      const embedPayload = (payload.args && payload.args[0]) || {};
-      const dcRes = await fetch(DISCORD_WEBHOOK_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(embedPayload)
-      });
-      if (!dcRes.ok) {
-        return res.status(200).json({ success: false, error: 'Discord HTTP ' + dcRes.status });
-      }
-      return res.status(200).json({ success: true });
     }
 
     const upstream = await fetch(GAS_API_URL, {
@@ -53,7 +34,8 @@ module.exports = async function handler(req, res) {
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({
         action: payload.action,
-        args: Array.isArray(payload.args) ? payload.args : []
+        args: Array.isArray(payload.args) ? payload.args : [],
+        pin: payload.pin || ''
       }),
       redirect: 'follow'
     });

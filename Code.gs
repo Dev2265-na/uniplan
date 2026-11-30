@@ -12,7 +12,8 @@ function doGet(e) {
     if (e.parameter.args) {
       try { args = JSON.parse(e.parameter.args); } catch (err) {}
     }
-    return handleApiRequest(e.parameter.action, args);
+    var pin = e.parameter.pin || '';
+    return handleApiRequest(e.parameter.action, args, pin);
   }
   return HtmlService.createTemplateFromFile('index')
     .evaluate()
@@ -21,14 +22,14 @@ function doGet(e) {
 }
 
 /**
- * Handles POST API requests from Vercel / external frontend
+ * Handles POST API requests from GitHub Pages / Vercel external frontend
  * Uses Content-Type: text/plain JSON body to avoid CORS preflight
  */
 function doPost(e) {
   try {
     var raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
     var body = JSON.parse(raw);
-    return handleApiRequest(body.action, body.args || []);
+    return handleApiRequest(body.action, body.args || [], body.pin || '');
   } catch (err) {
     return jsonResponse({ success: false, error: err.message || String(err) });
   }
@@ -40,30 +41,103 @@ function jsonResponse(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-function handleApiRequest(action, args) {
+// ============================================================
+// Access PIN Authentication (Salted SHA-256 in ScriptProperties)
+// ============================================================
+
+var ACCESS_PIN_HASH_KEY = 'uniplan_access_pin_hash';
+var ACCESS_PIN_SALT_KEY = 'uniplan_access_pin_salt';
+
+function hashAccessPin_(pin, salt) {
+  var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(salt) + ':' + String(pin), Utilities.Charset.UTF_8);
+  return bytes.map(function(b) {
+    var v = (b < 0 ? b + 256 : b).toString(16);
+    return v.length === 1 ? '0' + v : v;
+  }).join('');
+}
+
+function constantTimeEquals_(a, b) {
+  var sa = String(a || '');
+  var sb = String(b || '');
+  if (sa.length !== sb.length) return false;
+  var diff = 0;
+  for (var i = 0; i < sa.length; i++) {
+    diff |= sa.charCodeAt(i) ^ sb.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+function isAccessPinEnabled_() {
+  var props = PropertiesService.getScriptProperties();
+  return !!(props.getProperty(ACCESS_PIN_HASH_KEY) && props.getProperty(ACCESS_PIN_SALT_KEY));
+}
+
+function checkAccessPin_(pin) {
+  var props = PropertiesService.getScriptProperties();
+  var storedHash = props.getProperty(ACCESS_PIN_HASH_KEY);
+  var storedSalt = props.getProperty(ACCESS_PIN_SALT_KEY);
+  if (!storedHash || !storedSalt) return true;
+  if (!pin) return false;
+  return constantTimeEquals_(hashAccessPin_(pin, storedSalt), storedHash);
+}
+
+function getAuthStatus() {
+  return { success: true, pinEnabled: isAccessPinEnabled_() };
+}
+
+function verifyAccessPin(pin) {
+  if (!isAccessPinEnabled_()) return { success: true, valid: true, pinEnabled: false };
+  return { success: true, valid: checkAccessPin_(pin), pinEnabled: true };
+}
+
+function setAccessPin(currentPin, newPin) {
+  if (isAccessPinEnabled_() && !checkAccessPin_(currentPin)) {
+    return { success: false, error: 'AUTH_REQUIRED', pinRequired: true };
+  }
+  var cleanNew = String(newPin || '').trim();
+  var props = PropertiesService.getScriptProperties();
+  if (!cleanNew) {
+    props.deleteProperty(ACCESS_PIN_HASH_KEY);
+    props.deleteProperty(ACCESS_PIN_SALT_KEY);
+    return { success: true, pinEnabled: false };
+  }
+  if (cleanNew.length < 4 || cleanNew.length > 64) {
+    return { success: false, error: 'PIN must be between 4 and 64 characters' };
+  }
+  var salt = Utilities.getUuid();
+  var hash = hashAccessPin_(cleanNew, salt);
+  props.setProperty(ACCESS_PIN_SALT_KEY, salt);
+  props.setProperty(ACCESS_PIN_HASH_KEY, hash);
+  return { success: true, pinEnabled: true };
+}
+
+function handleApiRequest(action, args, providedPin) {
   var handlers = {
-    getCurrentUser:      getCurrentUser,
-    getTasksByDateRange: getTasksByDateRange,
-    createTask:          createTask,
-    updateTask:          updateTask,
-    moveTask:            moveTask,
-    markTaskDone:        markTaskDone,
-    markTaskUndone:      markTaskUndone,
-    deleteTask:          deleteTask,
-    getWeeklyStats:      getWeeklyStats,
-    getDutyData:         getDutyData,
-    saveDutyData:        saveDutyData,
-    syncDutyToCalendar:  syncDutyToCalendar,
-    sendDutyToDiscord:   sendDutyToDiscord,
-    getAllClasses:       getAllClasses,
-    saveAllClasses:      saveAllClasses,
-    getSubjectPool:      getSubjectPool,
-    saveSubjectPool:       saveSubjectPool,
-    saveClasses:           saveClasses,
-    syncClassesToCalendar: syncClassesToCalendar,
-    sendClassesToDiscord:  sendClassesToDiscord,
-    getStudyData:          getStudyData,
-    saveStudyData:         saveStudyData,
+    getAuthStatus:           getAuthStatus,
+    verifyAccessPin:         verifyAccessPin,
+    setAccessPin:            setAccessPin,
+    getCurrentUser:          getCurrentUser,
+    getTasksByDateRange:     getTasksByDateRange,
+    createTask:              createTask,
+    updateTask:              updateTask,
+    moveTask:                moveTask,
+    markTaskDone:            markTaskDone,
+    markTaskUndone:          markTaskUndone,
+    deleteTask:              deleteTask,
+    getWeeklyStats:          getWeeklyStats,
+    getDutyData:             getDutyData,
+    saveDutyData:            saveDutyData,
+    syncDutyToCalendar:      syncDutyToCalendar,
+    sendDutyToDiscord:       sendDutyToDiscord,
+    getAllClasses:           getAllClasses,
+    saveAllClasses:          saveAllClasses,
+    getSubjectPool:          getSubjectPool,
+    saveSubjectPool:         saveSubjectPool,
+    saveClasses:             saveClasses,
+    syncClassesToCalendar:   syncClassesToCalendar,
+    sendClassesToDiscord:    sendClassesToDiscord,
+    getStudyData:            getStudyData,
+    saveStudyData:           saveStudyData,
     seedSampleData:          seedSampleData,
     getSpreadsheetUrl:       getSpreadsheetUrl,
     getIntegrationSettings:  getIntegrationSettings,
@@ -76,6 +150,14 @@ function handleApiRequest(action, args) {
   if (!fn) {
     return jsonResponse({ success: false, error: 'Unknown API action: ' + action });
   }
+
+  // Enforce Access PIN on every API call except public auth checks
+  if (action !== 'getAuthStatus' && action !== 'verifyAccessPin') {
+    if (isAccessPinEnabled_() && !checkAccessPin_(providedPin)) {
+      return jsonResponse({ success: false, error: 'AUTH_REQUIRED', pinRequired: true });
+    }
+  }
+
   try {
     var result = fn.apply(null, Array.isArray(args) ? args : []);
     return jsonResponse(result);

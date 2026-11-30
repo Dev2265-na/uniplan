@@ -298,9 +298,75 @@ function seedSampleDataPrompt() {
 // Google Apps Script Backend URL (used when hosted on Vercel / outside GAS iframe)
 var GAS_API_URL = 'https://script.google.com/macros/s/AKfycbw2lkjIzii6tYC-G_5q-4fbsN9dr3vG8SEcygSveb3N2n9tq7LV40_-vLdQM2kk6ATIgw/exec';
 
+var ACCESS_PIN_STORAGE_KEY = 'uniplan_access_pin';
+var PIN_UNLOCK_STATE = { prompting: false, queue: [] };
+
+function getStoredAccessPin() {
+  try { return localStorage.getItem(ACCESS_PIN_STORAGE_KEY) || ''; } catch (e) { return ''; }
+}
+function setStoredAccessPin(pin) {
+  try {
+    if (pin) localStorage.setItem(ACCESS_PIN_STORAGE_KEY, String(pin));
+    else localStorage.removeItem(ACCESS_PIN_STORAGE_KEY);
+  } catch (e) {}
+}
+
+function promptAccessPinUnlock(onUnlocked) {
+  if (onUnlocked) PIN_UNLOCK_STATE.queue.push(onUnlocked);
+  if (PIN_UNLOCK_STATE.prompting) return;
+  PIN_UNLOCK_STATE.prompting = true;
+  hideLoading();
+
+  Swal.fire({
+    title: t('กรุณาใส่รหัส Access PIN', 'Enter Access PIN'),
+    html: '<p style="font-size:13px;color:var(--text-secondary);margin-bottom:10px;">' +
+      escapeHtml(t('ใส่รหัสผ่านเพื่อเข้าถึงข้อมูล UniPlan บนเครื่องนี้', 'Enter your passcode to unlock UniPlan on this device')) + '</p>',
+    input: 'password',
+    inputPlaceholder: t('รหัส Access PIN', 'Access PIN'),
+    inputAttributes: { autocapitalize: 'off', autocorrect: 'off' },
+    allowOutsideClick: false,
+    allowEscapeKey: false,
+    confirmButtonText: t('ปลดล็อก', 'Unlock'),
+    confirmButtonColor: '#6366f1',
+    showLoaderOnConfirm: true,
+    preConfirm: function(val) {
+      var candidate = String(val || '').trim();
+      if (!candidate) {
+        Swal.showValidationMessage(t('กรุณาใส่รหัส PIN', 'Please enter your PIN'));
+        return false;
+      }
+      return fetch(GAS_API_URL, {
+        method: 'POST',
+        mode: 'cors',
+        credentials: 'omit',
+        body: JSON.stringify({ action: 'verifyAccessPin', args: [candidate], pin: candidate }),
+        redirect: 'follow'
+      }).then(function(r) { return r.json(); }).then(function(res) {
+        if (res && res.success && res.valid) {
+          setStoredAccessPin(candidate);
+          return true;
+        }
+        Swal.showValidationMessage(t('รหัส PIN ไม่ถูกต้อง', 'Incorrect PIN'));
+        return false;
+      }).catch(function() {
+        Swal.showValidationMessage(t('เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ', 'Failed to verify PIN'));
+        return false;
+      });
+    }
+  }).then(function(result) {
+    PIN_UNLOCK_STATE.prompting = false;
+    if (result && result.isConfirmed) {
+      var q = PIN_UNLOCK_STATE.queue.slice();
+      PIN_UNLOCK_STATE.queue = [];
+      q.forEach(function(fn) { try { fn(); } catch (e) {} });
+    } else {
+      PIN_UNLOCK_STATE.queue = [];
+    }
+  });
+}
+
 /**
- * Call a server function (google.script.run or fetch REST API on Vercel) with unified error handling.
- * onOk receives the raw server response.
+ * Call a server function (google.script.run or fetch REST API on Vercel/GitHub Pages) with unified auth & error handling.
  */
 function runServer(name, args, onOk, onFail) {
   if (typeof google !== 'undefined' && google.script && google.script.run) {
@@ -317,14 +383,17 @@ function runServer(name, args, onOk, onFail) {
   }
 
   // External host (Vercel / GitHub Pages / localhost)
-  var payloadStr = JSON.stringify({ action: name, args: args || [] });
+  var pin = getStoredAccessPin();
+  var payloadStr = JSON.stringify({ action: name, args: args || [], pin: pin });
+  var sensitiveActions = {
+    verifyAccessPin: 1, setAccessPin: 1, getIntegrationSettings: 1,
+    saveIntegrationSettings: 1, createUserCalendar: 1, testNotificationChannel: 1
+  };
 
   function callDirectGas() {
-    // IMPORTANT: credentials: 'omit' prevents the browser from sending multi-account
-    // Google cookies to script.google.com, which otherwise triggers a non-CORS redirect
-    // to accounts.google.com and causes "TypeError: Failed to fetch".
+    // Always use POST when PIN is active or calling sensitive actions so secrets never enter URL query strings
     var argsJson = JSON.stringify(args || []);
-    if (argsJson.length < 1200) {
+    if (!pin && !sensitiveActions[name] && argsJson.length < 1200) {
       var getUrl = GAS_API_URL + '?action=' + encodeURIComponent(name) + '&args=' + encodeURIComponent(argsJson) + '&_t=' + Date.now();
       return fetch(getUrl, {
         method: 'GET',
@@ -365,6 +434,11 @@ function runServer(name, args, onOk, onFail) {
 
   reqPromise
     .then(function(res) {
+      if (res && !res.success && (res.error === 'AUTH_REQUIRED' || res.pinRequired) && name !== 'setAccessPin') {
+        setStoredAccessPin('');
+        promptAccessPinUnlock(function() { runServer(name, args, onOk, onFail); });
+        return;
+      }
       try { if (onOk) onOk(res); }
       catch (err) { console.error(err); hideLoading(); showError(err.message); }
     })
@@ -388,6 +462,12 @@ function escapeHtml(str) {
   if (str === null || str === undefined) return '';
   return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
     .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+/** Allow only http:// or https:// URLs in href attributes to block javascript: injection */
+function safeUrl(raw) {
+  var u = String(raw || '').trim();
+  return /^https?:\/\//i.test(u) ? u : '';
 }
 
 /** Safe argument for inline handlers: onclick="fn(<arg>)" */
@@ -1203,11 +1283,13 @@ function renderOverviewHub() {
     } else {
       clsListEl.innerHTML = todayClasses.map(function(c) {
         var badges = '';
-        if (c.slide_url) {
-          badges += '<a class="glance-link-badge" href="' + escapeHtml(c.slide_url) + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();" title="Open Slides"><i class="fi fi-rr-file-pdf"></i></a>';
+        var sUrl = safeUrl(c.slide_url);
+        var mUrl = safeUrl(c.meeting_url);
+        if (sUrl) {
+          badges += '<a class="glance-link-badge" href="' + escapeHtml(sUrl) + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();" title="Open Slides"><i class="fi fi-rr-file-pdf"></i></a>';
         }
-        if (c.meeting_url) {
-          badges += '<a class="glance-link-badge" href="' + escapeHtml(c.meeting_url) + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();" title="Join Online"><i class="fi fi-rr-video-camera-alt"></i></a>';
+        if (mUrl) {
+          badges += '<a class="glance-link-badge" href="' + escapeHtml(mUrl) + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();" title="Join Online"><i class="fi fi-rr-video-camera-alt"></i></a>';
         }
         return '<div class="glance-item" style="border-left-color:' + escapeHtml(c.color || '#6366f1') + '">' +
           '<span class="glance-time">' + escapeHtml(formatTimeUI(c.start_time) + '–' + formatTimeUI(c.end_time)) + '</span>' +
@@ -4217,11 +4299,13 @@ function openClassDayModal(isoDate) {
               var fullCourse = getFullSubjectName(c.subject_code);
               var showFullCourse = fullCourse && fullCourse !== c.subject_name;
               var linksHtml = '';
-              if (c.slide_url) {
-                linksHtml += '<a class="btn btn-sm btn-primary" href="' + escapeHtml(c.slide_url) + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"><i class="fi fi-rr-file-pdf"></i> สไลด์</a>';
+              var sUrlD = safeUrl(c.slide_url);
+              var mUrlD = safeUrl(c.meeting_url);
+              if (sUrlD) {
+                linksHtml += '<a class="btn btn-sm btn-primary" href="' + escapeHtml(sUrlD) + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"><i class="fi fi-rr-file-pdf"></i> ' + escapeHtml(t('สไลด์', 'Slides')) + '</a>';
               }
-              if (c.meeting_url) {
-                linksHtml += '<a class="btn btn-sm btn-secondary" href="' + escapeHtml(c.meeting_url) + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"><i class="fi fi-rr-video-camera-alt"></i> เข้าเรียน</a>';
+              if (mUrlD) {
+                linksHtml += '<a class="btn btn-sm btn-secondary" href="' + escapeHtml(mUrlD) + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"><i class="fi fi-rr-video-camera-alt"></i> ' + escapeHtml(t('เข้าเรียน', 'Join')) + '</a>';
               }
 
               return '<div class="class-day-card' + (examFlag ? ' is-exam' : '') + '" style="border-left-color:' + escapeHtml(c.color || '#6366f1') + '" onclick="openClassBlockModal(' + arg(c.id) + ')">' +
@@ -7300,7 +7384,8 @@ STATE.integrations = {
   defaultClassChannelId: '',
   primaryCalendarId: '',
   extraCalendarIds: [],
-  calendars: []
+  calendars: [],
+  pinEnabled: false
 };
 
 function ensureIntegrationsLoaded(cb) {
@@ -7326,6 +7411,7 @@ function loadIntegrationSettings(force, onDone) {
       STATE.integrations.primaryCalendarId = res.data.primaryCalendarId || '';
       STATE.integrations.extraCalendarIds = Array.isArray(res.data.extraCalendarIds) ? res.data.extraCalendarIds : [];
       STATE.integrations.calendars = Array.isArray(res.data.calendars) ? res.data.calendars : [];
+      STATE.integrations.pinEnabled = !!res.data.pinEnabled;
     }
     renderIntegrationSettingsModal();
     if (onDone) onDone();
@@ -7351,17 +7437,19 @@ function closeIntegrationSettingsModal() {
 }
 
 function switchSettingsTab(tab) {
-  var isCh = tab !== 'calendars';
-  if ($('settingsTabChannels')) $('settingsTabChannels').classList.toggle('active', isCh);
-  if ($('settingsTabCalendars')) $('settingsTabCalendars').classList.toggle('active', !isCh);
-  if ($('settingsPaneChannels')) $('settingsPaneChannels').classList.toggle('hidden', !isCh);
-  if ($('settingsPaneCalendars')) $('settingsPaneCalendars').classList.toggle('hidden', isCh);
+  var active = tab || 'channels';
+  if ($('settingsTabChannels')) $('settingsTabChannels').classList.toggle('active', active === 'channels');
+  if ($('settingsTabCalendars')) $('settingsTabCalendars').classList.toggle('active', active === 'calendars');
+  if ($('settingsTabSecurity')) $('settingsTabSecurity').classList.toggle('active', active === 'security');
+  if ($('settingsPaneChannels')) $('settingsPaneChannels').classList.toggle('hidden', active !== 'channels');
+  if ($('settingsPaneCalendars')) $('settingsPaneCalendars').classList.toggle('hidden', active !== 'calendars');
+  if ($('settingsPaneSecurity')) $('settingsPaneSecurity').classList.toggle('hidden', active !== 'security');
 }
 
 function maskWebhookUrl(url) {
   var s = String(url || '');
   var idx = s.indexOf('/webhooks/');
-  if (idx === -1) return s.substring(0, 32) + '...';
+  if (idx === -1) return 'discord.com/••••';
   var parts = s.substring(idx + 10).split('/');
   return 'discord.com/.../' + (parts[0] || '') + '/' + ((parts[1] || '').substring(0, 6)) + '••••';
 }
@@ -7386,10 +7474,11 @@ function renderIntegrationSettingsModal() {
       chListEl.innerHTML = '<div class="empty-state" style="padding:14px;">' + escapeHtml(t('ยังไม่มีช่องทางแจ้งเตือน เพิ่ม Discord Webhook ด้านล่างได้เลย', 'No channels yet. Add a Discord Webhook below.')) + '</div>';
     } else {
       chListEl.innerHTML = channels.map(function(ch) {
+        var preview = ch.urlMasked || maskWebhookUrl(ch.url);
         return '<div class="settings-row">' +
           '<div class="settings-row-info">' +
             '<div class="settings-row-name"><i class="fi fi-rr-bell"></i> ' + escapeHtml(ch.name) + '</div>' +
-            '<div class="settings-row-sub">' + escapeHtml(maskWebhookUrl(ch.url)) + '</div>' +
+            '<div class="settings-row-sub">' + escapeHtml(preview) + '</div>' +
           '</div>' +
           '<div class="settings-row-actions">' +
             '<button type="button" class="btn btn-sm btn-secondary" onclick="testDiscordChannelById(' + arg(ch.id) + ')" title="' + escapeHtml(t('ทดสอบส่ง', 'Test')) + '">' +
@@ -7451,6 +7540,17 @@ function renderIntegrationSettingsModal() {
       }).join('');
     }
   }
+
+  var pinTxt = $('securityPinStatusText');
+  var curPinGroup = $('currentPinGroup');
+  var lockBtn = $('lockDeviceBtn');
+  if (pinTxt) {
+    pinTxt.textContent = STATE.integrations.pinEnabled
+      ? t('เปิดใช้งาน Access PIN แล้ว (ล็อก API ปลอดภัย)', 'Access PIN is enabled (API protected)')
+      : t('ยังไม่ได้ตั้งรหัส Access PIN', 'Access PIN is not set');
+  }
+  if (curPinGroup) curPinGroup.classList.toggle('hidden', !STATE.integrations.pinEnabled);
+  if (lockBtn) lockBtn.classList.toggle('hidden', !STATE.integrations.pinEnabled);
 }
 
 function addDiscordChannelFromForm() {
@@ -7471,6 +7571,7 @@ function addDiscordChannelFromForm() {
     name: name,
     type: 'discord',
     url: url,
+    urlMasked: maskWebhookUrl(url),
     target: 'both'
   });
   if (nameEl) nameEl.value = '';
@@ -7489,7 +7590,7 @@ function testDiscordChannelById(id) {
   var ch = (STATE.integrations.channels || []).find(function(c) { return c.id === id; });
   if (!ch) return;
   showLoading();
-  runServer('testNotificationChannel', [{ url: ch.url, name: ch.name, lang: STATE.lang || 'th' }], function(res) {
+  runServer('testNotificationChannel', [{ channelId: ch.id, url: ch.url || '', name: ch.name, lang: STATE.lang || 'th' }], function(res) {
     hideLoading();
     if (!isOk(res)) return;
     Swal.fire({
@@ -7500,6 +7601,50 @@ function testDiscordChannelById(id) {
       showConfirmButton: false
     });
   }, function(e) { hideLoading(); handleError(e); });
+}
+
+function saveAccessPinFromSettings() {
+  var curEl = $('securityCurrentPin');
+  var newEl = $('securityNewPin');
+  var curPin = (curEl && curEl.value.trim()) || getStoredAccessPin();
+  var newPin = newEl ? newEl.value.trim() : '';
+
+  if (newPin && (newPin.length < 4 || newPin.length > 64)) {
+    Swal.fire({ icon: 'warning', title: t('รหัส PIN ต้องมี 4–64 ตัวอักษร', 'PIN must be 4–64 characters') });
+    return;
+  }
+
+  showLoading();
+  runServer('setAccessPin', [curPin, newPin], function(res) {
+    hideLoading();
+    if (res && !res.success && res.error === 'AUTH_REQUIRED') {
+      Swal.fire({ icon: 'error', title: t('รหัส PIN เดิมไม่ถูกต้อง', 'Incorrect current PIN') });
+      return;
+    }
+    if (!isOk(res)) return;
+    setStoredAccessPin(newPin || '');
+    STATE.integrations.pinEnabled = !!res.pinEnabled;
+    if (curEl) curEl.value = '';
+    if (newEl) newEl.value = '';
+    renderIntegrationSettingsModal();
+    Swal.fire({
+      icon: 'success',
+      title: res.pinEnabled ? t('ตั้งรหัส Access PIN สำเร็จ!', 'Access PIN enabled!') : t('ปิดการใช้ Access PIN แล้ว', 'Access PIN disabled'),
+      timer: 2000,
+      showConfirmButton: false
+    });
+  }, function(e) { hideLoading(); handleError(e); });
+}
+
+function lockCurrentDevicePin() {
+  setStoredAccessPin('');
+  closeIntegrationSettingsModal();
+  promptAccessPinUnlock(function() {
+    invalidateTaskCache();
+    loadIntegrationSettings(true);
+    if (STATE.currentModule === 'home') renderHomeModule();
+    else if (STATE.currentModule === 'task') loadTaskModule(true);
+  });
 }
 
 function createNewUserCalendarFromForm() {
@@ -7551,6 +7696,7 @@ function saveIntegrationSettingsFromModal() {
   runServer('saveIntegrationSettings', [payload], function(res) {
     hideLoading();
     if (!isOk(res)) return;
+    if (res.data && Array.isArray(res.data.channels)) STATE.integrations.channels = res.data.channels;
     STATE.integrations.defaultDutyChannelId = payload.defaultDutyChannelId;
     STATE.integrations.defaultClassChannelId = payload.defaultClassChannelId;
     STATE.integrations.primaryCalendarId = payload.primaryCalendarId;

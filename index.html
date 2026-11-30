@@ -556,6 +556,10 @@
         <i class="fi fi-rr-calendar"></i>
         <span data-th="ปฏิทิน Google" data-en="Google Calendars">ปฏิทิน Google</span>
       </button>
+      <button type="button" class="settings-tab" id="settingsTabSecurity" onclick="switchSettingsTab('security')">
+        <i class="fi fi-rr-lock"></i>
+        <span data-th="ความปลอดภัย (PIN)" data-en="Security (PIN)">ความปลอดภัย (PIN)</span>
+      </button>
     </div>
 
     <div class="settings-body">
@@ -612,6 +616,43 @@
               <i class="fi fi-rr-plus"></i> <span data-th="สร้างปฏิทิน" data-en="Create">สร้างปฏิทิน</span>
             </button>
           </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: SECURITY (ACCESS PIN) -->
+      <div id="settingsPaneSecurity" class="hidden">
+        <p class="settings-hint" data-th="ตั้งรหัสผ่าน Access PIN เพื่อป้องกันไม่ให้ผู้อื่นเข้าถึงข้อมูลปฏิทิน Google Sheet และ Discord ของคุณผ่านลิงก์สาธารณะ (เก็บรหัสแบบเข้ารหัส SHA-256 ใน GAS)" data-en="Set an Access PIN to protect your Google Calendar, Sheets, and Discord channels from unauthorized public API access (stored as salted SHA-256 hash in GAS).">ตั้งรหัสผ่าน Access PIN เพื่อป้องกันไม่ให้ผู้อื่นเข้าถึงข้อมูลปฏิทิน Google Sheet และ Discord ของคุณผ่านลิงก์สาธารณะ (เก็บรหัสแบบเข้ารหัส SHA-256 ใน GAS)</p>
+
+        <div class="settings-row" style="margin-bottom:14px;">
+          <div class="settings-row-info">
+            <div class="settings-row-name">
+              <i class="fi fi-rr-shield-check"></i>
+              <span id="securityPinStatusText" data-th="ยังไม่ได้ตั้งรหัส Access PIN" data-en="Access PIN is not set">ยังไม่ได้ตั้งรหัส Access PIN</span>
+            </div>
+            <div class="settings-row-sub" data-th="แนะนำให้ตั้งรหัสอย่างน้อย 4 ตัวอักษร เพื่อล็อกการใช้งาน API" data-en="Recommended — set at least 4 characters to lock API access">แนะนำให้ตั้งรหัสอย่างน้อย 4 ตัวอักษร เพื่อล็อกการใช้งาน API</div>
+          </div>
+          <div class="settings-row-actions">
+            <button type="button" class="btn btn-sm btn-secondary" id="lockDeviceBtn" onclick="lockCurrentDevicePin()">
+              <i class="fi fi-rr-lock"></i> <span data-th="ล็อกเครื่องนี้" data-en="Lock Device">ล็อกเครื่องนี้</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="settings-add-box">
+          <div class="settings-sub-title" data-th="ตั้งหรือเปลี่ยนรหัส Access PIN" data-en="Set or Change Access PIN">ตั้งหรือเปลี่ยนรหัส Access PIN</div>
+          <div class="settings-defaults-grid" style="margin-bottom:10px;">
+            <div class="form-group" id="currentPinGroup">
+              <label for="securityCurrentPin" data-th="รหัส PIN เดิม (ถ้าเคยตั้งไว้)" data-en="Current PIN (if enabled)">รหัส PIN เดิม (ถ้าเคยตั้งไว้)</label>
+              <input type="password" id="securityCurrentPin" class="form-input" autocomplete="current-password" data-ph-th="ใส่รหัส PIN เดิม" data-ph-en="Enter current PIN" placeholder="ใส่รหัส PIN เดิม">
+            </div>
+            <div class="form-group">
+              <label for="securityNewPin" data-th="รหัส PIN ใหม่ (4–64 ตัวอักษร)" data-en="New PIN (4–64 characters)">รหัส PIN ใหม่ (4–64 ตัวอักษร)</label>
+              <input type="password" id="securityNewPin" class="form-input" autocomplete="new-password" data-ph-th="ปล่อยว่างเพื่อปิดการล็อก PIN" data-ph-en="Leave empty to disable PIN" placeholder="ปล่อยว่างเพื่อปิดการล็อก PIN">
+            </div>
+          </div>
+          <button type="button" class="btn btn-sm btn-primary" onclick="saveAccessPinFromSettings()">
+            <i class="fi fi-rr-shield-check"></i> <span data-th="บันทึกรหัส PIN" data-en="Save PIN">บันทึกรหัส PIN</span>
+          </button>
         </div>
       </div>
     </div>
