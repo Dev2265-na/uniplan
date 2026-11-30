@@ -7642,7 +7642,7 @@ function lockCurrentDevicePin() {
   promptAccessPinUnlock(function() {
     invalidateTaskCache();
     loadIntegrationSettings(true);
-    if (STATE.currentModule === 'home') renderHomeModule();
+    if (STATE.currentModule === 'home') initOverviewHub();
     else if (STATE.currentModule === 'task') loadTaskModule(true);
   });
 }
@@ -7704,7 +7704,7 @@ function saveIntegrationSettingsFromModal() {
     invalidateTaskCache();
     closeIntegrationSettingsModal();
     if (STATE.currentModule === 'task') loadTaskModule(true);
-    if (STATE.currentModule === 'home') renderHomeModule();
+    if (STATE.currentModule === 'home') initOverviewHub();
     Swal.fire({
       icon: 'success',
       title: t('บันทึกการตั้งค่าแล้ว!', 'Settings saved!'),
