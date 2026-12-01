@@ -497,15 +497,15 @@
           <input type="number" id="sdMetaCredits" class="form-input" step="0.5" min="0" max="12" value="3" oninput="onSubjectMetaQuickChange()" />
         </div>
         <div class="sd-meta-field">
-          <label for="sdMetaGradeMode" data-th="แหล่งเกรดสำหรับ GPAX" data-en="GPAX Grade Source">แหล่งเกรดสำหรับ GPAX</label>
+          <label for="sdMetaGradeMode" data-th="วิธีคิดเกรด (GPAX)" data-en="GPAX Input Mode">วิธีคิดเกรด (GPAX)</label>
           <select id="sdMetaGradeMode" class="form-select" onchange="onSubjectMetaQuickChange()">
-            <option value="components" data-th="คำนวณจากคะแนนย่อยด้านล่าง" data-en="From score components">คำนวณจากคะแนนย่อยด้านล่าง</option>
-            <option value="letter" data-th="ระบุเกรดที่ได้โดยตรง" data-en="Enter letter grade">ระบุเกรดที่ได้โดยตรง</option>
-            <option value="score" data-th="กรอกคะแนนรวม (%) ที่ทราบ" data-en="Enter total score (%)">กรอกคะแนนรวม (%) ที่ทราบ</option>
+            <option value="components" data-th="ทราบคะแนนย่อย — กรอกคะแนนแต่ละส่วน" data-en="Score Breakdown — enter components">ทราบคะแนนย่อย — กรอกคะแนนแต่ละส่วน</option>
+            <option value="score" data-th="ทราบคะแนนรวม — กรอกคะแนน (%)" data-en="Total Score — enter percentage (%)">ทราบคะแนนรวม — กรอกคะแนน (%)</option>
+            <option value="letter" data-th="ไม่ทราบคะแนน — เลือกเกรดเอง (A–F, O/S/U)" data-en="No Score — pick grade directly (A–F, O/S/U)">ไม่ทราบคะแนน — เลือกเกรดเอง (A–F, O/S/U)</option>
           </select>
         </div>
         <div class="sd-meta-field hidden" id="sdMetaDirectGradeWrap">
-          <label for="sdMetaDirectGrade" data-th="เกรดที่ได้" data-en="Letter Grade">เกรดที่ได้</label>
+          <label for="sdMetaDirectGrade" data-th="เกรดที่เลือกเอง" data-en="Selected Grade">เกรดที่เลือกเอง</label>
           <select id="sdMetaDirectGrade" class="form-select" onchange="onSubjectMetaQuickChange()">
             <option value="" data-th="ยังไม่ระบุเกรด" data-en="Not graded yet">ยังไม่ระบุเกรด</option>
             <option value="A">A (4.00)</option>
@@ -533,11 +533,30 @@
         </div>
       </div>
 
+      <!-- 1-Click Mode Switch & Quick Grade Picker ("ไม่ทราบคะแนน — เลือกเกรดเอง") -->
+      <div class="sd-mode-bar" id="sdModeBar">
+        <div class="sd-mode-pills">
+          <button type="button" class="period-filter-pill" id="sdModeBtnComponents" onclick="setSubjectGradeModeQuick('components')">
+            <i class="fi fi-rr-list-check"></i> <span data-th="ทราบคะแนนย่อย" data-en="Breakdown">ทราบคะแนนย่อย</span>
+          </button>
+          <button type="button" class="period-filter-pill" id="sdModeBtnScore" onclick="setSubjectGradeModeQuick('score')">
+            <i class="fi fi-rr-percentage"></i> <span data-th="ทราบคะแนนรวม (%)" data-en="Total Score (%)">ทราบคะแนนรวม (%)</span>
+          </button>
+          <button type="button" class="period-filter-pill" id="sdModeBtnLetter" onclick="setSubjectGradeModeQuick('letter')">
+            <i class="fi fi-rr-graduation-cap"></i> <span data-th="ไม่ทราบคะแนน (เลือกเกรดเอง)" data-en="No Score (Pick Grade)">ไม่ทราบคะแนน (เลือกเกรดเอง)</span>
+          </button>
+        </div>
+        <div class="sd-grade-chip-picker hidden" id="sdQuickGradePicker">
+          <div class="sd-grade-chip-hint" data-th="เลือกเกรดของวิชานี้ได้เลย (กดซ้ำเพื่อยกเลิก — ไม่ต้องกรอกคะแนน)" data-en="Tap a grade directly without entering any score">เลือกเกรดของวิชานี้ได้เลย (กดซ้ำเพื่อยกเลิก — ไม่ต้องกรอกคะแนน)</div>
+          <div class="sd-grade-chip-row" id="sdQuickGradeChips"></div>
+        </div>
+      </div>
+
       <!-- Hidden Credits Input (required for compatibility) -->
       <input type="hidden" id="gradeSubjectCredits" value="3" />
 
       <!-- Assessment Components List -->
-      <div style="margin-top: 14px;">
+      <div id="sdComponentsSection" style="margin-top: 14px;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
           <h3 style="font-size: 13px; font-weight: 700; margin: 0; color: var(--text-primary);">
             <i class="fi fi-rr-list-check"></i> รายการคะแนนย่อยและน้ำหนัก (Assessment Components)

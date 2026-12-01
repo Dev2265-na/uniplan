@@ -3452,6 +3452,82 @@ html.modal-open, body.modal-open {
   line-height: 1.55;
   color: var(--text-secondary);
 }
+.sd-mode-bar {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sd-mode-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sd-grade-chip-picker {
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+}
+.sd-grade-chip-hint {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.sd-grade-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sd-grade-chip {
+  min-width: 44px;
+  padding: 6px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.45;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.sd-grade-chip:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+.sd-grade-chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(99, 102, 241, 0.3);
+}
+.sd-grade-chip.is-osu.active {
+  background: #0d9488;
+  border-color: #0d9488;
+}
+.sd-grade-chip.is-fail.active {
+  background: #dc2626;
+  border-color: #dc2626;
+}
+.sd-grade-chip-sep {
+  width: 1px;
+  align-self: stretch;
+  background: var(--border);
+  margin: 0 3px;
+}
+[data-theme="light"] .sd-grade-chip-picker {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.10);
+}
+[data-theme="light"] .sd-grade-chip:not(.active) {
+  background: #ffffff;
+  color: #1e293b;
+  border-color: rgba(15, 23, 42, 0.14);
+}
 @media (max-width: 720px) {
   .settings-add-grid, .settings-defaults-grid { grid-template-columns: 1fr; }
   .study-term-controls { flex-direction: column; align-items: stretch; }

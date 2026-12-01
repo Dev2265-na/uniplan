@@ -3479,6 +3479,82 @@ html.modal-open, body.modal-open {
   line-height: 1.55;
   color: var(--text-secondary);
 }
+.sd-mode-bar {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sd-mode-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sd-grade-chip-picker {
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+}
+.sd-grade-chip-hint {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.sd-grade-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sd-grade-chip {
+  min-width: 44px;
+  padding: 6px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.45;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.sd-grade-chip:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+.sd-grade-chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(99, 102, 241, 0.3);
+}
+.sd-grade-chip.is-osu.active {
+  background: #0d9488;
+  border-color: #0d9488;
+}
+.sd-grade-chip.is-fail.active {
+  background: #dc2626;
+  border-color: #dc2626;
+}
+.sd-grade-chip-sep {
+  width: 1px;
+  align-self: stretch;
+  background: var(--border);
+  margin: 0 3px;
+}
+[data-theme="light"] .sd-grade-chip-picker {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.10);
+}
+[data-theme="light"] .sd-grade-chip:not(.active) {
+  background: #ffffff;
+  color: #1e293b;
+  border-color: rgba(15, 23, 42, 0.14);
+}
 @media (max-width: 720px) {
   .settings-add-grid, .settings-defaults-grid { grid-template-columns: 1fr; }
   .study-term-controls { flex-direction: column; align-items: stretch; }
@@ -4741,15 +4817,15 @@ html.modal-open, body.modal-open {
           <input type="number" id="sdMetaCredits" class="form-input" step="0.5" min="0" max="12" value="3" oninput="onSubjectMetaQuickChange()" />
         </div>
         <div class="sd-meta-field">
-          <label for="sdMetaGradeMode" data-th="แหล่งเกรดสำหรับ GPAX" data-en="GPAX Grade Source">แหล่งเกรดสำหรับ GPAX</label>
+          <label for="sdMetaGradeMode" data-th="วิธีคิดเกรด (GPAX)" data-en="GPAX Input Mode">วิธีคิดเกรด (GPAX)</label>
           <select id="sdMetaGradeMode" class="form-select" onchange="onSubjectMetaQuickChange()">
-            <option value="components" data-th="คำนวณจากคะแนนย่อยด้านล่าง" data-en="From score components">คำนวณจากคะแนนย่อยด้านล่าง</option>
-            <option value="letter" data-th="ระบุเกรดที่ได้โดยตรง" data-en="Enter letter grade">ระบุเกรดที่ได้โดยตรง</option>
-            <option value="score" data-th="กรอกคะแนนรวม (%) ที่ทราบ" data-en="Enter total score (%)">กรอกคะแนนรวม (%) ที่ทราบ</option>
+            <option value="components" data-th="ทราบคะแนนย่อย — กรอกคะแนนแต่ละส่วน" data-en="Score Breakdown — enter components">ทราบคะแนนย่อย — กรอกคะแนนแต่ละส่วน</option>
+            <option value="score" data-th="ทราบคะแนนรวม — กรอกคะแนน (%)" data-en="Total Score — enter percentage (%)">ทราบคะแนนรวม — กรอกคะแนน (%)</option>
+            <option value="letter" data-th="ไม่ทราบคะแนน — เลือกเกรดเอง (A–F, O/S/U)" data-en="No Score — pick grade directly (A–F, O/S/U)">ไม่ทราบคะแนน — เลือกเกรดเอง (A–F, O/S/U)</option>
           </select>
         </div>
         <div class="sd-meta-field hidden" id="sdMetaDirectGradeWrap">
-          <label for="sdMetaDirectGrade" data-th="เกรดที่ได้" data-en="Letter Grade">เกรดที่ได้</label>
+          <label for="sdMetaDirectGrade" data-th="เกรดที่เลือกเอง" data-en="Selected Grade">เกรดที่เลือกเอง</label>
           <select id="sdMetaDirectGrade" class="form-select" onchange="onSubjectMetaQuickChange()">
             <option value="" data-th="ยังไม่ระบุเกรด" data-en="Not graded yet">ยังไม่ระบุเกรด</option>
             <option value="A">A (4.00)</option>
@@ -4777,11 +4853,30 @@ html.modal-open, body.modal-open {
         </div>
       </div>
 
+      <!-- 1-Click Mode Switch & Quick Grade Picker ("ไม่ทราบคะแนน — เลือกเกรดเอง") -->
+      <div class="sd-mode-bar" id="sdModeBar">
+        <div class="sd-mode-pills">
+          <button type="button" class="period-filter-pill" id="sdModeBtnComponents" onclick="setSubjectGradeModeQuick('components')">
+            <i class="fi fi-rr-list-check"></i> <span data-th="ทราบคะแนนย่อย" data-en="Breakdown">ทราบคะแนนย่อย</span>
+          </button>
+          <button type="button" class="period-filter-pill" id="sdModeBtnScore" onclick="setSubjectGradeModeQuick('score')">
+            <i class="fi fi-rr-percentage"></i> <span data-th="ทราบคะแนนรวม (%)" data-en="Total Score (%)">ทราบคะแนนรวม (%)</span>
+          </button>
+          <button type="button" class="period-filter-pill" id="sdModeBtnLetter" onclick="setSubjectGradeModeQuick('letter')">
+            <i class="fi fi-rr-graduation-cap"></i> <span data-th="ไม่ทราบคะแนน (เลือกเกรดเอง)" data-en="No Score (Pick Grade)">ไม่ทราบคะแนน (เลือกเกรดเอง)</span>
+          </button>
+        </div>
+        <div class="sd-grade-chip-picker hidden" id="sdQuickGradePicker">
+          <div class="sd-grade-chip-hint" data-th="เลือกเกรดของวิชานี้ได้เลย (กดซ้ำเพื่อยกเลิก — ไม่ต้องกรอกคะแนน)" data-en="Tap a grade directly without entering any score">เลือกเกรดของวิชานี้ได้เลย (กดซ้ำเพื่อยกเลิก — ไม่ต้องกรอกคะแนน)</div>
+          <div class="sd-grade-chip-row" id="sdQuickGradeChips"></div>
+        </div>
+      </div>
+
       <!-- Hidden Credits Input (required for compatibility) -->
       <input type="hidden" id="gradeSubjectCredits" value="3" />
 
       <!-- Assessment Components List -->
-      <div style="margin-top: 14px;">
+      <div id="sdComponentsSection" style="margin-top: 14px;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
           <h3 style="font-size: 13px; font-weight: 700; margin: 0; color: var(--text-primary);">
             <i class="fi fi-rr-list-check"></i> รายการคะแนนย่อยและน้ำหนัก (Assessment Components)
@@ -11971,16 +12066,17 @@ function buildSubjectTermGradeFormHtml(defaults) {
       '</div>' +
     '</div>' +
     '<div class="swal-form-group">' +
-      '<label for="swalSubjGradeMode">' + escapeHtml(t('การระบุเกรด / คะแนนสำหรับคำนวณ GPAX', 'Grade / Score Input for GPAX')) + '</label>' +
+      '<label for="swalSubjGradeMode">' + escapeHtml(t('วิธีกรอกผลการเรียนสำหรับคำนวณ GPAX', 'Grade / Score Input for GPAX')) + '</label>' +
       '<select id="swalSubjGradeMode" class="swal-form-select">' +
-        '<option value="components"' + (mode === 'components' ? ' selected' : '') + '>' + escapeHtml(t('กรอกคะแนนย่อยในกล่องวิชา (คำนวณอัตโนมัติ)', 'Use score components breakdown')) + '</option>' +
-        '<option value="letter"' + (mode === 'letter' ? ' selected' : '') + '>' + escapeHtml(t('ระบุเกรดที่ได้โดยตรง (A, B+, B ...)', 'Enter letter grade directly')) + '</option>' +
-        '<option value="score"' + (mode === 'score' ? ' selected' : '') + '>' + escapeHtml(t('ทราบคะแนนรวม — กรอกคะแนน (%) โดยตรง', 'Enter known total score (%)')) + '</option>' +
+        '<option value="components"' + (mode === 'components' ? ' selected' : '') + '>' + escapeHtml(t('ทราบคะแนนย่อย — กรอกคะแนนแต่ละส่วนในกล่องวิชา', 'Score Breakdown — enter components')) + '</option>' +
+        '<option value="score"' + (mode === 'score' ? ' selected' : '') + '>' + escapeHtml(t('ทราบคะแนนรวม — กรอกคะแนน (%) โดยตรง', 'Total Score — enter percentage (%)')) + '</option>' +
+        '<option value="letter"' + (mode === 'letter' ? ' selected' : '') + '>' + escapeHtml(t('ไม่ทราบคะแนน — เลือกเกรดเอง (A–F, O/S/U)', 'No Score — pick grade directly (A–F, O/S/U)')) + '</option>' +
       '</select>' +
     '</div>' +
     '<div class="swal-form-group" id="swalSubjDirectGradeWrap" style="display:' + (mode === 'letter' ? 'block' : 'none') + ';">' +
-      '<label for="swalSubjDirectGrade">' + escapeHtml(t('เกรดที่ได้', 'Letter Grade')) + '</label>' +
+      '<label for="swalSubjDirectGrade">' + escapeHtml(t('ไม่ทราบคะแนน — เลือกเกรดเองได้เลย', 'Pick Grade Directly (No Score Needed)')) + '</label>' +
       '<select id="swalSubjDirectGrade" class="swal-form-select">' + gradeOpts + '</select>' +
+      '<div id="swalQuickGradeChips" class="sd-grade-chip-row" style="margin-top:8px;"></div>' +
     '</div>' +
     '<div class="swal-form-group" id="swalSubjDirectScoreWrap" style="display:' + (mode === 'score' ? 'block' : 'none') + ';">' +
       '<label for="swalSubjDirectScore">' + escapeHtml(t('คะแนนรวมที่ทราบ (0 – 100%)', 'Known Total Score (0 – 100%)')) + '</label>' +
@@ -11992,9 +12088,32 @@ function buildSubjectTermGradeFormHtml(defaults) {
 function wireSubjectTermGradeFormEvents(subjectCode) {
   var modeEl = $('swalSubjGradeMode');
   var gWrap = $('swalSubjDirectGradeWrap');
+  var gSel = $('swalSubjDirectGrade');
+  var gChips = $('swalQuickGradeChips');
   var sWrap = $('swalSubjDirectScoreWrap');
   var sInp = $('swalSubjDirectScore');
   var prev = $('swalSubjScorePreview');
+
+  function renderSwalGradeChips() {
+    if (!gChips || !gSel) return;
+    var cur = gSel.value || '';
+    var list = ['A', 'B+', 'B', 'C+', 'C', 'D+', 'D', 'F', '|', 'O', 'S', 'U', '|', 'X', 'P', 'W'];
+    gChips.innerHTML = list.map(function(g) {
+      if (g === '|') return '<span class="sd-grade-chip-sep"></span>';
+      var cls = 'sd-grade-chip' + (cur === g ? ' active' : '') + (g === 'O' || g === 'S' ? ' is-osu' : '') + (g === 'F' || g === 'U' ? ' is-fail' : '');
+      return '<button type="button" class="' + cls + '" data-g="' + g + '">' + g + '</button>';
+    }).join('');
+    gChips.querySelectorAll('button[data-g]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var val = btn.getAttribute('data-g');
+        gSel.value = (gSel.value === val) ? '' : val;
+        renderSwalGradeChips();
+      });
+    });
+  }
+  if (gSel) gSel.addEventListener('change', renderSwalGradeChips);
+  renderSwalGradeChips();
+
   function updatePrev() {
     if (!sInp || !prev) return;
     var v = sInp.value;
@@ -12605,11 +12724,33 @@ function updateGradeCalculations() {
     }).join('');
   }
 
-  // Update modal quick summary
+  // Update modal quick summary (respecting 'letter' / 'score' / 'components' modes!)
+  var gpaxRes = resolveSubjectGpaxResult(subj);
   var curLetter = scoreToLetterGrade(stats.accumulatedWeightedPct, stats.cutoffs);
   var curPoint = scoreToContinuousPoint(stats.accumulatedWeightedPct);
   var sdGrade = $('sdGradeVal');
-  if (sdGrade) {
+
+  if (gpaxRes.mode === 'letter') {
+    if (accumEl) accumEl.textContent = t('ไม่ทราบคะแนน', 'No Score');
+    if (gradedEl) gradedEl.textContent = t('เลือกเกรดเอง', 'Direct Grade');
+    if (remEl) remEl.textContent = '—';
+    if (sdGrade) {
+      var letterDisplay = gpaxRes.letter === '—'
+        ? t('ยังไม่เลือก', 'Not set')
+        : (gpaxRes.gp !== null ? (gpaxRes.letter + ' (' + gpaxRes.gp.toFixed(2) + ')') : gpaxRes.letter);
+      sdGrade.textContent = letterDisplay;
+      var isGood = (gpaxRes.included && isPassingGradeLetter(gpaxRes.letter)) || gpaxRes.reason === 'osu_pass';
+      sdGrade.className = 'grade-metric-val ' + (isGood ? 'grade-pass' : (gpaxRes.letter === '—' ? '' : 'grade-f'));
+    }
+  } else if (gpaxRes.mode === 'score' && gpaxRes.scorePct !== null) {
+    if (accumEl) accumEl.textContent = gpaxRes.scorePct.toFixed(2) + '%';
+    if (gradedEl) gradedEl.textContent = t('คะแนนรวมที่กรอก', 'Direct Score');
+    if (remEl) remEl.textContent = '0%';
+    if (sdGrade) {
+      sdGrade.textContent = gpaxRes.letter + ' (' + (gpaxRes.gp !== null ? gpaxRes.gp.toFixed(2) : '0.00') + ')';
+      sdGrade.className = 'grade-metric-val ' + (isPassingGradeLetter(gpaxRes.letter) ? 'grade-pass' : 'grade-f');
+    }
+  } else if (sdGrade) {
     sdGrade.textContent = curLetter + ' (' + curPoint.toFixed(2) + ')';
     sdGrade.className = 'grade-metric-val ' + (isPassingGradeLetter(curLetter) ? 'grade-pass' : 'grade-f');
   }
@@ -12980,6 +13121,7 @@ function renderStudySubjectsGrid() {
           '<button type="button" class="btn btn-secondary btn-icon btn-sm" style="width:28px;height:28px;padding:0;" onclick="toggleActionMenu(this, event)" title="' + escapeHtml(t('จัดการรายวิชา', 'Manage Course')) + '"><i class="fi fi-rr-menu-dots-vertical" style="font-size:12px;"></i></button>' +
           '<div class="action-menu align-right">' +
             '<button type="button" class="action-menu-item" onclick="closeAllActionMenus(); openSubjectDetailModal(' + arg(s.code) + ')"><i class="fi fi-rr-eye"></i> ' + escapeHtml(t('ดูรายละเอียด & กรอกคะแนน/เกรด', 'Details & Grade/Score')) + '</button>' +
+            '<button type="button" class="action-menu-item" onclick="closeAllActionMenus(); openSubjectDetailModal(' + arg(s.code) + ', \'letter\')"><i class="fi fi-rr-graduation-cap"></i> ' + escapeHtml(t('ไม่ทราบคะแนน — เลือกเกรดเอง', 'No Score — Pick Grade')) + '</button>' +
             '<button type="button" class="action-menu-item" onclick="closeAllActionMenus(); editStudySubjectPrompt(' + arg(s.code) + ')"><i class="fi fi-rr-edit"></i> ' + escapeHtml(t('แก้ไขปี / เทอม / หน่วยกิต / เกรด', 'Edit Year / Term / Credits / Grade')) + '</button>' +
             '<button type="button" class="action-menu-item" onclick="closeAllActionMenus(); STATE.study.selectedSubject=' + arg(s.code) + '; resetSubjectGradeTemplate()"><i class="fi fi-rr-magic-wand"></i> ' + escapeHtml(t('รีเซ็ตโครงสร้างคะแนน', 'Reset Score Template')) + '</button>' +
             '<div class="action-menu-divider"></div>' +
@@ -13019,6 +13161,44 @@ function renderStudySubjectsGrid() {
   grid.innerHTML = html;
 }
 
+function renderSubjectQuickGradeChips() {
+  var wrap = $('sdQuickGradeChips');
+  if (!wrap) return;
+  var subj = STATE.study.selectedSubject;
+  var cur = getSubjectMeta(subj).directGrade || '';
+  var list = ['A', 'B+', 'B', 'C+', 'C', 'D+', 'D', 'F', '|', 'O', 'S', 'U', '|', 'X', 'P', 'I', 'W', 'AU', 'T'];
+  wrap.innerHTML = list.map(function(g) {
+    if (g === '|') return '<span class="sd-grade-chip-sep"></span>';
+    var cls = 'sd-grade-chip' + (cur === g ? ' active' : '') + (g === 'O' || g === 'S' || g === 'T' ? ' is-osu' : '') + (g === 'F' || g === 'U' ? ' is-fail' : '');
+    return '<button type="button" class="' + cls + '" onclick="pickSubjectDirectGrade(' + arg(g) + ')">' + g + '</button>';
+  }).join('');
+}
+
+function syncSubjectDetailModeUI(mode) {
+  if ($('sdMetaDirectGradeWrap')) $('sdMetaDirectGradeWrap').classList.toggle('hidden', mode !== 'letter');
+  if ($('sdMetaDirectScoreWrap')) $('sdMetaDirectScoreWrap').classList.toggle('hidden', mode !== 'score');
+  if ($('sdQuickGradePicker')) $('sdQuickGradePicker').classList.toggle('hidden', mode !== 'letter');
+  if ($('sdModeBtnComponents')) $('sdModeBtnComponents').classList.toggle('active', mode === 'components');
+  if ($('sdModeBtnScore')) $('sdModeBtnScore').classList.toggle('active', mode === 'score');
+  if ($('sdModeBtnLetter')) $('sdModeBtnLetter').classList.toggle('active', mode === 'letter');
+  if ($('sdComponentsSection')) $('sdComponentsSection').classList.toggle('hidden', mode === 'letter');
+  if ($('gradeWeightStatusBanner')) $('gradeWeightStatusBanner').classList.toggle('hidden', mode === 'letter');
+  if (mode === 'letter') renderSubjectQuickGradeChips();
+}
+
+function setSubjectGradeModeQuick(mode) {
+  if ($('sdMetaGradeMode')) $('sdMetaGradeMode').value = mode;
+  onSubjectMetaQuickChange();
+}
+
+function pickSubjectDirectGrade(grade) {
+  var sel = $('sdMetaDirectGrade');
+  if (!sel) return;
+  sel.value = (sel.value === grade) ? '' : grade;
+  if ($('sdMetaGradeMode')) $('sdMetaGradeMode').value = 'letter';
+  onSubjectMetaQuickChange();
+}
+
 function populateSubjectDetailMetaControls(subjectCode) {
   var meta = getSubjectMeta(subjectCode);
   var cred = getSubjectCredits(subjectCode);
@@ -13031,8 +13211,7 @@ function populateSubjectDetailMetaControls(subjectCode) {
   if ($('sdMetaGradeMode')) $('sdMetaGradeMode').value = meta.gradeMode;
   if ($('sdMetaDirectGrade')) $('sdMetaDirectGrade').value = meta.directGrade;
   if ($('sdMetaDirectScore')) $('sdMetaDirectScore').value = meta.directScore;
-  if ($('sdMetaDirectGradeWrap')) $('sdMetaDirectGradeWrap').classList.toggle('hidden', meta.gradeMode !== 'letter');
-  if ($('sdMetaDirectScoreWrap')) $('sdMetaDirectScoreWrap').classList.toggle('hidden', meta.gradeMode !== 'score');
+  syncSubjectDetailModeUI(meta.gradeMode);
 }
 
 function onSubjectMetaQuickChange() {
@@ -13059,8 +13238,7 @@ function onSubjectMetaQuickChange() {
 
   if ($('sdModalTermPill')) $('sdModalTermPill').textContent = formatTermShort(yr, tm);
   if ($('sdModalCreditsPill')) $('sdModalCreditsPill').textContent = cred + ' ' + t('หน่วยกิต', 'cr');
-  if ($('sdMetaDirectGradeWrap')) $('sdMetaDirectGradeWrap').classList.toggle('hidden', mode !== 'letter');
-  if ($('sdMetaDirectScoreWrap')) $('sdMetaDirectScoreWrap').classList.toggle('hidden', mode !== 'score');
+  syncSubjectDetailModeUI(mode);
 
   saveStudyDataLocal();
   updateGradeCalculations();
@@ -13069,10 +13247,14 @@ function onSubjectMetaQuickChange() {
   renderGpaOverviewTable();
 }
 
-function openSubjectDetailModal(subjectCode) {
+function openSubjectDetailModal(subjectCode, forceMode) {
   if (!subjectCode) return;
   STATE.study.selectedSubject = subjectCode;
   ensureSubjectGradeInitialized(subjectCode);
+  if (forceMode === 'letter' || forceMode === 'score' || forceMode === 'components') {
+    setSubjectMeta(subjectCode, { gradeMode: forceMode });
+    saveStudyDataLocal();
+  }
 
   var allSubs = getAllStudySubjects();
   var subjObj = allSubs.find(function(s) { return s.code === subjectCode; }) || { code: subjectCode, name: subjectCode, credits: 3 };
