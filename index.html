@@ -306,7 +306,12 @@
         <div class="ref-cut-item fail"><span class="rc-g">D+</span><span class="rc-p">1.50 – 1.99</span><span class="rc-s">37.50 – 49.75%</span></div>
         <div class="ref-cut-item fail"><span class="rc-g">D</span><span class="rc-p">1.00 – 1.49</span><span class="rc-s">25.00 – 37.25%</span></div>
         <div class="ref-cut-item fail"><span class="rc-g">F</span><span class="rc-p">&lt; 1.00</span><span class="rc-s">&lt; 25.00%</span></div>
+        <div class="ref-cut-item osu-pass"><span class="rc-g">O</span><span class="rc-p" data-th="โดดเด่น (O/S/U)" data-en="Outstanding">โดดเด่น (O/S/U)</span><span class="rc-s" data-th="ได้หน่วยกิต • ไม่คิด GPAX" data-en="Earned • Non-GPA">ได้หน่วยกิต • ไม่คิด GPAX</span></div>
+        <div class="ref-cut-item osu-pass"><span class="rc-g">S</span><span class="rc-p" data-th="พอใจ (O/S/U)" data-en="Satisfactory">พอใจ (O/S/U)</span><span class="rc-s" data-th="ได้หน่วยกิต • ไม่คิด GPAX" data-en="Earned • Non-GPA">ได้หน่วยกิต • ไม่คิด GPAX</span></div>
+        <div class="ref-cut-item fail"><span class="rc-g">U</span><span class="rc-p" data-th="ไม่พอใจ (O/S/U)" data-en="Unsatisfactory">ไม่พอใจ (O/S/U)</span><span class="rc-s" data-th="ไม่ผ่าน • ไม่คิด GPAX" data-en="Fail • Non-GPA">ไม่ผ่าน • ไม่คิด GPAX</span></div>
+        <div class="ref-cut-item neutral"><span class="rc-g">P / X / I / W</span><span class="rc-p" data-th="สถานะพิเศษ (มหิดล)" data-en="Special Status">สถานะพิเศษ (มหิดล)</span><span class="rc-s" data-th="ไม่นำมาคำนวณ GPAX" data-en="Excluded from GPAX">ไม่นำมาคำนวณ GPAX</span></div>
       </div>
+      <div class="ref-honors-note" data-th="เกียรตินิยมมหิดล — อันดับ 1 GPAX ≥ 3.50 และไม่มี F • อันดับ 2 GPAX ≥ 3.25 และไม่มี F" data-en="Mahidol Honors — 1st Class GPAX ≥ 3.50 & no F • 2nd Class GPAX ≥ 3.25 & no F">เกียรตินิยมมหิดล — อันดับ 1 GPAX ≥ 3.50 และไม่มี F • อันดับ 2 GPAX ≥ 3.25 และไม่มี F</div>
     </div>
 
     <!-- VIEW 1 (MAIN / DEFAULT): SUBJECT BOXES GRID (กล่องวิชา แสดง เกรด และคะแนน) -->
@@ -511,9 +516,15 @@
             <option value="D+">D+ (1.50)</option>
             <option value="D">D (1.00)</option>
             <option value="F">F (0.00)</option>
-            <option value="S">S (ไม่คิด GPAX)</option>
-            <option value="U">U (ไม่คิด GPAX)</option>
-            <option value="W">W (ถอน / ไม่คิด GPAX)</option>
+            <option value="O">O — โดดเด่น (O/S/U • ได้หน่วยกิต ไม่คิด GPAX)</option>
+            <option value="S">S — พอใจ (O/S/U • ได้หน่วยกิต ไม่คิด GPAX)</option>
+            <option value="U">U — ไม่พอใจ (O/S/U • ไม่คิด GPAX)</option>
+            <option value="P">P — การศึกษายังไม่สิ้นสุด</option>
+            <option value="X">X — ยังไม่ได้รับผลการประเมิน</option>
+            <option value="I">I — รอการประเมิน</option>
+            <option value="W">W — ถอนการศึกษา</option>
+            <option value="AU">AU — ไม่นับหน่วยกิต</option>
+            <option value="T">T — เทียบโอนหน่วยกิต</option>
           </select>
         </div>
         <div class="sd-meta-field hidden" id="sdMetaDirectScoreWrap">

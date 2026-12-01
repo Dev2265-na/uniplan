@@ -5645,13 +5645,54 @@ setInterval(function() {
 // ═══════════════════════════════════════════════════════════
 
 var DEFAULT_STUDY_SUBJECTS = [
-  { code: 'RAPM201', name: 'สรีรวิทยาและบูรณาการสำหรับฉุกเฉินการแพทย์ ๑', credits: 3 },
+  { code: 'RAPM201', name: 'สรีรวิทยาและบูรณาการสำหรับฉุกเฉินการแพทย์ 1', credits: 3 },
   { code: 'RAPM202', name: 'พื้นฐานทางคลินิกสำหรับฉุกเฉินการแพทย์', credits: 3 },
   { code: 'RAPM203', name: 'ชีวเคมีพื้นฐานสำหรับฉุกเฉินการแพทย์', credits: 2 },
   { code: 'RAPM208', name: 'ระบาดวิทยาคลินิกสำหรับฉุกเฉินการแพทย์', credits: 2 },
-  { code: 'SHHU161', name: 'พลวัต และการทำงานเป็นทีม', credits: 2 },
-  { code: 'SHSS250', name: 'PH Laws & Regulations', credits: 2 }
+  { code: 'SHHU161', name: 'พลวัตของกลุ่มและการทำงานเป็นทีม', credits: 2 },
+  { code: 'SHSS250', name: 'กฎหมายและข้อบังคับที่เกี่ยวข้องกับสาธารณสุข', credits: 2 },
+  { code: 'RAID144', name: 'พื้นฐานทักษะการพัฒนาตนเอง', credits: 2, defaultMeta: { year: '2569', term: '1', gradeMode: 'letter', directGrade: 'X', directScore: '' } }
 ];
+
+// Past-term Mahidol Paramedicine courses (2568/1 & 2568/2) — stored in Study Hub only (keeps Classes Timetable clean)
+var DEFAULT_PAST_TRANSCRIPT_COURSES = [
+  // 2568 Term 1 (19 earned cr, 9 GPA cr, SEM-GPA 2.61)
+  { code: 'SHSS186', name: 'การบริหารและการจัดการสำหรับคนยุคใหม่', credits: 2, year: '2568', term: '1', grade: 'S', color: '#0d9488' },
+  { code: 'SHSS108', name: 'ระบบกฎหมายไทย', credits: 2, year: '2568', term: '1', grade: 'A', color: '#10b981' },
+  { code: 'SCGE133', name: 'วิทยาการข้อมูลเพื่อทุกคน', credits: 2, year: '2568', term: '1', grade: 'O', color: '#f59e0b' },
+  { code: 'SCCH102', name: 'เคมีทั่วไป', credits: 3, year: '2568', term: '1', grade: 'D+', color: '#ef4444' },
+  { code: 'SCBI117', name: 'หลักมูลของชีวิต', credits: 2, year: '2568', term: '1', grade: 'C+', color: '#0ea5e9' },
+  { code: 'RAPM101', name: 'การปฐมพยาบาลและดูแลผู้เจ็บป่วยฉุกเฉินขั้นต้น', credits: 2, year: '2568', term: '1', grade: 'B', color: '#6366f1' },
+  { code: 'MUGE104', name: 'เรามหิดล', credits: 2, year: '2568', term: '1', grade: 'S', color: '#14b8a6' },
+  { code: 'LATP111', name: 'ภาษาไทยเพื่อการสื่อสารในระดับอุดมศึกษา', credits: 2, year: '2568', term: '1', grade: 'S', color: '#06b6d4' },
+  { code: 'LAEN123', name: 'ภาษาอังกฤษระดับกลาง', credits: 2, year: '2568', term: '1', grade: 'S', color: '#3b82f6' },
+
+  // 2568 Term 2 (24 earned cr, 15 GPA cr, SEM-GPA 2.23; CUM-GPA 2.38, 43 earned cr)
+  { code: 'SCPY153', name: 'ฟิสิกส์พื้นฐานสำหรับวิทยาศาสตร์การแพทย์', credits: 2, year: '2568', term: '2', grade: 'B', color: '#6366f1' },
+  { code: 'SCMA182', name: 'สถิติศาสตร์สำหรับวิทยาศาสตร์สุขภาพ', credits: 2, year: '2568', term: '2', grade: 'C', color: '#8b5cf6' },
+  { code: 'SCCH121', name: 'เคมีอินทรีย์พื้นฐาน', credits: 3, year: '2568', term: '2', grade: 'D+', color: '#ef4444' },
+  { code: 'SCCH119', name: 'ปฏิบัติการเคมี', credits: 1, year: '2568', term: '2', grade: 'D+', color: '#f97316' },
+  { code: 'SCAN101', name: 'กายวิภาคศาสตร์พื้นฐาน', credits: 3, year: '2568', term: '2', grade: 'D+', color: '#ec4899' },
+  { code: 'RAPM103', name: 'พัฒนาความเป็นวิชาชีพด้านฉุกเฉินการแพทย์', credits: 2, year: '2568', term: '2', grade: 'B', color: '#3b82f6' },
+  { code: 'RAPM102', name: 'ระบบการแพทย์ฉุกเฉิน', credits: 2, year: '2568', term: '2', grade: 'B+', color: '#10b981' },
+  { code: 'RAGE206', name: 'ภาษามือไทยขั้นแนะนำ', credits: 3, year: '2568', term: '2', grade: 'O', color: '#f59e0b' },
+  { code: 'RAGE101', name: 'สุขภาวะร่วมสมัย', credits: 1, year: '2568', term: '2', grade: 'S', color: '#14b8a6' },
+  { code: 'MUGE100', name: 'การศึกษาทั่วไปเพื่อการพัฒนามนุษย์', credits: 3, year: '2568', term: '2', grade: 'S', color: '#0d9488' },
+  { code: 'LAEN124', name: 'ภาษาอังกฤษระดับกลางค่อนข้างสูง', credits: 2, year: '2568', term: '2', grade: 'S', color: '#06b6d4' }
+];
+
+// Mahidol O/S/U & Special Non-GPA Grade definitions
+var MAHIDOL_NON_GPA_GRADES = {
+  'O':  { th: 'โดดเด่น (O/S/U)',             en: 'Outstanding (O/S/U)',      earned: true,  pass: true  },
+  'S':  { th: 'พอใจ (O/S/U)',                en: 'Satisfactory (O/S/U)',     earned: true,  pass: true  },
+  'U':  { th: 'ไม่พอใจ (O/S/U)',             en: 'Unsatisfactory (O/S/U)',   earned: false, pass: false },
+  'P':  { th: 'การศึกษายังไม่สิ้นสุด',        en: 'In Progress',              earned: false, pass: null  },
+  'X':  { th: 'ยังไม่ได้รับผลการประเมิน',     en: 'Grade Not Yet Received',   earned: false, pass: null  },
+  'I':  { th: 'รอการประเมิน',                en: 'Incomplete',               earned: false, pass: null  },
+  'W':  { th: 'ถอนการศึกษา',                 en: 'Withdrawal',               earned: false, pass: null  },
+  'AU': { th: 'ไม่นับหน่วยกิต',               en: 'Audit',                    earned: false, pass: null  },
+  'T':  { th: 'เทียบโอนหน่วยกิต',             en: 'Credits Transferred',      earned: true,  pass: true  }
+};
 
 var DEFAULT_GRADE_CUTOFFS = {
   'A':  87.75,
@@ -5841,7 +5882,7 @@ function buildCombinedSubjectPoolPayload() {
   });
 
   (STATE.study.customSubjects || []).forEach(function(cs) {
-    if (!cs || !cs.code || seenCodes[cs.code]) return;
+    if (!cs || !cs.code || seenCodes[cs.code] || cs.pastTerm) return;
     seenCodes[cs.code] = true;
     pool.push({
       id: 'sub_' + cs.code.toLowerCase(),
@@ -6105,6 +6146,7 @@ function resolveSubjectGpaxResult(subjectCode) {
     if (g && GRADE_POINTS_MAP[g] !== undefined) {
       return {
         included: true,
+        earned: g !== 'F',
         reason: 'ok',
         credits: cred,
         letter: g,
@@ -6114,20 +6156,24 @@ function resolveSubjectGpaxResult(subjectCode) {
         sourceLabel: t('เกรดที่กรอก', 'Direct Grade')
       };
     }
-    if (g === 'S' || g === 'U' || g === 'W') {
+    var mg = MAHIDOL_NON_GPA_GRADES[g];
+    if (mg) {
       return {
         included: false,
-        reason: 'non_gpa',
+        earned: !!mg.earned,
+        pass: mg.pass,
+        reason: mg.pass === true ? 'osu_pass' : (mg.pass === false ? 'osu_fail' : 'non_gpa'),
         credits: cred,
         letter: g,
         gp: null,
         scorePct: null,
         mode: 'letter',
-        sourceLabel: t('ไม่คิดใน GPAX', 'Excluded from GPAX')
+        sourceLabel: isThai() ? mg.th : mg.en
       };
     }
     return {
       included: false,
+      earned: false,
       reason: 'no_grade',
       credits: cred,
       letter: '—',
@@ -6145,6 +6191,7 @@ function resolveSubjectGpaxResult(subjectCode) {
       var lg = scoreToLetterGrade(sc, cutoffs);
       return {
         included: true,
+        earned: lg !== 'F',
         reason: 'ok',
         credits: cred,
         letter: lg,
@@ -6156,6 +6203,7 @@ function resolveSubjectGpaxResult(subjectCode) {
     }
     return {
       included: false,
+      earned: false,
       reason: 'no_score',
       credits: cred,
       letter: '—',
@@ -6171,6 +6219,7 @@ function resolveSubjectGpaxResult(subjectCode) {
     var pg = st.projectedGrade;
     return {
       included: GRADE_POINTS_MAP[pg] !== undefined,
+      earned: pg !== 'F' && GRADE_POINTS_MAP[pg] !== undefined,
       reason: 'ok',
       credits: cred,
       letter: pg,
@@ -6184,6 +6233,7 @@ function resolveSubjectGpaxResult(subjectCode) {
 
   return {
     included: false,
+    earned: false,
     reason: 'no_score',
     credits: cred,
     letter: '—',
@@ -6196,20 +6246,24 @@ function resolveSubjectGpaxResult(subjectCode) {
 
 function computeGpaSummary(subjectList) {
   var totalCredits = 0;
+  var earnedCredits = 0;
   var includedCredits = 0;
   var weightedGpSum = 0;
   var scoreCredits = 0;
   var weightedScoreSum = 0;
   var includedCount = 0;
+  var hasF = false;
 
   (subjectList || []).forEach(function(s) {
     var cred = getSubjectCredits(s.code);
     totalCredits += cred;
     var r = resolveSubjectGpaxResult(s.code);
+    if (r.earned && cred > 0) earnedCredits += cred;
     if (r.included && r.gp !== null && cred > 0) {
       includedCredits += cred;
       weightedGpSum += r.gp * cred;
       includedCount++;
+      if (r.letter === 'F') hasF = true;
     }
     if (r.scorePct !== null && !isNaN(r.scorePct) && cred > 0) {
       scoreCredits += cred;
@@ -6217,14 +6271,70 @@ function computeGpaSummary(subjectList) {
     }
   });
 
+  var gpa = includedCredits > 0 ? (weightedGpSum / includedCredits) : null;
+  var honors = '';
+  if (gpa !== null && !hasF) {
+    if (gpa >= 3.50) honors = t('เกียรตินิยมอันดับ 1', '1st Class Honors');
+    else if (gpa >= 3.25) honors = t('เกียรตินิยมอันดับ 2', '2nd Class Honors');
+  }
+
   return {
     totalCredits: totalCredits,
+    earnedCredits: earnedCredits,
     includedCredits: includedCredits,
-    gpa: includedCredits > 0 ? (weightedGpSum / includedCredits) : null,
+    gpa: gpa,
     avgScore: scoreCredits > 0 ? (weightedScoreSum / scoreCredits) : null,
     includedCount: includedCount,
-    totalCount: (subjectList || []).length
+    totalCount: (subjectList || []).length,
+    hasF: hasF,
+    honors: honors
   };
+}
+
+/** Seed past Mahidol transcript courses (2568/1, 2568/2) & RAID144 (2569/1) once without overwriting existing user data */
+function ensureTranscriptSeeded() {
+  if (STATE.study.transcriptSeededV1) return;
+  if (!STATE.study.customSubjects) STATE.study.customSubjects = [];
+  if (!STATE.study.subjectMeta) STATE.study.subjectMeta = {};
+  if (!STATE.study.credits) STATE.study.credits = {};
+
+  var existingCodes = {};
+  getAllStudySubjects().forEach(function(s) { existingCodes[String(s.code).toUpperCase()] = true; });
+
+  // Add RAID144 (2569/1) if missing
+  if (!existingCodes['RAID144']) {
+    STATE.study.customSubjects.push({
+      code: 'RAID144',
+      name: 'พื้นฐานทักษะการพัฒนาตนเอง',
+      credits: 2,
+      color: '#0ea5e9',
+      pastTerm: false
+    });
+    STATE.study.credits['RAID144'] = 2;
+    STATE.study.subjectMeta['RAID144'] = { year: '2569', term: '1', gradeMode: 'letter', directGrade: 'X', directScore: '' };
+  }
+
+  // Add 2568/1 & 2568/2 transcript courses (pastTerm: true so Classes Timetable stays clean)
+  DEFAULT_PAST_TRANSCRIPT_COURSES.forEach(function(c) {
+    if (existingCodes[c.code]) return;
+    STATE.study.customSubjects.push({
+      code: c.code,
+      name: c.name,
+      credits: c.credits,
+      color: c.color,
+      pastTerm: true
+    });
+    STATE.study.credits[c.code] = c.credits;
+    STATE.study.subjectMeta[c.code] = {
+      year: c.year,
+      term: c.term,
+      gradeMode: 'letter',
+      directGrade: c.grade,
+      directScore: ''
+    };
+  });
+
+  STATE.study.transcriptSeededV1 = true;
 }
 
 function onStudyYearFilterChange(val) {
@@ -6321,6 +6431,7 @@ function loadStudyModule() {
           STATE.study.credits = parsed.credits || {};
           STATE.study.cutoffs = parsed.cutoffs || {};
           STATE.study.subjectMeta = parsed.subjectMeta || {};
+          STATE.study.transcriptSeededV1 = !!parsed.transcriptSeededV1;
           STATE.study.customSubjects = Array.isArray(parsed.customSubjects) ? parsed.customSubjects : [];
           STATE.study.sessions = Array.isArray(parsed.sessions) ? parsed.sessions : [];
         }
@@ -6328,6 +6439,7 @@ function loadStudyModule() {
     } catch (e) {}
   }
 
+  ensureTranscriptSeeded();
   populateStudySubjectDropdowns();
   getAllStudySubjects().forEach(function(s) {
     ensureSubjectGradeInitialized(s.code);
@@ -6352,8 +6464,10 @@ function loadStudyModule() {
         if (d.credits && Object.keys(d.credits).length > 0) STATE.study.credits = d.credits;
         if (d.cutoffs && Object.keys(d.cutoffs).length > 0 && d.v3) STATE.study.cutoffs = d.cutoffs;
         if (d.subjectMeta && typeof d.subjectMeta === 'object') STATE.study.subjectMeta = d.subjectMeta;
+        if (d.transcriptSeededV1) STATE.study.transcriptSeededV1 = true;
         if (Array.isArray(d.customSubjects) && d.customSubjects.length > 0) STATE.study.customSubjects = d.customSubjects;
         if (Array.isArray(d.sessions) && d.sessions.length > 0) STATE.study.sessions = d.sessions;
+        ensureTranscriptSeeded();
         saveStudyDataLocal();
         populateStudySubjectDropdowns();
         ensureSubjectGradeInitialized(STATE.study.selectedSubject);
@@ -6372,6 +6486,7 @@ function buildStudyPayloadObject() {
   getAllStudySubjects().forEach(function(s) { subjNames[s.code] = s.name || ''; });
   return {
     v3: true,
+    transcriptSeededV1: !!STATE.study.transcriptSeededV1,
     grades: STATE.study.grades,
     credits: STATE.study.credits,
     cutoffs: STATE.study.cutoffs,
@@ -6819,9 +6934,15 @@ function buildSubjectTermGradeFormHtml(defaults) {
     ['A', 'A (4.00)'], ['B+', 'B+ (3.50)'], ['B', 'B (3.00)'],
     ['C+', 'C+ (2.50)'], ['C', 'C (2.00)'], ['D+', 'D+ (1.50)'],
     ['D', 'D (1.00)'], ['F', 'F (0.00)'],
-    ['S', 'S (' + t('ไม่คิด GPAX', 'Non-GPA') + ')'],
-    ['U', 'U (' + t('ไม่คิด GPAX', 'Non-GPA') + ')'],
-    ['W', 'W (' + t('ถอน / ไม่คิด GPAX', 'Withdraw') + ')']
+    ['O', 'O — ' + t('โดดเด่น (O/S/U • ได้หน่วยกิต ไม่คิด GPAX)', 'Outstanding (O/S/U)')],
+    ['S', 'S — ' + t('พอใจ (O/S/U • ได้หน่วยกิต ไม่คิด GPAX)', 'Satisfactory (O/S/U)')],
+    ['U', 'U — ' + t('ไม่พอใจ (O/S/U • ไม่คิด GPAX)', 'Unsatisfactory (O/S/U)')],
+    ['P', 'P — ' + t('การศึกษายังไม่สิ้นสุด', 'In Progress')],
+    ['X', 'X — ' + t('ยังไม่ได้รับผลการประเมิน', 'Not Yet Received')],
+    ['I', 'I — ' + t('รอการประเมิน', 'Incomplete')],
+    ['W', 'W — ' + t('ถอนการศึกษา', 'Withdrawal')],
+    ['AU', 'AU — ' + t('ไม่นับหน่วยกิต', 'Audit')],
+    ['T', 'T — ' + t('เทียบโอนหน่วยกิต', 'Transferred')]
   ].map(function(o) {
     return '<option value="' + o[0] + '"' + (dg === o[0] ? ' selected' : '') + '>' + escapeHtml(o[1]) + '</option>';
   }).join('');
@@ -6954,7 +7075,25 @@ function addCustomStudySubjectPrompt() {
       return s.subject_code && s.subject_code.toUpperCase() === val.code;
     });
 
-    if (existingIdx >= 0) {
+    if (val.year !== DEFAULT_ACADEMIC_YEAR) {
+      var csIdx = (STATE.study.customSubjects || []).findIndex(function(cs) {
+        return cs.code && cs.code.toUpperCase() === val.code;
+      });
+      if (csIdx >= 0) {
+        STATE.study.customSubjects[csIdx].name = val.name;
+        STATE.study.customSubjects[csIdx].credits = val.credits;
+        STATE.study.customSubjects[csIdx].pastTerm = true;
+      } else {
+        STATE.study.customSubjects.push({
+          code: val.code,
+          name: val.name,
+          credits: val.credits,
+          room: val.room || '',
+          color: CONFIG.COLORS[(STATE.study.customSubjects.length + 2) % CONFIG.COLORS.length],
+          pastTerm: true
+        });
+      }
+    } else if (existingIdx >= 0) {
       STATE.subjectPool[existingIdx].subject_code = val.code;
       STATE.subjectPool[existingIdx].subject_name = val.name;
       if (val.room) STATE.subjectPool[existingIdx].room = val.room;
@@ -7611,10 +7750,12 @@ function renderGpaOverviewTable() {
 
   if (gpaxEl) gpaxEl.textContent = gpaxSum.gpa !== null ? gpaxSum.gpa.toFixed(2) : '—';
   if (gpaxSubEl) {
-    gpaxSubEl.textContent = gpaxSum.includedCredits > 0
-      ? t('จาก ' + gpaxSum.includedCredits.toFixed(1).replace(/\.0$/, '') + ' นก. • ' + gpaxSum.includedCount + '/' + gpaxSum.totalCount + ' วิชาที่คิดเกรด',
-          'From ' + gpaxSum.includedCredits.toFixed(1).replace(/\.0$/, '') + ' cr • ' + gpaxSum.includedCount + '/' + gpaxSum.totalCount + ' graded')
+    var gpaxDetail = gpaxSum.includedCredits > 0
+      ? t('คิดเกรด ' + gpaxSum.includedCredits.toFixed(1).replace(/\.0$/, '') + ' นก. • ผ่านสะสม ' + gpaxSum.earnedCredits.toFixed(1).replace(/\.0$/, '') + ' นก.',
+          gpaxSum.includedCredits.toFixed(1).replace(/\.0$/, '') + ' GPA cr • ' + gpaxSum.earnedCredits.toFixed(1).replace(/\.0$/, '') + ' earned cr')
       : t('ต้องมีหน่วยกิตและเกรดหรือคะแนนอย่างน้อย 1 วิชา', 'Requires credits + grade or score');
+    if (gpaxSum.honors) gpaxDetail += ' • ' + gpaxSum.honors;
+    gpaxSubEl.textContent = gpaxDetail;
   }
 
   var isFiltered = (STATE.study.filterYear && STATE.study.filterYear !== 'all') || (STATE.study.filterTerm && STATE.study.filterTerm !== 'all');
@@ -7671,11 +7812,11 @@ function renderGpaOverviewTable() {
 
     var statusText = '';
     if (!r.included) {
-      statusText = r.reason === 'no_credits'
-        ? t('ยังไม่นับใน GPAX (ไม่มีหน่วยกิต)', 'Excluded (0 credits)')
-        : (r.reason === 'non_gpa'
-          ? t('ไม่คิดหน่วยกิต GPAX (' + r.letter + ')', 'Non-GPA (' + r.letter + ')')
-          : t('ยังไม่นับใน GPAX (รอเกรด/คะแนน)', 'Excluded (no grade/score)'));
+      if (r.reason === 'no_credits') statusText = t('ยังไม่นับใน GPAX (ไม่มีหน่วยกิต)', 'Excluded (0 credits)');
+      else if (r.reason === 'osu_pass') statusText = t('ผ่านเกณฑ์ O/S/U (ได้หน่วยกิต ไม่คิด GPAX)', 'Passed O/S/U (Earned, Non-GPA)');
+      else if (r.reason === 'osu_fail') statusText = t('ไม่ผ่านเกณฑ์ U (ไม่คิด GPAX)', 'Unsatisfactory U (Non-GPA)');
+      else if (r.reason === 'non_gpa') statusText = t('สถานะ ' + r.letter + ' (ไม่คิด GPAX)', 'Status ' + r.letter + ' (Non-GPA)');
+      else statusText = t('ยังไม่นับใน GPAX (รอเกรด/คะแนน)', 'Excluded (no grade/score)');
     } else if (r.mode === 'letter') {
       statusText = isPassingGradeLetter(r.letter)
         ? t('นับรวมใน GPAX (ผ่านเกณฑ์)', 'Included in GPAX (Pass)')
@@ -7697,7 +7838,7 @@ function renderGpaOverviewTable() {
       '<td onclick="event.stopPropagation();"><input type="number" step="0.5" min="0" max="12" class="form-input gpa-cred-input" value="' + escapeHtml(cred) + '" oninput="onSubjectCreditsChange(this.value, ' + arg(s.code) + ')" /></td>' +
       '<td style="font-size:12px;">' + escapeHtml(r.sourceLabel) + '</td>' +
       '<td><strong style="font-size:15px;">' + escapeHtml(scoreText) + '</strong></td>' +
-      '<td><span class="gpa-grade-pill ' + (r.included && isPassingGradeLetter(r.letter) ? 'has-grade' : (r.included ? 'is-fail' : '')) + '">' + escapeHtml(r.letter) + (r.gp !== null ? ' (' + r.gp.toFixed(2) + ')' : '') + '</span></td>' +
+      '<td><span class="gpa-grade-pill ' + ((r.included && isPassingGradeLetter(r.letter)) || r.reason === 'osu_pass' ? 'has-grade' : (r.included || r.reason === 'osu_fail' ? 'is-fail' : '')) + '">' + escapeHtml(r.letter) + (r.gp !== null ? ' (' + r.gp.toFixed(2) + ')' : '') + '</span></td>' +
       '<td style="font-size:12px;color:var(--text-secondary);">' + escapeHtml(statusText) + '</td>' +
     '</tr>';
   }).join('');
@@ -7713,6 +7854,10 @@ function getGradeBadgeClass(grade) {
   if (grade === 'C') return 'grade-c';
   if (grade === 'D+') return 'grade-dp';
   if (grade === 'D') return 'grade-d';
+  if (grade === 'O') return 'grade-o';
+  if (grade === 'S' || grade === 'T') return 'grade-s';
+  if (grade === 'U') return 'grade-u';
+  if (grade === 'P' || grade === 'X' || grade === 'I' || grade === 'W' || grade === 'AU' || grade === '—') return 'grade-neutral';
   return 'grade-f';
 }
 
@@ -7754,10 +7899,10 @@ function renderStudySubjectsGrid() {
     if (r.mode === 'letter') {
       leftMetricHtml =
         '<span class="ssc-metric-lbl">' + escapeHtml(t('แหล่งข้อมูลเกรด', 'Grade Source')) + '</span>' +
-        '<div class="ssc-score-num" style="font-size:16px;">' + escapeHtml(t('ระบุเกรดโดยตรง', 'Direct Grade')) + '</div>' +
+        '<div class="ssc-score-num" style="font-size:16px;">' + escapeHtml(r.reason === 'osu_pass' || r.reason === 'osu_fail' ? t('เกณฑ์ O/S/U (มหิดล)', 'Mahidol O/S/U') : t('ระบุเกรดโดยตรง', 'Direct Grade')) + '</div>' +
         '<span style="font-size:11px;color:var(--text-muted);">' + escapeHtml(r.included ? t('นับรวมใน GPAX แล้ว', 'Included in GPAX') : r.sourceLabel) + '</span>';
       rightSubText = r.gp !== null ? (t('แต้ม ', 'GP ') + r.gp.toFixed(2)) : r.sourceLabel;
-      progressPct = r.gp !== null ? (r.gp / 4) * 100 : 0;
+      progressPct = r.gp !== null ? (r.gp / 4) * 100 : (r.reason === 'osu_pass' ? 100 : 0);
       progLeft = r.gp !== null ? (t('แต้มเกรด ', 'Grade Point ') + r.gp.toFixed(2) + ' / 4.00') : r.sourceLabel;
       progRight = formatTermFull(meta.year, meta.term);
     } else if (r.mode === 'score') {
@@ -7784,12 +7929,18 @@ function renderStudySubjectsGrid() {
 
     var passStatusHtml = '';
     if (!r.included) {
-      var why = r.reason === 'no_credits'
-        ? t('ยังไม่นับใน GPAX (ใส่หน่วยกิต)', 'Needs credits for GPAX')
-        : (r.reason === 'non_gpa'
-          ? t('ไม่คิดหน่วยกิต GPAX', 'Non-GPA course')
-          : t('ยังไม่นับใน GPAX (รอเกรด/คะแนน)', 'Needs grade/score for GPAX'));
-      passStatusHtml = '<span class="ssc-pass-tag warn"><i class="fi fi-rr-info"></i> ' + escapeHtml(why) + '</span>';
+      if (r.reason === 'osu_pass') {
+        passStatusHtml = '<span class="ssc-pass-tag pass"><i class="fi fi-rr-check-circle"></i> ' + escapeHtml(t('ผ่าน O/S/U • ได้หน่วยกิต', 'Passed O/S/U • Earned')) + '</span>';
+      } else if (r.reason === 'osu_fail') {
+        passStatusHtml = '<span class="ssc-pass-tag fail"><i class="fi fi-rr-cross-circle"></i> ' + escapeHtml(t('ไม่ผ่านเกณฑ์ (U)', 'Unsatisfactory (U)')) + '</span>';
+      } else {
+        var why = r.reason === 'no_credits'
+          ? t('ยังไม่นับใน GPAX (ใส่หน่วยกิต)', 'Needs credits for GPAX')
+          : (r.reason === 'non_gpa'
+            ? t('สถานะ ' + r.letter + ' (ไม่คิด GPAX)', 'Status ' + r.letter + ' (Non-GPA)')
+            : t('ยังไม่นับใน GPAX (รอเกรด/คะแนน)', 'Needs grade/score for GPAX'));
+        passStatusHtml = '<span class="ssc-pass-tag warn"><i class="fi fi-rr-info"></i> ' + escapeHtml(why) + '</span>';
+      }
     } else if (r.mode === 'letter') {
       passStatusHtml = isPassingGradeLetter(r.letter)
         ? '<span class="ssc-pass-tag pass"><i class="fi fi-rr-check-circle"></i> ' + escapeHtml(t('นับรวมใน GPAX แล้ว', 'Counted in GPAX')) + '</span>'
