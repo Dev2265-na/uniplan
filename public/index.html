@@ -6514,16 +6514,38 @@ function switchModule(mod) {
   else if (mod === 'study') loadStudyModule();
 }
 
-// ── Save status (Duty + Classes) ──────────────────────────
+// ── Save status (Global across all modules) ───────────────
+var BG_SAVE_COUNT = 0;
+
+function beginBgSave() {
+  BG_SAVE_COUNT++;
+  refreshSyncIndicator('syncing', t('กำลังบันทึก...', 'Saving...'));
+}
+
+function endBgSave(ok) {
+  BG_SAVE_COUNT = Math.max(0, BG_SAVE_COUNT - 1);
+  if (BG_SAVE_COUNT > 0) {
+    refreshSyncIndicator('syncing', t('กำลังบันทึก...', 'Saving...'));
+  } else if (ok === false) {
+    refreshSyncIndicator('dirty', t('บันทึกไม่สำเร็จ', 'Save failed'));
+  } else {
+    refreshSyncIndicator('saved', t('บันทึกแล้ว', 'All changes saved'));
+  }
+}
+
 function refreshSyncIndicator(forceState, forceText) {
   var ind = $('syncIndicator');
   if (!ind) return;
   var mod = STATE.currentModule;
-  if (mod === 'home' || mod === 'task' || mod === 'study') { ind.style.display = 'none'; return; }
+  var showAlways = (mod === 'duty' || mod === 'class');
+  if (!showAlways && BG_SAVE_COUNT === 0 && !forceState) {
+    ind.style.display = 'none';
+    return;
+  }
   ind.style.display = 'flex';
 
-  var dirty = mod === 'duty' ? STATE.duty.dirty : STATE.classDirty;
-  var saving = mod === 'duty' ? STATE.duty.saving : STATE.classSaving;
+  var dirty = mod === 'duty' ? STATE.duty.dirty : (mod === 'class' ? STATE.classDirty : false);
+  var saving = BG_SAVE_COUNT > 0 || (mod === 'duty' ? STATE.duty.saving : (mod === 'class' ? STATE.classSaving : false));
   var state = forceState || (saving ? 'syncing' : (dirty ? 'dirty' : 'saved'));
   var text = forceText || (saving ? t('กำลังบันทึก...', 'Saving...') : (dirty ? t('ยังไม่บันทึก', 'Unsaved changes') : t('บันทึกแล้ว', 'All changes saved')));
 
@@ -7435,30 +7457,83 @@ function submitTask() {
     isDone:      $('editEventDone').value === 'true'
   };
 
-  var btn = $('taskSubmitBtn');
-  btn.disabled = true;
-  btn.innerHTML = 'Saving...';
-  function resetBtn() { btn.disabled = false; btn.innerHTML = '<i class="fi fi-rr-disk"></i> Save task'; }
+  // Optimistic UI update: close modal & render immediately (0ms wait!), sync to Google Calendar in background
+  var prevTasks = (STATE.tasks || []).slice();
+  var tempId = editId || ('tmp_' + Date.now());
+  var optimisticTask = {
+    id:          tempId,
+    title:       taskData.title,
+    startTime:   taskData.startTime,
+    endTime:     taskData.endTime,
+    description: taskData.description,
+    priority:    taskData.priority,
+    isDone:      taskData.isDone
+  };
 
+  if (editId) {
+    STATE.tasks = (STATE.tasks || []).map(function(tk) {
+      return tk.id === editId ? Object.assign({}, tk, optimisticTask) : tk;
+    });
+  } else {
+    STATE.tasks = (STATE.tasks || []).concat([optimisticTask]);
+  }
+
+  closeTaskModal();
+  renderTaskList();
+  if (STATE.currentModule === 'home') renderOverviewHub();
+  showSuccess(editId ? t('อัปเดตงานแล้ว', 'Task updated') : t('เพิ่มงานแล้ว', 'Task added'));
+
+  beginBgSave();
   runServer(editId ? 'updateTask' : 'createTask', editId ? [editId, taskData] : [taskData], function(res) {
-    resetBtn();
-    if (!isOk(res)) return;
-    closeTaskModal();
-    showSuccess(editId ? 'Task updated' : 'Task added');
+    if (!res || !res.success) {
+      STATE.tasks = prevTasks;
+      renderTaskList();
+      endBgSave(false);
+      isOk(res);
+      return;
+    }
+    if (!editId && res.data && res.data.id) {
+      STATE.tasks = (STATE.tasks || []).map(function(tk) {
+        return tk.id === tempId ? Object.assign({}, tk, res.data) : tk;
+      });
+    }
+    endBgSave(true);
     invalidateTaskCache();
     loadTaskModule(true);
-  }, function(e) { resetBtn(); handleError(e); });
+  }, function(e) {
+    STATE.tasks = prevTasks;
+    renderTaskList();
+    endBgSave(false);
+    handleError(e);
+  });
 }
 
 function confirmDeleteTask(eventId) {
-  confirmDialog('Delete this task?', 'This cannot be undone.', 'Delete').then(function(ok) {
+  confirmDialog(t('ลบงานนี้?', 'Delete this task?'), t('การลบไม่สามารถย้อนกลับได้', 'This cannot be undone.'), t('ลบ', 'Delete')).then(function(ok) {
     if (!ok) return;
+    var prevTasks = (STATE.tasks || []).slice();
+    STATE.tasks = (STATE.tasks || []).filter(function(tk) { return tk.id !== eventId; });
+    closeDayTasksModal();
+    renderTaskList();
+    if (STATE.currentModule === 'home') renderOverviewHub();
+    showSuccess(t('ลบงานแล้ว', 'Task deleted'));
+
+    beginBgSave();
     runServer('deleteTask', [eventId], function(res) {
-      if (!isOk(res)) return;
-      closeDayTasksModal();
-      showSuccess('Task deleted');
+      if (!res || !res.success) {
+        STATE.tasks = prevTasks;
+        renderTaskList();
+        endBgSave(false);
+        isOk(res);
+        return;
+      }
+      endBgSave(true);
       invalidateTaskCache();
-      loadTaskModule(true);
+    }, function(e) {
+      STATE.tasks = prevTasks;
+      renderTaskList();
+      endBgSave(false);
+      handleError(e);
     });
   });
 }
@@ -8625,16 +8700,24 @@ function saveDutyDirect(toastMsg, callback) {
       };
     })
   };
+  STATE.duty.saving = true;
+  beginBgSave();
   runServer('saveDutyData', [JSON.stringify(payload)], function(res) {
+    STATE.duty.saving = false;
     if (res && res.success) {
       STATE.duty.dirty = false;
-      refreshSyncIndicator();
+      endBgSave(true);
       if (toastMsg) showSuccess(toastMsg);
     } else if (res && res.error) {
+      endBgSave(false);
       showError(res.error);
+    } else {
+      endBgSave(true);
     }
     if (callback) callback();
   }, function(err) {
+    STATE.duty.saving = false;
+    endBgSave(false);
     handleError(err);
     if (callback) callback();
   });
@@ -10024,16 +10107,24 @@ function findClassOverlapByDate(isoDate, startH, endH, ignoreId) {
 
 function saveAllClassesDirect(toastMsg, callback) {
   saveLocalClassMaterials(STATE.allClasses);
+  STATE.classSaving = true;
+  beginBgSave();
   runServer('saveClasses', [STATE.allClasses, buildCombinedSubjectPoolPayload()], function(res) {
+    STATE.classSaving = false;
     if (res && res.success !== false) {
       STATE.classDirty = false;
-      refreshSyncIndicator();
+      endBgSave(true);
       if (toastMsg) showSuccess(toastMsg);
     } else if (res && res.error) {
+      endBgSave(false);
       showError(res.error);
+    } else {
+      endBgSave(true);
     }
     if (callback) callback();
   }, function(err) {
+    STATE.classSaving = false;
+    endBgSave(false);
     handleError(err);
     if (callback) callback();
   });
@@ -11633,24 +11724,58 @@ function loadOfficialParamedicScoreTemplatePrompt() {
   });
 }
 
-function saveStudyDataToServer(showToast) {
+var _studyAutoSaveTimer = null;
+var _studyAutoSaveNeedsPool = false;
+
+/** Debounced background save (coalesces rapid clicks/typing into 1 background GAS call) */
+function scheduleStudyAutoSave(includePool) {
+  if (includePool) _studyAutoSaveNeedsPool = true;
+  if (_studyAutoSaveTimer) clearTimeout(_studyAutoSaveTimer);
+  refreshSyncIndicator('syncing', t('กำลังบันทึก...', 'Saving...'));
+  _studyAutoSaveTimer = setTimeout(function() {
+    var syncPool = _studyAutoSaveNeedsPool;
+    _studyAutoSaveNeedsPool = false;
+    _studyAutoSaveTimer = null;
+    saveStudyDataToServer(false, !syncPool);
+  }, 1100);
+}
+
+/** Non-blocking parallel save to GAS (never freezes the UI with a fullscreen spinner!) */
+function saveStudyDataToServer(showToast, skipPoolSync) {
+  if (_studyAutoSaveTimer) {
+    clearTimeout(_studyAutoSaveTimer);
+    _studyAutoSaveTimer = null;
+  }
   saveStudyDataLocal();
-  if (showToast) showLoading();
-  savePoolAndGradesToSheetSilent(function(poolRes) {
-    var payload = JSON.stringify(buildStudyPayloadObject());
-    runServer('saveStudyData', [payload], function() {
-      if (showToast) {
-        hideLoading();
-        showSuccess('บันทึกรายชื่อวิชาและคะแนนลง Google Sheet เรียบร้อย!');
-      }
-    }, function() {
-      if (showToast) {
-        hideLoading();
-        if (poolRes && poolRes.success) showSuccess('บันทึกรายชื่อวิชาและคะแนนลง Google Sheet เรียบร้อย!');
-        else showSuccess('บันทึกข้อมูลคะแนนเรียบร้อย!');
-      }
-    });
+  if (showToast) {
+    showSuccess(t('บันทึกแล้ว • กำลังซิงก์ขึ้น Google Sheet', 'Saved • Syncing to Google Sheet'));
+  }
+
+  var payload = JSON.stringify(buildStudyPayloadObject());
+  var pending = skipPoolSync ? 1 : 2;
+  var anyOk = false;
+
+  beginBgSave();
+  function onOneDone(ok) {
+    if (ok) anyOk = true;
+    pending--;
+    if (pending <= 0) {
+      endBgSave(anyOk);
+    }
+  }
+
+  // Run saveStudyData and saveSubjectPool IN PARALLEL (2x faster than sequential!)
+  runServer('saveStudyData', [payload], function(res) {
+    onOneDone(!!(res && res.success !== false));
+  }, function() {
+    onOneDone(false);
   });
+
+  if (!skipPoolSync) {
+    savePoolAndGradesToSheetSilent(function(poolRes) {
+      onOneDone(!!(poolRes && poolRes.success));
+    });
+  }
 }
 
 function populateStudySubjectDropdowns() {
@@ -12009,6 +12134,7 @@ function onSubjectCreditsChange(val, optSubjectCode) {
   saveStudyDataLocal();
   renderStudySubjectsGrid();
   renderGpaOverviewTable();
+  scheduleStudyAutoSave(false);
 }
 
 function ensureSubjectPoolPopulatedFromStudy() {
@@ -12534,6 +12660,7 @@ function onGradeInputChange(idx, field, val) {
   saveStudyDataLocal();
   updateRowWeightedBadge(idx);
   updateGradeCalculations();
+  scheduleStudyAutoSave(false);
 }
 
 function computeRowWeightedInfo(item) {
@@ -12768,10 +12895,12 @@ function onMatrixCellScoreInput(subjectCode, itemIdx, val) {
   // If user is editing the currently selected subject in the matrix, sync the top input too
   if (subjectCode === STATE.study.selectedSubject) {
     renderGradeTracker();
+    scheduleStudyAutoSave(false);
     return;
   }
   saveStudyDataLocal();
   updateGradeCalculations();
+  scheduleStudyAutoSave(false);
 }
 
 function renderMatrixFilterPills(allSubjects) {
@@ -13245,6 +13374,7 @@ function onSubjectMetaQuickChange() {
   renderStudyTermControls();
   renderStudySubjectsGrid();
   renderGpaOverviewTable();
+  scheduleStudyAutoSave(false);
 }
 
 function openSubjectDetailModal(subjectCode, forceMode) {
@@ -13641,26 +13771,27 @@ function saveIntegrationSettingsFromModal() {
     extraCalendarIds: extraIds
   };
 
-  showLoading();
+  // Instant optimistic close + background sync to GAS (0ms freeze!)
+  STATE.integrations.defaultDutyChannelId = payload.defaultDutyChannelId;
+  STATE.integrations.defaultClassChannelId = payload.defaultClassChannelId;
+  STATE.integrations.primaryCalendarId = payload.primaryCalendarId;
+  STATE.integrations.extraCalendarIds = payload.extraCalendarIds;
+  closeIntegrationSettingsModal();
+  showSuccess(t('บันทึกการตั้งค่าแล้ว!', 'Settings saved!'));
+
+  beginBgSave();
   runServer('saveIntegrationSettings', [payload], function(res) {
-    hideLoading();
-    if (!isOk(res)) return;
+    if (!res || !res.success) {
+      endBgSave(false);
+      isOk(res);
+      return;
+    }
     if (res.data && Array.isArray(res.data.channels)) STATE.integrations.channels = res.data.channels;
-    STATE.integrations.defaultDutyChannelId = payload.defaultDutyChannelId;
-    STATE.integrations.defaultClassChannelId = payload.defaultClassChannelId;
-    STATE.integrations.primaryCalendarId = payload.primaryCalendarId;
-    STATE.integrations.extraCalendarIds = payload.extraCalendarIds;
+    endBgSave(true);
     invalidateTaskCache();
-    closeIntegrationSettingsModal();
     if (STATE.currentModule === 'task') loadTaskModule(true);
     if (STATE.currentModule === 'home') initOverviewHub();
-    Swal.fire({
-      icon: 'success',
-      title: t('บันทึกการตั้งค่าแล้ว!', 'Settings saved!'),
-      timer: 1800,
-      showConfirmButton: false
-    });
-  }, function(e) { hideLoading(); handleError(e); });
+  }, function(e) { endBgSave(false); handleError(e); });
 }
 </script>
 
