@@ -92,6 +92,9 @@ var STATE = {
     grades: {},
     credits: {},
     cutoffs: {},
+    subjectMeta: {},
+    filterYear: 'all',
+    filterTerm: 'all',
     customSubjects: [],
     whatIfPct: 75,
     sessions: [],
@@ -6012,6 +6015,300 @@ function scoreToLetterGrade(scorePct, cutoffs) {
   return 'F';
 }
 
+var DEFAULT_ACADEMIC_YEAR = '2569';
+var DEFAULT_ACADEMIC_TERM = '1';
+
+function getSubjectMeta(subjectCode) {
+  var raw = (STATE.study.subjectMeta && STATE.study.subjectMeta[subjectCode]) || {};
+  var yr = String(raw.year || DEFAULT_ACADEMIC_YEAR).trim() || DEFAULT_ACADEMIC_YEAR;
+  var tm = String(raw.term || DEFAULT_ACADEMIC_TERM).trim().toUpperCase();
+  if (tm !== '1' && tm !== '2' && tm !== 'S') tm = DEFAULT_ACADEMIC_TERM;
+  var mode = raw.gradeMode || 'components';
+  if (mode !== 'components' && mode !== 'letter' && mode !== 'score') mode = 'components';
+  return {
+    year: yr,
+    term: tm,
+    gradeMode: mode,
+    directGrade: String(raw.directGrade || '').toUpperCase().trim(),
+    directScore: (raw.directScore === '' || raw.directScore === null || raw.directScore === undefined) ? '' : raw.directScore
+  };
+}
+
+function setSubjectMeta(subjectCode, partial) {
+  if (!subjectCode) return;
+  if (!STATE.study.subjectMeta) STATE.study.subjectMeta = {};
+  var cur = getSubjectMeta(subjectCode);
+  STATE.study.subjectMeta[subjectCode] = Object.assign({}, cur, partial || {});
+}
+
+function termSortOrder(term) {
+  if (term === '1') return 1;
+  if (term === '2') return 2;
+  return 3;
+}
+
+function formatTermShort(year, term) {
+  var tLbl = term === 'S' ? t('ฤดูร้อน', 'S') : term;
+  return year + '/' + tLbl;
+}
+
+function formatTermFull(year, term) {
+  if (term === 'S') return t('ปี ' + year + ' ฤดูร้อน', year + ' Summer');
+  return t('ปี ' + year + ' เทอม ' + term, year + ' Term ' + term);
+}
+
+function getFilteredStudySubjects() {
+  var all = getAllStudySubjects();
+  var fy = STATE.study.filterYear || 'all';
+  var ft = STATE.study.filterTerm || 'all';
+  var filtered = all.filter(function(s) {
+    var m = getSubjectMeta(s.code);
+    if (fy !== 'all' && m.year !== fy) return false;
+    if (ft !== 'all' && m.term !== ft) return false;
+    return true;
+  });
+  filtered.sort(function(a, b) {
+    var ma = getSubjectMeta(a.code);
+    var mb = getSubjectMeta(b.code);
+    if (ma.year !== mb.year) return ma.year.localeCompare(mb.year);
+    if (ma.term !== mb.term) return termSortOrder(ma.term) - termSortOrder(mb.term);
+    return String(a.code).localeCompare(String(b.code));
+  });
+  return filtered;
+}
+
+/**
+ * Evaluate whether a subject qualifies for GPA / GPAX:
+ * Condition: credits > 0 AND (valid direct letter grade OR direct score % OR graded score breakdown).
+ */
+function resolveSubjectGpaxResult(subjectCode) {
+  var cred = getSubjectCredits(subjectCode);
+  var meta = getSubjectMeta(subjectCode);
+  var st = computeSubjectSummary(subjectCode);
+  var cutoffs = st.cutoffs;
+
+  if (!(cred > 0)) {
+    return {
+      included: false,
+      reason: 'no_credits',
+      credits: 0,
+      letter: '—',
+      gp: null,
+      scorePct: null,
+      mode: meta.gradeMode,
+      sourceLabel: t('ยังไม่มีหน่วยกิต', 'No credits')
+    };
+  }
+
+  if (meta.gradeMode === 'letter') {
+    var g = meta.directGrade;
+    if (g && GRADE_POINTS_MAP[g] !== undefined) {
+      return {
+        included: true,
+        reason: 'ok',
+        credits: cred,
+        letter: g,
+        gp: GRADE_POINTS_MAP[g],
+        scorePct: null,
+        mode: 'letter',
+        sourceLabel: t('เกรดที่กรอก', 'Direct Grade')
+      };
+    }
+    if (g === 'S' || g === 'U' || g === 'W') {
+      return {
+        included: false,
+        reason: 'non_gpa',
+        credits: cred,
+        letter: g,
+        gp: null,
+        scorePct: null,
+        mode: 'letter',
+        sourceLabel: t('ไม่คิดใน GPAX', 'Excluded from GPAX')
+      };
+    }
+    return {
+      included: false,
+      reason: 'no_grade',
+      credits: cred,
+      letter: '—',
+      gp: null,
+      scorePct: null,
+      mode: 'letter',
+      sourceLabel: t('รอระบุเกรด', 'Awaiting grade')
+    };
+  }
+
+  if (meta.gradeMode === 'score') {
+    var hasDirectScore = !(meta.directScore === '' || meta.directScore === null || meta.directScore === undefined || isNaN(parseFloat(meta.directScore)));
+    if (hasDirectScore) {
+      var sc = Math.max(0, Math.min(100, parseFloat(meta.directScore)));
+      var lg = scoreToLetterGrade(sc, cutoffs);
+      return {
+        included: true,
+        reason: 'ok',
+        credits: cred,
+        letter: lg,
+        gp: GRADE_POINTS_MAP[lg],
+        scorePct: sc,
+        mode: 'score',
+        sourceLabel: t('คะแนนรวมที่กรอก', 'Direct Score')
+      };
+    }
+    return {
+      included: false,
+      reason: 'no_score',
+      credits: cred,
+      letter: '—',
+      gp: null,
+      scorePct: null,
+      mode: 'score',
+      sourceLabel: t('รอกรอกคะแนน', 'Awaiting score')
+    };
+  }
+
+  // Default: components mode
+  if (st.gradedWeight > 0) {
+    var pg = st.projectedGrade;
+    return {
+      included: GRADE_POINTS_MAP[pg] !== undefined,
+      reason: 'ok',
+      credits: cred,
+      letter: pg,
+      gp: GRADE_POINTS_MAP[pg] !== undefined ? GRADE_POINTS_MAP[pg] : null,
+      scorePct: st.projectedTotal,
+      accumPct: st.accumulatedWeightedPct,
+      mode: 'components',
+      sourceLabel: t('คะแนนย่อย ' + st.gradedWeight.toFixed(0) + '%', 'Breakdown ' + st.gradedWeight.toFixed(0) + '%')
+    };
+  }
+
+  return {
+    included: false,
+    reason: 'no_score',
+    credits: cred,
+    letter: '—',
+    gp: null,
+    scorePct: null,
+    mode: 'components',
+    sourceLabel: t('รอคะแนนหรือเกรด', 'Awaiting score/grade')
+  };
+}
+
+function computeGpaSummary(subjectList) {
+  var totalCredits = 0;
+  var includedCredits = 0;
+  var weightedGpSum = 0;
+  var scoreCredits = 0;
+  var weightedScoreSum = 0;
+  var includedCount = 0;
+
+  (subjectList || []).forEach(function(s) {
+    var cred = getSubjectCredits(s.code);
+    totalCredits += cred;
+    var r = resolveSubjectGpaxResult(s.code);
+    if (r.included && r.gp !== null && cred > 0) {
+      includedCredits += cred;
+      weightedGpSum += r.gp * cred;
+      includedCount++;
+    }
+    if (r.scorePct !== null && !isNaN(r.scorePct) && cred > 0) {
+      scoreCredits += cred;
+      weightedScoreSum += r.scorePct * cred;
+    }
+  });
+
+  return {
+    totalCredits: totalCredits,
+    includedCredits: includedCredits,
+    gpa: includedCredits > 0 ? (weightedGpSum / includedCredits) : null,
+    avgScore: scoreCredits > 0 ? (weightedScoreSum / scoreCredits) : null,
+    includedCount: includedCount,
+    totalCount: (subjectList || []).length
+  };
+}
+
+function onStudyYearFilterChange(val) {
+  STATE.study.filterYear = val || 'all';
+  renderStudyTermControls();
+  renderStudySubjectsGrid();
+  renderGpaOverviewTable();
+}
+
+function setStudyTermFilter(term) {
+  STATE.study.filterTerm = term || 'all';
+  renderStudyTermControls();
+  renderStudySubjectsGrid();
+  renderGpaOverviewTable();
+}
+
+function selectStudyTermChip(year, term) {
+  if (STATE.study.filterYear === year && STATE.study.filterTerm === term) {
+    STATE.study.filterYear = 'all';
+    STATE.study.filterTerm = 'all';
+  } else {
+    STATE.study.filterYear = year;
+    STATE.study.filterTerm = term;
+  }
+  renderStudyTermControls();
+  renderStudySubjectsGrid();
+  renderGpaOverviewTable();
+}
+
+function renderStudyTermControls() {
+  var allSubjects = getAllStudySubjects();
+  var yearsSet = { '2567': true, '2568': true, '2569': true, '2570': true };
+  var groups = {};
+
+  allSubjects.forEach(function(s) {
+    var m = getSubjectMeta(s.code);
+    yearsSet[m.year] = true;
+    var gk = m.year + '|' + m.term;
+    if (!groups[gk]) groups[gk] = { year: m.year, term: m.term, subjects: [] };
+    groups[gk].subjects.push(s);
+  });
+
+  var years = Object.keys(yearsSet).sort();
+  var yrSel = $('studyYearFilter');
+  if (yrSel) {
+    var curYr = STATE.study.filterYear || 'all';
+    yrSel.innerHTML = '<option value="all">' + escapeHtml(t('ทุกปีการศึกษา (GPAX)', 'All Years (GPAX)')) + '</option>' +
+      years.map(function(y) {
+        return '<option value="' + escapeHtml(y) + '"' + (curYr === y ? ' selected' : '') + '>' + escapeHtml(t('ปีการศึกษา ' + y, 'Year ' + y)) + '</option>';
+      }).join('');
+    yrSel.value = curYr;
+  }
+
+  var pillsWrap = $('studyTermFilterPills');
+  if (pillsWrap) {
+    var curTm = STATE.study.filterTerm || 'all';
+    pillsWrap.querySelectorAll('.period-filter-pill').forEach(function(btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-term') === curTm);
+    });
+  }
+
+  var bdRow = $('studyTermBreakdownRow');
+  if (bdRow) {
+    var gKeys = Object.keys(groups).sort(function(a, b) {
+      var ga = groups[a], gb = groups[b];
+      if (ga.year !== gb.year) return ga.year.localeCompare(gb.year);
+      return termSortOrder(ga.term) - termSortOrder(gb.term);
+    });
+    bdRow.innerHTML = gKeys.map(function(k) {
+      var g = groups[k];
+      var sum = computeGpaSummary(g.subjects);
+      var isAct = STATE.study.filterYear === g.year && STATE.study.filterTerm === g.term;
+      var gpaTxt = sum.gpa !== null ? sum.gpa.toFixed(2) : '—';
+      var credTxt = sum.totalCredits.toFixed(1).replace(/\.0$/, '');
+      return '<button type="button" class="term-gpa-chip' + (isAct ? ' active' : '') + '" onclick="selectStudyTermChip(' + arg(g.year) + ', ' + arg(g.term) + ')">' +
+        '<span>' + escapeHtml(formatTermShort(g.year, g.term)) + '</span>' +
+        '<span>•</span>' +
+        '<strong>GPA ' + escapeHtml(gpaTxt) + '</strong>' +
+        '<span>(' + escapeHtml(credTxt) + ' ' + escapeHtml(t('นก.', 'cr')) + ')</span>' +
+      '</button>';
+    }).join('');
+  }
+}
+
 function loadStudyModule() {
   // Load from localStorage v3 first for instant rendering
   if (!STATE.study.loaded) {
@@ -6023,6 +6320,7 @@ function loadStudyModule() {
           STATE.study.grades = parsed.grades || {};
           STATE.study.credits = parsed.credits || {};
           STATE.study.cutoffs = parsed.cutoffs || {};
+          STATE.study.subjectMeta = parsed.subjectMeta || {};
           STATE.study.customSubjects = Array.isArray(parsed.customSubjects) ? parsed.customSubjects : [];
           STATE.study.sessions = Array.isArray(parsed.sessions) ? parsed.sessions : [];
         }
@@ -6035,6 +6333,7 @@ function loadStudyModule() {
     ensureSubjectGradeInitialized(s.code);
   });
   saveStudyDataLocal();
+  renderStudyTermControls();
   renderStudyTimerUI();
   renderStudySessionLogs();
   renderGradeTracker();
@@ -6052,11 +6351,13 @@ function loadStudyModule() {
         if (d.grades && Object.keys(d.grades).length > 0 && d.v3) STATE.study.grades = d.grades;
         if (d.credits && Object.keys(d.credits).length > 0) STATE.study.credits = d.credits;
         if (d.cutoffs && Object.keys(d.cutoffs).length > 0 && d.v3) STATE.study.cutoffs = d.cutoffs;
+        if (d.subjectMeta && typeof d.subjectMeta === 'object') STATE.study.subjectMeta = d.subjectMeta;
         if (Array.isArray(d.customSubjects) && d.customSubjects.length > 0) STATE.study.customSubjects = d.customSubjects;
         if (Array.isArray(d.sessions) && d.sessions.length > 0) STATE.study.sessions = d.sessions;
         saveStudyDataLocal();
         populateStudySubjectDropdowns();
         ensureSubjectGradeInitialized(STATE.study.selectedSubject);
+        renderStudyTermControls();
         renderStudySessionLogs();
         renderGradeTracker();
         renderStudySubjectsGrid();
@@ -6074,6 +6375,7 @@ function buildStudyPayloadObject() {
     grades: STATE.study.grades,
     credits: STATE.study.credits,
     cutoffs: STATE.study.cutoffs,
+    subjectMeta: STATE.study.subjectMeta || {},
     customSubjects: STATE.study.customSubjects,
     subjectNames: subjNames,
     sessions: STATE.study.sessions
@@ -6487,6 +6789,7 @@ function onSubjectCreditsChange(val, optSubjectCode) {
     if (inp && document.activeElement !== inp) inp.value = STATE.study.credits[subj];
   }
   saveStudyDataLocal();
+  renderStudySubjectsGrid();
   renderGpaOverviewTable();
 }
 
@@ -6504,42 +6807,143 @@ function ensureSubjectPoolPopulatedFromStudy() {
   }
 }
 
+function buildSubjectTermGradeFormHtml(defaults) {
+  var d = defaults || {};
+  var yr = d.year || (STATE.study.filterYear && STATE.study.filterYear !== 'all' ? STATE.study.filterYear : DEFAULT_ACADEMIC_YEAR);
+  var tm = d.term || (STATE.study.filterTerm && STATE.study.filterTerm !== 'all' ? STATE.study.filterTerm : DEFAULT_ACADEMIC_TERM);
+  var mode = d.gradeMode || 'components';
+  var dg = d.directGrade || '';
+  var ds = (d.directScore === '' || d.directScore === null || d.directScore === undefined) ? '' : d.directScore;
+  var gradeOpts = [
+    ['', t('ยังไม่ระบุเกรด', 'Not graded yet')],
+    ['A', 'A (4.00)'], ['B+', 'B+ (3.50)'], ['B', 'B (3.00)'],
+    ['C+', 'C+ (2.50)'], ['C', 'C (2.00)'], ['D+', 'D+ (1.50)'],
+    ['D', 'D (1.00)'], ['F', 'F (0.00)'],
+    ['S', 'S (' + t('ไม่คิด GPAX', 'Non-GPA') + ')'],
+    ['U', 'U (' + t('ไม่คิด GPAX', 'Non-GPA') + ')'],
+    ['W', 'W (' + t('ถอน / ไม่คิด GPAX', 'Withdraw') + ')']
+  ].map(function(o) {
+    return '<option value="' + o[0] + '"' + (dg === o[0] ? ' selected' : '') + '>' + escapeHtml(o[1]) + '</option>';
+  }).join('');
+
+  return '' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">' +
+      '<div class="swal-form-group">' +
+        '<label for="swalSubjYear">' + escapeHtml(t('ปีการศึกษา *', 'Academic Year *')) + '</label>' +
+        '<input id="swalSubjYear" type="text" class="form-input" value="' + escapeHtml(yr) + '" placeholder="2569" maxlength="10" />' +
+      '</div>' +
+      '<div class="swal-form-group">' +
+        '<label for="swalSubjTerm">' + escapeHtml(t('เทอม *', 'Term *')) + '</label>' +
+        '<select id="swalSubjTerm" class="swal-form-select">' +
+          '<option value="1"' + (tm === '1' ? ' selected' : '') + '>' + escapeHtml(t('เทอม 1', 'Term 1')) + '</option>' +
+          '<option value="2"' + (tm === '2' ? ' selected' : '') + '>' + escapeHtml(t('เทอม 2', 'Term 2')) + '</option>' +
+          '<option value="S"' + (tm === 'S' ? ' selected' : '') + '>' + escapeHtml(t('ฤดูร้อน', 'Summer')) + '</option>' +
+        '</select>' +
+      '</div>' +
+    '</div>' +
+    '<div class="swal-form-group">' +
+      '<label for="swalSubjGradeMode">' + escapeHtml(t('การระบุเกรด / คะแนนสำหรับคำนวณ GPAX', 'Grade / Score Input for GPAX')) + '</label>' +
+      '<select id="swalSubjGradeMode" class="swal-form-select">' +
+        '<option value="components"' + (mode === 'components' ? ' selected' : '') + '>' + escapeHtml(t('กรอกคะแนนย่อยในกล่องวิชา (คำนวณอัตโนมัติ)', 'Use score components breakdown')) + '</option>' +
+        '<option value="letter"' + (mode === 'letter' ? ' selected' : '') + '>' + escapeHtml(t('ระบุเกรดที่ได้โดยตรง (A, B+, B ...)', 'Enter letter grade directly')) + '</option>' +
+        '<option value="score"' + (mode === 'score' ? ' selected' : '') + '>' + escapeHtml(t('ทราบคะแนนรวม — กรอกคะแนน (%) โดยตรง', 'Enter known total score (%)')) + '</option>' +
+      '</select>' +
+    '</div>' +
+    '<div class="swal-form-group" id="swalSubjDirectGradeWrap" style="display:' + (mode === 'letter' ? 'block' : 'none') + ';">' +
+      '<label for="swalSubjDirectGrade">' + escapeHtml(t('เกรดที่ได้', 'Letter Grade')) + '</label>' +
+      '<select id="swalSubjDirectGrade" class="swal-form-select">' + gradeOpts + '</select>' +
+    '</div>' +
+    '<div class="swal-form-group" id="swalSubjDirectScoreWrap" style="display:' + (mode === 'score' ? 'block' : 'none') + ';">' +
+      '<label for="swalSubjDirectScore">' + escapeHtml(t('คะแนนรวมที่ทราบ (0 – 100%)', 'Known Total Score (0 – 100%)')) + '</label>' +
+      '<input id="swalSubjDirectScore" type="number" step="0.01" min="0" max="100" class="form-input" value="' + escapeHtml(ds) + '" placeholder="เช่น 84.5" />' +
+      '<div id="swalSubjScorePreview" style="font-size:12px;color:var(--accent);margin-top:4px;font-weight:600;"></div>' +
+    '</div>';
+}
+
+function wireSubjectTermGradeFormEvents(subjectCode) {
+  var modeEl = $('swalSubjGradeMode');
+  var gWrap = $('swalSubjDirectGradeWrap');
+  var sWrap = $('swalSubjDirectScoreWrap');
+  var sInp = $('swalSubjDirectScore');
+  var prev = $('swalSubjScorePreview');
+  function updatePrev() {
+    if (!sInp || !prev) return;
+    var v = sInp.value;
+    if (v === '' || isNaN(parseFloat(v))) { prev.textContent = ''; return; }
+    var pct = Math.max(0, Math.min(100, parseFloat(v)));
+    var cut = subjectCode ? getSubjectCutoffs(subjectCode) : DEFAULT_GRADE_CUTOFFS;
+    var g = scoreToLetterGrade(pct, cut);
+    var gp = GRADE_POINTS_MAP[g] !== undefined ? GRADE_POINTS_MAP[g].toFixed(2) : '0.00';
+    prev.textContent = t('เทียบเท่าเกรด ' + g + ' (แต้ม ' + gp + ')', 'Equivalent to grade ' + g + ' (GP ' + gp + ')');
+  }
+  if (modeEl) {
+    modeEl.addEventListener('change', function() {
+      if (gWrap) gWrap.style.display = modeEl.value === 'letter' ? 'block' : 'none';
+      if (sWrap) sWrap.style.display = modeEl.value === 'score' ? 'block' : 'none';
+      updatePrev();
+    });
+  }
+  if (sInp) sInp.addEventListener('input', updatePrev);
+  updatePrev();
+}
+
 function addCustomStudySubjectPrompt() {
   Swal.fire({
-    title: 'เพิ่มรายวิชาใหม่ (ซิงค์เข้า Google Sheet)',
+    title: t('เพิ่มรายวิชาใหม่', 'Add New Course'),
     html:
       '<div class="swal-form-group">' +
-        '<label for="swalSubjCode">รหัสวิชา (Subject Code) *</label>' +
+        '<label for="swalSubjCode">' + escapeHtml(t('รหัสวิชา (Subject Code) *', 'Subject Code *')) + '</label>' +
         '<input id="swalSubjCode" type="text" class="form-input" placeholder="เช่น RAPM204" maxlength="20" />' +
       '</div>' +
       '<div class="swal-form-group">' +
-        '<label for="swalSubjName">ชื่อวิชา (Subject Name) *</label>' +
+        '<label for="swalSubjName">' + escapeHtml(t('ชื่อวิชา (Subject Name) *', 'Subject Name *')) + '</label>' +
         '<input id="swalSubjName" type="text" class="form-input" placeholder="เช่น เภสัชวิทยาสำหรับฉุกเฉินการแพทย์" maxlength="150" />' +
       '</div>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">' +
         '<div class="swal-form-group">' +
-          '<label for="swalSubjCredits">หน่วยกิต (Credits) *</label>' +
-          '<input id="swalSubjCredits" type="number" step="0.5" min="0.5" max="12" class="form-input" value="3" />' +
+          '<label for="swalSubjCredits">' + escapeHtml(t('หน่วยกิต (Credits) *', 'Credits *')) + '</label>' +
+          '<input id="swalSubjCredits" type="number" step="0.5" min="0" max="12" class="form-input" value="3" />' +
         '</div>' +
         '<div class="swal-form-group">' +
-          '<label for="swalSubjRoom">ห้องเรียน (Room - ไม่บังคับ)</label>' +
+          '<label for="swalSubjRoom">' + escapeHtml(t('ห้องเรียน (ไม่บังคับ)', 'Room (Optional)')) + '</label>' +
           '<input id="swalSubjRoom" type="text" class="form-input" placeholder="เช่น 1C05 / Online" maxlength="80" />' +
         '</div>' +
-      '</div>',
+      '</div>' +
+      buildSubjectTermGradeFormHtml({}),
     showCancelButton: true,
-    confirmButtonText: 'เพิ่มวิชา & บันทึกลง Sheet',
-    cancelButtonText: 'ยกเลิก',
+    confirmButtonText: t('เพิ่มวิชา & บันทึก', 'Add & Save'),
+    cancelButtonText: t('ยกเลิก', 'Cancel'),
     confirmButtonColor: '#6366f1',
+    didOpen: function() { wireSubjectTermGradeFormEvents(''); },
     preConfirm: function() {
       var code = ($('swalSubjCode').value || '').trim().toUpperCase();
       var name = ($('swalSubjName').value || '').trim();
-      var credits = parseFloat($('swalSubjCredits').value) || 3;
+      var creditsRaw = parseFloat($('swalSubjCredits').value);
+      var credits = isNaN(creditsRaw) ? 0 : Math.max(0, creditsRaw);
       var room = ($('swalSubjRoom').value || '').trim();
+      var year = ($('swalSubjYear').value || '').trim() || DEFAULT_ACADEMIC_YEAR;
+      var term = ($('swalSubjTerm').value || DEFAULT_ACADEMIC_TERM);
+      var gradeMode = ($('swalSubjGradeMode').value || 'components');
+      var directGrade = $('swalSubjDirectGrade') ? $('swalSubjDirectGrade').value : '';
+      var directScoreRaw = $('swalSubjDirectScore') ? $('swalSubjDirectScore').value : '';
       if (!code || !name) {
-        Swal.showValidationMessage('กรุณากรอกทั้งรหัสวิชาและชื่อวิชา');
+        Swal.showValidationMessage(t('กรุณากรอกทั้งรหัสวิชาและชื่อวิชา', 'Please enter both Subject Code and Name'));
         return false;
       }
-      return { code: code, name: name, credits: credits, room: room };
+      if (gradeMode === 'letter' && !directGrade) {
+        Swal.showValidationMessage(t('กรุณาเลือกเกรดที่ได้ หรือเปลี่ยนเป็นโหมดคะแนน', 'Please select a grade or switch input mode'));
+        return false;
+      }
+      if (gradeMode === 'score' && (directScoreRaw === '' || isNaN(parseFloat(directScoreRaw)) || parseFloat(directScoreRaw) < 0 || parseFloat(directScoreRaw) > 100)) {
+        Swal.showValidationMessage(t('กรุณากรอกคะแนนระหว่าง 0 – 100', 'Please enter a valid score between 0 and 100'));
+        return false;
+      }
+      return {
+        code: code, name: name, credits: credits, room: room,
+        year: year, term: term, gradeMode: gradeMode,
+        directGrade: directGrade,
+        directScore: directScoreRaw === '' ? '' : parseFloat(directScoreRaw)
+      };
     }
   }).then(function(r) {
     if (!r.isConfirmed || !r.value) return;
@@ -6565,10 +6969,20 @@ function addCustomStudySubjectPrompt() {
     }
 
     STATE.study.credits[val.code] = val.credits;
+    setSubjectMeta(val.code, {
+      year: val.year,
+      term: val.term,
+      gradeMode: val.gradeMode,
+      directGrade: val.directGrade,
+      directScore: val.directScore
+    });
     STATE.study.selectedSubject = val.code;
     ensureSubjectGradeInitialized(val.code);
     populateStudySubjectDropdowns();
+    renderStudyTermControls();
     renderGradeTracker();
+    renderStudySubjectsGrid();
+    renderGpaOverviewTable();
     if (STATE.currentModule === 'class') renderClassModule();
     saveStudyDataToServer(true);
   });
@@ -6582,42 +6996,60 @@ function editStudySubjectPrompt(optSubjectCode) {
   if (!current) return;
 
   var curCred = getSubjectCredits(current.code);
+  var curMeta = getSubjectMeta(current.code);
 
   Swal.fire({
-    title: 'แก้ไขข้อมูลรายวิชา — ' + current.code,
+    title: t('แก้ไขข้อมูลรายวิชา — ', 'Edit Course — ') + current.code,
     html:
       '<div class="swal-form-group">' +
-        '<label for="swalEditSubjCode">รหัสวิชา (Subject Code) *</label>' +
+        '<label for="swalEditSubjCode">' + escapeHtml(t('รหัสวิชา (Subject Code) *', 'Subject Code *')) + '</label>' +
         '<input id="swalEditSubjCode" type="text" class="form-input" value="' + escapeHtml(current.code) + '" maxlength="20" />' +
       '</div>' +
       '<div class="swal-form-group">' +
-        '<label for="swalEditSubjName">ชื่อวิชา (Subject Name) *</label>' +
+        '<label for="swalEditSubjName">' + escapeHtml(t('ชื่อวิชา (Subject Name) *', 'Subject Name *')) + '</label>' +
         '<input id="swalEditSubjName" type="text" class="form-input" value="' + escapeHtml(current.name) + '" maxlength="150" />' +
       '</div>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">' +
         '<div class="swal-form-group">' +
-          '<label for="swalEditSubjCredits">หน่วยกิต (Credits) *</label>' +
-          '<input id="swalEditSubjCredits" type="number" step="0.5" min="0.5" max="12" class="form-input" value="' + escapeHtml(curCred) + '" />' +
+          '<label for="swalEditSubjCredits">' + escapeHtml(t('หน่วยกิต (Credits) *', 'Credits *')) + '</label>' +
+          '<input id="swalEditSubjCredits" type="number" step="0.5" min="0" max="12" class="form-input" value="' + escapeHtml(curCred) + '" />' +
         '</div>' +
         '<div class="swal-form-group">' +
-          '<label for="swalEditSubjRoom">ห้องเรียนเริ่มต้น (Room)</label>' +
+          '<label for="swalEditSubjRoom">' + escapeHtml(t('ห้องเรียนเริ่มต้น (Room)', 'Default Room')) + '</label>' +
           '<input id="swalEditSubjRoom" type="text" class="form-input" value="' + escapeHtml(current.room || '') + '" maxlength="80" />' +
         '</div>' +
-      '</div>',
+      '</div>' +
+      buildSubjectTermGradeFormHtml(curMeta),
     showCancelButton: true,
-    confirmButtonText: 'บันทึกการแก้ไขลง Sheet',
-    cancelButtonText: 'ยกเลิก',
+    confirmButtonText: t('บันทึกการแก้ไข', 'Save Changes'),
+    cancelButtonText: t('ยกเลิก', 'Cancel'),
     confirmButtonColor: '#6366f1',
+    didOpen: function() { wireSubjectTermGradeFormEvents(current.code); },
     preConfirm: function() {
       var code = ($('swalEditSubjCode').value || '').trim().toUpperCase();
       var name = ($('swalEditSubjName').value || '').trim();
-      var credits = parseFloat($('swalEditSubjCredits').value) || 3;
+      var creditsRaw = parseFloat($('swalEditSubjCredits').value);
+      var credits = isNaN(creditsRaw) ? 0 : Math.max(0, creditsRaw);
       var room = ($('swalEditSubjRoom').value || '').trim();
+      var year = ($('swalSubjYear').value || '').trim() || DEFAULT_ACADEMIC_YEAR;
+      var term = ($('swalSubjTerm').value || DEFAULT_ACADEMIC_TERM);
+      var gradeMode = ($('swalSubjGradeMode').value || 'components');
+      var directGrade = $('swalSubjDirectGrade') ? $('swalSubjDirectGrade').value : '';
+      var directScoreRaw = $('swalSubjDirectScore') ? $('swalSubjDirectScore').value : '';
       if (!code || !name) {
-        Swal.showValidationMessage('กรุณากรอกทั้งรหัสวิชาและชื่อวิชา');
+        Swal.showValidationMessage(t('กรุณากรอกทั้งรหัสวิชาและชื่อวิชา', 'Please enter both Subject Code and Name'));
         return false;
       }
-      return { code: code, name: name, credits: credits, room: room };
+      if (gradeMode === 'score' && directScoreRaw !== '' && (isNaN(parseFloat(directScoreRaw)) || parseFloat(directScoreRaw) < 0 || parseFloat(directScoreRaw) > 100)) {
+        Swal.showValidationMessage(t('กรุณากรอกคะแนนระหว่าง 0 – 100', 'Please enter a valid score between 0 and 100'));
+        return false;
+      }
+      return {
+        code: code, name: name, credits: credits, room: room,
+        year: year, term: term, gradeMode: gradeMode,
+        directGrade: directGrade,
+        directScore: directScoreRaw === '' ? '' : parseFloat(directScoreRaw)
+      };
     }
   }).then(function(r) {
     if (!r.isConfirmed || !r.value) return;
@@ -6639,7 +7071,6 @@ function editStudySubjectPrompt(optSubjectCode) {
       });
     }
 
-    // Also update customSubjects if present
     (STATE.study.customSubjects || []).forEach(function(cs) {
       if (cs.code === oldCode) {
         cs.code = val.code;
@@ -6657,14 +7088,28 @@ function editStudySubjectPrompt(optSubjectCode) {
         STATE.study.cutoffs[val.code] = STATE.study.cutoffs[oldCode];
         delete STATE.study.cutoffs[oldCode];
       }
+      if (STATE.study.subjectMeta && STATE.study.subjectMeta[oldCode]) {
+        STATE.study.subjectMeta[val.code] = STATE.study.subjectMeta[oldCode];
+        delete STATE.study.subjectMeta[oldCode];
+      }
       delete STATE.study.credits[oldCode];
     }
 
     STATE.study.credits[val.code] = val.credits;
+    setSubjectMeta(val.code, {
+      year: val.year,
+      term: val.term,
+      gradeMode: val.gradeMode,
+      directGrade: val.directGrade,
+      directScore: val.directScore
+    });
     STATE.study.selectedSubject = val.code;
     ensureSubjectGradeInitialized(val.code);
     populateStudySubjectDropdowns();
+    renderStudyTermControls();
     renderGradeTracker();
+    renderStudySubjectsGrid();
+    renderGpaOverviewTable();
     if (STATE.currentModule === 'class') renderClassModule();
     saveStudyDataToServer(true);
   });
@@ -6675,13 +7120,13 @@ function deleteStudySubjectPrompt(optSubjectCode) {
   var targetCode = optSubjectCode || STATE.study.selectedSubject;
   var allSubjs = getAllStudySubjects();
   if (allSubjs.length <= 1) {
-    showWarning('ต้องมีรายวิชาอย่างน้อย 1 วิชาในระบบ');
+    showWarning(t('ต้องมีรายวิชาอย่างน้อย 1 วิชาในระบบ', 'At least 1 course is required'));
     return;
   }
   confirmDialog(
-    'ลบรายวิชา ' + targetCode + ' ?',
-    'รายวิชานี้และข้อมูลคะแนนของวิชานี้จะถูกลบออกจากระบบและอัปเดตลง Google Sheet',
-    'ลบวิชา'
+    t('ลบรายวิชา ', 'Delete course ') + targetCode + ' ?',
+    t('รายวิชานี้และข้อมูลคะแนนของวิชานี้จะถูกลบออกจากระบบและอัปเดตลง Google Sheet', 'This course and its grade records will be removed and synced to Google Sheet'),
+    t('ลบวิชา', 'Delete')
   ).then(function(ok) {
     if (!ok) return;
     STATE.subjectPool = (STATE.subjectPool || []).filter(function(s) {
@@ -6693,11 +7138,15 @@ function deleteStudySubjectPrompt(optSubjectCode) {
     delete STATE.study.grades[targetCode];
     delete STATE.study.credits[targetCode];
     delete STATE.study.cutoffs[targetCode];
+    if (STATE.study.subjectMeta) delete STATE.study.subjectMeta[targetCode];
 
     var remaining = getAllStudySubjects();
     STATE.study.selectedSubject = remaining.length > 0 ? remaining[0].code : 'RAPM201';
     populateStudySubjectDropdowns();
+    renderStudyTermControls();
     renderGradeTracker();
+    renderStudySubjectsGrid();
+    renderGpaOverviewTable();
     if (STATE.currentModule === 'class') renderClassModule();
     saveStudyDataToServer(true);
   });
@@ -7059,7 +7508,7 @@ function setMatrixFilter(onlySelected) {
 function renderScoreMatrixSheet() {
   var wrap = $('scoreMatrixContainer');
   if (!wrap) return;
-  var allSubjects = getAllStudySubjects();
+  var allSubjects = getFilteredStudySubjects();
   var filterOnlySelected = !!STATE.study.matrixFilterOnlySelected;
   var subjects = filterOnlySelected
     ? allSubjects.filter(function(s) { return s.code === STATE.study.selectedSubject; })
@@ -7068,6 +7517,10 @@ function renderScoreMatrixSheet() {
   if (subjects.length === 0) subjects = allSubjects;
 
   renderMatrixFilterPills(allSubjects);
+  if (subjects.length === 0) {
+    wrap.innerHTML = '<div class="empty-state" style="padding:24px;text-align:center;">' + escapeHtml(t('ไม่มีรายวิชาในปีการศึกษา / เทอมที่เลือก', 'No courses in selected Year / Term')) + '</div>';
+    return;
+  }
 
   wrap.innerHTML = subjects.map(function(s) {
     ensureSubjectGradeInitialized(s.code);
@@ -7138,62 +7591,118 @@ function renderScoreMatrixSheet() {
 
 function renderGpaOverviewTable() {
   renderScoreMatrixSheet();
+  renderStudyTermControls();
+
+  var allSubjects = getAllStudySubjects();
+  var subjects = getFilteredStudySubjects();
+  var gpaxSum = computeGpaSummary(allSubjects);
+  var scopeSum = computeGpaSummary(subjects);
+
+  // Update Executive Summary Cards (GPAX + Term GPA + Credits + Avg Score)
+  var gpaxEl = $('gpaxVal');
+  var gpaxSubEl = $('gpaxSub');
+  var gpaTermLblEl = $('gpaTermLbl');
+  var estGpaEl = $('gpaEstVal');
+  var gpaTermSubEl = $('gpaTermSub');
+  var totCredEl = $('gpaTotalCreditsVal');
+  var credSubEl = $('gpaGradedCreditsSub');
+  var avgScoreEl = $('gpaAvgScoreVal');
+  var totalCoursesEl = $('studyTotalCoursesVal');
+
+  if (gpaxEl) gpaxEl.textContent = gpaxSum.gpa !== null ? gpaxSum.gpa.toFixed(2) : '—';
+  if (gpaxSubEl) {
+    gpaxSubEl.textContent = gpaxSum.includedCredits > 0
+      ? t('จาก ' + gpaxSum.includedCredits.toFixed(1).replace(/\.0$/, '') + ' นก. • ' + gpaxSum.includedCount + '/' + gpaxSum.totalCount + ' วิชาที่คิดเกรด',
+          'From ' + gpaxSum.includedCredits.toFixed(1).replace(/\.0$/, '') + ' cr • ' + gpaxSum.includedCount + '/' + gpaxSum.totalCount + ' graded')
+      : t('ต้องมีหน่วยกิตและเกรดหรือคะแนนอย่างน้อย 1 วิชา', 'Requires credits + grade or score');
+  }
+
+  var isFiltered = (STATE.study.filterYear && STATE.study.filterYear !== 'all') || (STATE.study.filterTerm && STATE.study.filterTerm !== 'all');
+  var scopeLabel = t('ทุกเทอม', 'All Terms');
+  if (STATE.study.filterYear !== 'all' && STATE.study.filterTerm !== 'all') {
+    scopeLabel = formatTermFull(STATE.study.filterYear, STATE.study.filterTerm);
+  } else if (STATE.study.filterYear !== 'all') {
+    scopeLabel = t('ปีการศึกษา ' + STATE.study.filterYear, 'Year ' + STATE.study.filterYear);
+  } else if (STATE.study.filterTerm !== 'all') {
+    scopeLabel = STATE.study.filterTerm === 'S' ? t('ภาคฤดูร้อน', 'Summer') : t('เทอม ' + STATE.study.filterTerm, 'Term ' + STATE.study.filterTerm);
+  }
+
+  if (gpaTermLblEl) gpaTermLblEl.textContent = isFiltered ? t('เกรดเฉลี่ยเทอม (GPA)', 'Term GPA') : t('เกรดเฉลี่ยรวม (GPA)', 'Overall GPA');
+  if (estGpaEl) estGpaEl.textContent = scopeSum.gpa !== null ? scopeSum.gpa.toFixed(2) : '—';
+  if (gpaTermSubEl) {
+    gpaTermSubEl.textContent = scopeLabel + ' • ' +
+      (scopeSum.includedCredits > 0
+        ? t('คิดเกรด ' + scopeSum.includedCredits.toFixed(1).replace(/\.0$/, '') + ' นก.', scopeSum.includedCredits.toFixed(1).replace(/\.0$/, '') + ' graded cr')
+        : t('รอหน่วยกิต / เกรด', 'Awaiting credits / grade'));
+  }
+
+  if (totCredEl) totCredEl.textContent = scopeSum.totalCredits.toFixed(1).replace(/\.0$/, '');
+  if (credSubEl) {
+    credSubEl.textContent = isFiltered
+      ? t('สะสมทุกเทอม ' + gpaxSum.totalCredits.toFixed(1).replace(/\.0$/, '') + ' นก.', 'All terms ' + gpaxSum.totalCredits.toFixed(1).replace(/\.0$/, '') + ' cr')
+      : t('คิดเกรดแล้ว ' + scopeSum.includedCredits.toFixed(1).replace(/\.0$/, '') + ' นก.', scopeSum.includedCredits.toFixed(1).replace(/\.0$/, '') + ' cr graded');
+  }
+  if (avgScoreEl) avgScoreEl.textContent = scopeSum.avgScore !== null ? scopeSum.avgScore.toFixed(1) + '%' : '—';
+  if (totalCoursesEl) totalCoursesEl.textContent = subjects.length;
+
   var tbody = $('gpaOverviewTableBody');
   if (!tbody) return;
 
-  var subjects = getAllStudySubjects();
-  var totalCredits = 0;
-  var gradedCredits = 0;
-  var weightedGradePointsSum = 0;
-  var weightedScoreSum = 0;
+  if (subjects.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text-muted);">' +
+      escapeHtml(t('ไม่มีรายวิชาในปีการศึกษา / เทอมที่เลือก', 'No courses in the selected Academic Year / Term')) +
+    '</td></tr>';
+    return;
+  }
 
   var rowsHtml = subjects.map(function(s) {
     var cred = getSubjectCredits(s.code);
+    var meta = getSubjectMeta(s.code);
     var st = computeSubjectSummary(s.code);
+    var r = resolveSubjectGpaxResult(s.code);
     var isSelected = s.code === STATE.study.selectedSubject;
 
-    totalCredits += cred;
-    var hasScores = st.gradedWeight > 0;
-    var currentLetter = scoreToLetterGrade(st.accumulatedWeightedPct, st.cutoffs);
-    var projLetter = hasScores ? st.projectedGrade : '—';
-    var gp = (hasScores && GRADE_POINTS_MAP[projLetter] !== undefined) ? GRADE_POINTS_MAP[projLetter] : null;
-
-    if (hasScores && cred > 0 && gp !== null) {
-      gradedCredits += cred;
-      weightedGradePointsSum += gp * cred;
-      weightedScoreSum += st.projectedTotal * cred;
+    var scoreText = '—';
+    if (r.mode === 'score' && r.scorePct !== null) {
+      scoreText = r.scorePct.toFixed(2).replace(/\.00$/, '') + '%';
+    } else if (r.mode === 'components') {
+      scoreText = st.accumulatedWeightedPct.toFixed(2).replace(/\.00$/, '') + '%';
     }
 
-    var passCut = st.cutoffs['C'] !== undefined ? st.cutoffs['C'] : 50;
-    var needForPass = Math.max(0, passCut - st.accumulatedWeightedPct);
-    var passText = needForPass <= 0
-      ? 'ผ่านเกณฑ์ C (≥' + passCut.toFixed(2) + '%) แล้ว!'
-      : 'ต้องการอีก +' + needForPass.toFixed(2) + '% (จาก ' + st.remainingWeight.toFixed(0) + '% ที่เหลือ)';
-
-    var curPoint = scoreToContinuousPoint(st.accumulatedWeightedPct);
+    var statusText = '';
+    if (!r.included) {
+      statusText = r.reason === 'no_credits'
+        ? t('ยังไม่นับใน GPAX (ไม่มีหน่วยกิต)', 'Excluded (0 credits)')
+        : (r.reason === 'non_gpa'
+          ? t('ไม่คิดหน่วยกิต GPAX (' + r.letter + ')', 'Non-GPA (' + r.letter + ')')
+          : t('ยังไม่นับใน GPAX (รอเกรด/คะแนน)', 'Excluded (no grade/score)'));
+    } else if (r.mode === 'letter') {
+      statusText = isPassingGradeLetter(r.letter)
+        ? t('นับรวมใน GPAX (ผ่านเกณฑ์)', 'Included in GPAX (Pass)')
+        : t('นับรวมใน GPAX (ต่ำกว่า C)', 'Included in GPAX (< C)');
+    } else {
+      var passCut = st.cutoffs['C'] !== undefined ? st.cutoffs['C'] : 50;
+      var curScore = r.mode === 'score' ? (r.scorePct || 0) : st.accumulatedWeightedPct;
+      var needForPass = Math.max(0, passCut - curScore);
+      statusText = needForPass <= 0
+        ? t('ผ่านเกณฑ์ C (≥' + passCut.toFixed(2) + '%) แล้ว!', 'Passed C (≥' + passCut.toFixed(2) + '%)')
+        : t('ต้องการอีก +' + needForPass.toFixed(2) + '% เพื่อผ่าน C', 'Need +' + needForPass.toFixed(2) + '% for C');
+    }
 
     return '<tr class="gpa-row' + (isSelected ? ' active' : '') + '" onclick="selectGradeSubjectFromTable(' + arg(s.code) + ')">' +
       '<td><div class="gpa-subj-code" style="display:flex;align-items:center;gap:6px;">' + escapeHtml(s.code) +
-        '<button type="button" class="btn btn-secondary btn-icon btn-sm" style="width:22px;height:22px;" onclick="event.stopPropagation();editStudySubjectPrompt(' + arg(s.code) + ')" title="แก้ไขรายวิชา"><i class="fi fi-rr-edit" style="font-size:10px;"></i></button>' +
+        '<button type="button" class="btn btn-secondary btn-icon btn-sm" style="width:22px;height:22px;" onclick="event.stopPropagation();editStudySubjectPrompt(' + arg(s.code) + ')" title="' + escapeHtml(t('แก้ไขรายวิชา', 'Edit Course')) + '"><i class="fi fi-rr-edit" style="font-size:10px;"></i></button>' +
       '</div><div class="gpa-subj-name">' + escapeHtml(s.name) + '</div></td>' +
+      '<td><span class="ssc-term-pill">' + escapeHtml(formatTermShort(meta.year, meta.term)) + '</span></td>' +
       '<td onclick="event.stopPropagation();"><input type="number" step="0.5" min="0" max="12" class="form-input gpa-cred-input" value="' + escapeHtml(cred) + '" oninput="onSubjectCreditsChange(this.value, ' + arg(s.code) + ')" /></td>' +
-      '<td>' + st.gradedWeight.toFixed(0) + '% / ' + st.totalWeight.toFixed(0) + '%</td>' +
-      '<td><strong style="font-size:15px;">' + st.accumulatedWeightedPct.toFixed(2).replace(/\.00$/, '') + '%</strong></td>' +
-      '<td><span class="gpa-grade-pill ' + (isPassingGradeLetter(currentLetter) ? 'has-grade' : 'is-fail') + '">' + escapeHtml(currentLetter) + ' (' + curPoint.toFixed(2) + ')</span></td>' +
-      '<td><span class="gpa-grade-pill ' + (hasScores && isPassingGradeLetter(projLetter) ? 'has-grade' : (hasScores ? 'is-fail' : '')) + '">' + escapeHtml(projLetter) + (gp !== null ? ' (' + gp.toFixed(2) + ')' : '') + '</span></td>' +
-      '<td style="font-size:12px;color:var(--text-secondary);">' + escapeHtml(passText) + '</td>' +
+      '<td style="font-size:12px;">' + escapeHtml(r.sourceLabel) + '</td>' +
+      '<td><strong style="font-size:15px;">' + escapeHtml(scoreText) + '</strong></td>' +
+      '<td><span class="gpa-grade-pill ' + (r.included && isPassingGradeLetter(r.letter) ? 'has-grade' : (r.included ? 'is-fail' : '')) + '">' + escapeHtml(r.letter) + (r.gp !== null ? ' (' + r.gp.toFixed(2) + ')' : '') + '</span></td>' +
+      '<td style="font-size:12px;color:var(--text-secondary);">' + escapeHtml(statusText) + '</td>' +
     '</tr>';
   }).join('');
 
   tbody.innerHTML = rowsHtml;
-
-  var totCredEl = $('gpaTotalCreditsVal');
-  var avgScoreEl = $('gpaAvgScoreVal');
-  var estGpaEl = $('gpaEstVal');
-
-  if (totCredEl) totCredEl.textContent = totalCredits.toFixed(1).replace(/\.0$/, '');
-  if (avgScoreEl) avgScoreEl.textContent = gradedCredits > 0 ? (weightedScoreSum / gradedCredits).toFixed(1) + '%' : '—';
-  if (estGpaEl) estGpaEl.textContent = gradedCredits > 0 ? (weightedGradePointsSum / gradedCredits).toFixed(2) : '0.00';
 }
 
 function getGradeBadgeClass(grade) {
@@ -7211,16 +7720,17 @@ function renderStudySubjectsGrid() {
   var grid = $('studySubjectsGrid');
   if (!grid) return;
 
-  var subjects = getAllStudySubjects();
+  var subjects = getFilteredStudySubjects();
   var totalCoursesEl = $('studyTotalCoursesVal');
   if (totalCoursesEl) totalCoursesEl.textContent = subjects.length;
 
   if (!subjects.length) {
+    var hasAny = getAllStudySubjects().length > 0;
     grid.innerHTML = '<div class="empty-state" style="grid-column: 1/-1; padding: 40px; text-align: center;">' +
       '<i class="fi fi-rr-book-alt" style="font-size: 36px; color: var(--text-muted); margin-bottom: 12px; display: inline-block;"></i>' +
-      '<div style="font-size: 16px; font-weight: 700;">ยังไม่มีรายวิชาในระบบ</div>' +
-      '<p style="color: var(--text-muted); margin: 6px 0 16px;">กดปุ่มเพิ่มรายวิชาเพื่อเริ่มต้นคำนวณเกรด</p>' +
-      '<button type="button" class="btn btn-primary btn-sm" onclick="addCustomStudySubjectPrompt()"><i class="fi fi-rr-plus"></i> เพิ่มรายวิชาแรก</button>' +
+      '<div style="font-size: 16px; font-weight: 700;">' + escapeHtml(hasAny ? t('ยังไม่มีรายวิชาในปีการศึกษา / เทอมนี้', 'No courses in this Academic Year / Term') : t('ยังไม่มีรายวิชาในระบบ', 'No courses yet')) + '</div>' +
+      '<p style="color: var(--text-muted); margin: 6px 0 16px;">' + escapeHtml(t('กดปุ่มเพิ่มรายวิชาเพื่อกรอกหน่วยกิต เกรด หรือคะแนนสำหรับคำนวณ GPAX', 'Click Add Course to enter credits, grades, or scores for GPAX')) + '</p>' +
+      '<button type="button" class="btn btn-primary btn-sm" onclick="addCustomStudySubjectPrompt()"><i class="fi fi-rr-plus"></i> ' + escapeHtml(t('เพิ่มรายวิชา', 'Add Course')) + '</button>' +
     '</div>';
     return;
   }
@@ -7228,40 +7738,93 @@ function renderStudySubjectsGrid() {
   var html = subjects.map(function(s) {
     ensureSubjectGradeInitialized(s.code);
     var cred = getSubjectCredits(s.code);
+    var meta = getSubjectMeta(s.code);
     var st = computeSubjectSummary(s.code);
-    var currentLetter = scoreToLetterGrade(st.accumulatedWeightedPct, st.cutoffs);
-    var curPoint = scoreToContinuousPoint(st.accumulatedWeightedPct);
-    var badgeClass = getGradeBadgeClass(currentLetter);
+    var r = resolveSubjectGpaxResult(s.code);
+    var displayLetter = r.mode === 'components' ? (st.gradedWeight > 0 ? scoreToLetterGrade(st.accumulatedWeightedPct, st.cutoffs) : '—') : r.letter;
+    var gpaxLetter = r.letter;
+    var badgeClass = getGradeBadgeClass(gpaxLetter === '—' ? displayLetter : gpaxLetter);
 
-    var passCut = st.cutoffs['C'] !== undefined ? st.cutoffs['C'] : 50;
-    var needForPass = Math.max(0, passCut - st.accumulatedWeightedPct);
-    var passStatusHtml = '';
-    if (needForPass <= 0) {
-      passStatusHtml = '<span class="ssc-pass-tag pass"><i class="fi fi-rr-check-circle"></i> ผ่านเกณฑ์ C แล้ว</span>';
-    } else if (st.remainingWeight <= 0) {
-      passStatusHtml = '<span class="ssc-pass-tag fail"><i class="fi fi-rr-cross-circle"></i> ไม่ถึงเกณฑ์ C</span>';
+    var leftMetricHtml = '';
+    var rightSubText = '';
+    var progressPct = 0;
+    var progLeft = '';
+    var progRight = '';
+
+    if (r.mode === 'letter') {
+      leftMetricHtml =
+        '<span class="ssc-metric-lbl">' + escapeHtml(t('แหล่งข้อมูลเกรด', 'Grade Source')) + '</span>' +
+        '<div class="ssc-score-num" style="font-size:16px;">' + escapeHtml(t('ระบุเกรดโดยตรง', 'Direct Grade')) + '</div>' +
+        '<span style="font-size:11px;color:var(--text-muted);">' + escapeHtml(r.included ? t('นับรวมใน GPAX แล้ว', 'Included in GPAX') : r.sourceLabel) + '</span>';
+      rightSubText = r.gp !== null ? (t('แต้ม ', 'GP ') + r.gp.toFixed(2)) : r.sourceLabel;
+      progressPct = r.gp !== null ? (r.gp / 4) * 100 : 0;
+      progLeft = r.gp !== null ? (t('แต้มเกรด ', 'Grade Point ') + r.gp.toFixed(2) + ' / 4.00') : r.sourceLabel;
+      progRight = formatTermFull(meta.year, meta.term);
+    } else if (r.mode === 'score') {
+      var scVal = r.scorePct !== null ? r.scorePct : 0;
+      leftMetricHtml =
+        '<span class="ssc-metric-lbl">' + escapeHtml(t('คะแนนรวมที่กรอก', 'Entered Score')) + '</span>' +
+        '<div class="ssc-score-num">' + (r.scorePct !== null ? scVal.toFixed(1).replace(/\.0$/, '') : '—') + '<span class="ssc-score-max"> / 100%</span></div>' +
+        '<span style="font-size:11px;color:var(--text-muted);">' + escapeHtml(r.included ? t('นับรวมใน GPAX แล้ว', 'Included in GPAX') : r.sourceLabel) + '</span>';
+      rightSubText = r.gp !== null ? (t('แต้ม ', 'GP ') + r.gp.toFixed(2)) : r.sourceLabel;
+      progressPct = r.scorePct !== null ? Math.min(100, Math.max(0, scVal)) : 0;
+      progLeft = r.scorePct !== null ? (t('คะแนน ', 'Score ') + scVal.toFixed(1).replace(/\.0$/, '') + '%') : t('ยังไม่กรอกคะแนน', 'No score yet');
+      progRight = formatTermFull(meta.year, meta.term);
     } else {
-      passStatusHtml = '<span class="ssc-pass-tag warn"><i class="fi fi-rr-bullseye-arrow"></i> ต้องอีก +' + needForPass.toFixed(1) + '% เพื่อผ่าน C</span>';
+      var curPoint = scoreToContinuousPoint(st.accumulatedWeightedPct);
+      leftMetricHtml =
+        '<span class="ssc-metric-lbl">' + escapeHtml(t('คะแนนสะสมสุทธิ', 'Net Score')) + '</span>' +
+        '<div class="ssc-score-num">' + st.accumulatedWeightedPct.toFixed(1).replace(/\.0$/, '') + '<span class="ssc-score-max"> / ' + st.totalWeight.toFixed(0) + '%</span></div>' +
+        '<span style="font-size:11px;color:var(--text-muted);">' + escapeHtml(t('ประกาศแล้ว ', 'Graded ') + st.gradedWeight.toFixed(0) + '%') + '</span>';
+      rightSubText = r.gp !== null ? (t('GPAX ', 'GPAX ') + gpaxLetter + ' (' + r.gp.toFixed(2) + ')') : (t('แต้ม ', 'GP ') + curPoint.toFixed(2));
+      progressPct = Math.min(100, Math.max(0, st.accumulatedWeightedPct));
+      progLeft = t('ได้แล้ว ', 'Earned ') + st.accumulatedWeightedPct.toFixed(1).replace(/\.0$/, '') + '%';
+      progRight = t('เหลืออีก ', 'Remaining ') + st.remainingWeight.toFixed(0) + '%';
     }
 
-    var progressPct = Math.min(100, Math.max(0, st.accumulatedWeightedPct));
+    var passStatusHtml = '';
+    if (!r.included) {
+      var why = r.reason === 'no_credits'
+        ? t('ยังไม่นับใน GPAX (ใส่หน่วยกิต)', 'Needs credits for GPAX')
+        : (r.reason === 'non_gpa'
+          ? t('ไม่คิดหน่วยกิต GPAX', 'Non-GPA course')
+          : t('ยังไม่นับใน GPAX (รอเกรด/คะแนน)', 'Needs grade/score for GPAX'));
+      passStatusHtml = '<span class="ssc-pass-tag warn"><i class="fi fi-rr-info"></i> ' + escapeHtml(why) + '</span>';
+    } else if (r.mode === 'letter') {
+      passStatusHtml = isPassingGradeLetter(r.letter)
+        ? '<span class="ssc-pass-tag pass"><i class="fi fi-rr-check-circle"></i> ' + escapeHtml(t('นับรวมใน GPAX แล้ว', 'Counted in GPAX')) + '</span>'
+        : '<span class="ssc-pass-tag fail"><i class="fi fi-rr-cross-circle"></i> ' + escapeHtml(t('ต่ำกว่าเกณฑ์ C', 'Below C')) + '</span>';
+    } else {
+      var passCut = st.cutoffs['C'] !== undefined ? st.cutoffs['C'] : 50;
+      var curScore = r.mode === 'score' ? (r.scorePct || 0) : st.accumulatedWeightedPct;
+      var needForPass = Math.max(0, passCut - curScore);
+      if (needForPass <= 0) {
+        passStatusHtml = '<span class="ssc-pass-tag pass"><i class="fi fi-rr-check-circle"></i> ' + escapeHtml(t('ผ่านเกณฑ์ C แล้ว', 'Passed C')) + '</span>';
+      } else if (r.mode === 'score' || st.remainingWeight <= 0) {
+        passStatusHtml = '<span class="ssc-pass-tag fail"><i class="fi fi-rr-cross-circle"></i> ' + escapeHtml(t('ไม่ถึงเกณฑ์ C', 'Below C')) + '</span>';
+      } else {
+        passStatusHtml = '<span class="ssc-pass-tag warn"><i class="fi fi-rr-bullseye-arrow"></i> ' + escapeHtml(t('ต้องอีก +' + needForPass.toFixed(1) + '% เพื่อผ่าน C', 'Need +' + needForPass.toFixed(1) + '% for C')) + '</span>';
+      }
+    }
+
     var accentColor = s.color || '#6366f1';
     var isSelected = s.code === STATE.study.selectedSubject;
 
     return '<div class="study-subject-card' + (isSelected ? ' active' : '') + '" style="--subject-accent:' + escapeHtml(accentColor) + '" onclick="openSubjectDetailModal(' + arg(s.code) + ')">' +
       '<div class="ssc-head">' +
-        '<div class="ssc-code-row">' +
+        '<div class="ssc-code-row" style="flex-wrap:wrap;">' +
           '<span class="ssc-code-pill" style="border-left: 3px solid ' + escapeHtml(accentColor) + ';">' + escapeHtml(s.code) + '</span>' +
-          '<span class="ssc-credits-pill">' + escapeHtml(cred) + ' หน่วยกิต</span>' +
+          '<span class="ssc-term-pill">' + escapeHtml(formatTermShort(meta.year, meta.term)) + '</span>' +
+          '<span class="ssc-credits-pill">' + escapeHtml(cred) + ' ' + escapeHtml(t('หน่วยกิต', 'cr')) + '</span>' +
         '</div>' +
         '<div class="action-dropdown" onclick="event.stopPropagation()">' +
-          '<button type="button" class="btn btn-secondary btn-icon btn-sm" style="width:28px;height:28px;padding:0;" onclick="toggleActionMenu(this, event)" title="จัดการรายวิชา"><i class="fi fi-rr-menu-dots-vertical" style="font-size:12px;"></i></button>' +
+          '<button type="button" class="btn btn-secondary btn-icon btn-sm" style="width:28px;height:28px;padding:0;" onclick="toggleActionMenu(this, event)" title="' + escapeHtml(t('จัดการรายวิชา', 'Manage Course')) + '"><i class="fi fi-rr-menu-dots-vertical" style="font-size:12px;"></i></button>' +
           '<div class="action-menu align-right">' +
-            '<button type="button" class="action-menu-item" onclick="closeAllActionMenus(); openSubjectDetailModal(' + arg(s.code) + ')"><i class="fi fi-rr-eye"></i> ดูรายละเอียด &amp; กรอกคะแนน</button>' +
-            '<button type="button" class="action-menu-item" onclick="closeAllActionMenus(); editStudySubjectPrompt(' + arg(s.code) + ')"><i class="fi fi-rr-edit"></i> แก้ไขรหัส / ชื่อ / หน่วยกิต</button>' +
-            '<button type="button" class="action-menu-item" onclick="closeAllActionMenus(); STATE.study.selectedSubject=' + arg(s.code) + '; resetSubjectGradeTemplate()"><i class="fi fi-rr-magic-wand"></i> รีเซ็ตโครงสร้างคะแนน</button>' +
+            '<button type="button" class="action-menu-item" onclick="closeAllActionMenus(); openSubjectDetailModal(' + arg(s.code) + ')"><i class="fi fi-rr-eye"></i> ' + escapeHtml(t('ดูรายละเอียด & กรอกคะแนน/เกรด', 'Details & Grade/Score')) + '</button>' +
+            '<button type="button" class="action-menu-item" onclick="closeAllActionMenus(); editStudySubjectPrompt(' + arg(s.code) + ')"><i class="fi fi-rr-edit"></i> ' + escapeHtml(t('แก้ไขปี / เทอม / หน่วยกิต / เกรด', 'Edit Year / Term / Credits / Grade')) + '</button>' +
+            '<button type="button" class="action-menu-item" onclick="closeAllActionMenus(); STATE.study.selectedSubject=' + arg(s.code) + '; resetSubjectGradeTemplate()"><i class="fi fi-rr-magic-wand"></i> ' + escapeHtml(t('รีเซ็ตโครงสร้างคะแนน', 'Reset Score Template')) + '</button>' +
             '<div class="action-menu-divider"></div>' +
-            '<button type="button" class="action-menu-item danger" onclick="closeAllActionMenus(); deleteStudySubjectPrompt(' + arg(s.code) + ')"><i class="fi fi-rr-trash"></i> ลบรายวิชานี้</button>' +
+            '<button type="button" class="action-menu-item danger" onclick="closeAllActionMenus(); deleteStudySubjectPrompt(' + arg(s.code) + ')"><i class="fi fi-rr-trash"></i> ' + escapeHtml(t('ลบรายวิชานี้', 'Delete Course')) + '</button>' +
           '</div>' +
         '</div>' +
       '</div>' +
@@ -7269,15 +7832,11 @@ function renderStudySubjectsGrid() {
       '<div class="ssc-title" title="' + escapeHtml(s.name) + '">' + escapeHtml(s.name) + '</div>' +
 
       '<div class="ssc-main-metrics">' +
-        '<div class="ssc-metric-box">' +
-          '<span class="ssc-metric-lbl">' + t('คะแนนสะสมสุทธิ', 'Net Score') + '</span>' +
-          '<div class="ssc-score-num">' + st.accumulatedWeightedPct.toFixed(1).replace(/\.0$/, '') + '<span class="ssc-score-max"> / ' + st.totalWeight.toFixed(0) + '%</span></div>' +
-          '<span style="font-size:11px;color:var(--text-muted);">' + t('ประกาศแล้ว ', 'Graded ') + st.gradedWeight.toFixed(0) + '%</span>' +
-        '</div>' +
+        '<div class="ssc-metric-box">' + leftMetricHtml + '</div>' +
         '<div class="ssc-metric-box" style="align-items:flex-end; text-align:right;">' +
-          '<span class="ssc-metric-lbl">' + t('เกรดปัจจุบัน', 'Current Grade') + '</span>' +
-          '<div class="ssc-grade-badge ' + badgeClass + '">' + escapeHtml(currentLetter) + '</div>' +
-          '<span style="font-size:11px;color:var(--text-muted);margin-top:3px;">' + t('แต้ม ', 'GP ') + curPoint.toFixed(2) + '</span>' +
+          '<span class="ssc-metric-lbl">' + escapeHtml(r.mode === 'components' ? t('เกรดปัจจุบัน', 'Current Grade') : t('เกรด GPAX', 'GPAX Grade')) + '</span>' +
+          '<div class="ssc-grade-badge ' + badgeClass + '">' + escapeHtml(r.mode === 'components' ? displayLetter : gpaxLetter) + '</div>' +
+          '<span style="font-size:11px;color:var(--text-muted);margin-top:3px;">' + escapeHtml(rightSubText) + '</span>' +
         '</div>' +
       '</div>' +
 
@@ -7286,19 +7845,69 @@ function renderStudySubjectsGrid() {
           '<div class="ssc-progress-fill" style="width: ' + progressPct + '%; background:' + escapeHtml(accentColor) + ';"></div>' +
         '</div>' +
         '<div class="ssc-progress-labels">' +
-          '<span>' + t('ได้แล้ว ', 'Earned ') + st.accumulatedWeightedPct.toFixed(1).replace(/\.0$/, '') + '%</span>' +
-          '<span>' + t('เหลืออีก ', 'Remaining ') + st.remainingWeight.toFixed(0) + '%</span>' +
+          '<span>' + escapeHtml(progLeft) + '</span>' +
+          '<span>' + escapeHtml(progRight) + '</span>' +
         '</div>' +
       '</div>' +
 
       '<div class="ssc-card-footer">' +
         passStatusHtml +
-        '<span class="ssc-open-btn">' + t('ดูรายละเอียด', 'View Details') + ' <i class="fi fi-rr-arrow-right"></i></span>' +
+        '<span class="ssc-open-btn">' + escapeHtml(t('ดูรายละเอียด', 'View Details')) + ' <i class="fi fi-rr-arrow-right"></i></span>' +
       '</div>' +
     '</div>';
   }).join('');
 
   grid.innerHTML = html;
+}
+
+function populateSubjectDetailMetaControls(subjectCode) {
+  var meta = getSubjectMeta(subjectCode);
+  var cred = getSubjectCredits(subjectCode);
+  var termPill = $('sdModalTermPill');
+  if (termPill) termPill.textContent = formatTermShort(meta.year, meta.term);
+  if ($('sdModalCreditsPill')) $('sdModalCreditsPill').textContent = cred + ' ' + t('หน่วยกิต', 'cr');
+  if ($('sdMetaYear')) $('sdMetaYear').value = meta.year;
+  if ($('sdMetaTerm')) $('sdMetaTerm').value = meta.term;
+  if ($('sdMetaCredits')) $('sdMetaCredits').value = cred;
+  if ($('sdMetaGradeMode')) $('sdMetaGradeMode').value = meta.gradeMode;
+  if ($('sdMetaDirectGrade')) $('sdMetaDirectGrade').value = meta.directGrade;
+  if ($('sdMetaDirectScore')) $('sdMetaDirectScore').value = meta.directScore;
+  if ($('sdMetaDirectGradeWrap')) $('sdMetaDirectGradeWrap').classList.toggle('hidden', meta.gradeMode !== 'letter');
+  if ($('sdMetaDirectScoreWrap')) $('sdMetaDirectScoreWrap').classList.toggle('hidden', meta.gradeMode !== 'score');
+}
+
+function onSubjectMetaQuickChange() {
+  var subj = STATE.study.selectedSubject;
+  if (!subj) return;
+  var yr = ($('sdMetaYear') && $('sdMetaYear').value.trim()) || DEFAULT_ACADEMIC_YEAR;
+  var tm = ($('sdMetaTerm') && $('sdMetaTerm').value) || DEFAULT_ACADEMIC_TERM;
+  var credRaw = $('sdMetaCredits') ? parseFloat($('sdMetaCredits').value) : 3;
+  var cred = isNaN(credRaw) ? 0 : Math.max(0, credRaw);
+  var mode = ($('sdMetaGradeMode') && $('sdMetaGradeMode').value) || 'components';
+  var dg = ($('sdMetaDirectGrade') && $('sdMetaDirectGrade').value) || '';
+  var dsRaw = $('sdMetaDirectScore') ? $('sdMetaDirectScore').value : '';
+  var ds = (dsRaw === '' || isNaN(parseFloat(dsRaw))) ? '' : Math.max(0, Math.min(100, parseFloat(dsRaw)));
+
+  STATE.study.credits[subj] = cred;
+  if ($('gradeSubjectCredits')) $('gradeSubjectCredits').value = cred;
+  setSubjectMeta(subj, {
+    year: yr,
+    term: tm,
+    gradeMode: mode,
+    directGrade: dg,
+    directScore: ds
+  });
+
+  if ($('sdModalTermPill')) $('sdModalTermPill').textContent = formatTermShort(yr, tm);
+  if ($('sdModalCreditsPill')) $('sdModalCreditsPill').textContent = cred + ' ' + t('หน่วยกิต', 'cr');
+  if ($('sdMetaDirectGradeWrap')) $('sdMetaDirectGradeWrap').classList.toggle('hidden', mode !== 'letter');
+  if ($('sdMetaDirectScoreWrap')) $('sdMetaDirectScoreWrap').classList.toggle('hidden', mode !== 'score');
+
+  saveStudyDataLocal();
+  updateGradeCalculations();
+  renderStudyTermControls();
+  renderStudySubjectsGrid();
+  renderGpaOverviewTable();
 }
 
 function openSubjectDetailModal(subjectCode) {
@@ -7310,7 +7919,6 @@ function openSubjectDetailModal(subjectCode) {
   var subjObj = allSubs.find(function(s) { return s.code === subjectCode; }) || { code: subjectCode, name: subjectCode, credits: 3 };
 
   var codePill = $('sdModalCodePill');
-  var creditsPill = $('sdModalCreditsPill');
   var titleEl = $('sdModalTitle');
   var gradeSel = $('gradeSubjectSelect');
 
@@ -7318,10 +7926,10 @@ function openSubjectDetailModal(subjectCode) {
     codePill.textContent = subjObj.code;
     if (subjObj.color) codePill.style.borderLeft = '3px solid ' + subjObj.color;
   }
-  if (creditsPill) creditsPill.textContent = getSubjectCredits(subjectCode) + ' หน่วยกิต';
   if (titleEl) titleEl.textContent = subjObj.name || subjObj.code;
   if (gradeSel && gradeSel.value !== subjectCode) gradeSel.value = subjectCode;
 
+  populateSubjectDetailMetaControls(subjectCode);
   renderGradeTracker();
 
   var modal = $('subjectDetailModal');

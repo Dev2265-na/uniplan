@@ -249,27 +249,45 @@
       </div>
     </div>
 
-    <!-- Executive GPA & Credit Summary Bar -->
+    <!-- Academic Year & Term Filter Bar + Term GPA Breakdown -->
+    <div class="study-term-bar" id="studyTermBar">
+      <div class="study-term-controls">
+        <div class="study-year-wrap">
+          <i class="fi fi-rr-calendar"></i>
+          <label for="studyYearFilter" class="study-year-lbl" data-th="ปีการศึกษา" data-en="Academic Year">ปีการศึกษา</label>
+          <select id="studyYearFilter" class="form-select study-year-select" onchange="onStudyYearFilterChange(this.value)"></select>
+        </div>
+        <div class="study-term-pills" id="studyTermFilterPills">
+          <button type="button" class="period-filter-pill active" data-term="all" onclick="setStudyTermFilter('all')" data-th="ทุกเทอม" data-en="All Terms">ทุกเทอม</button>
+          <button type="button" class="period-filter-pill" data-term="1" onclick="setStudyTermFilter('1')" data-th="เทอม 1" data-en="Term 1">เทอม 1</button>
+          <button type="button" class="period-filter-pill" data-term="2" onclick="setStudyTermFilter('2')" data-th="เทอม 2" data-en="Term 2">เทอม 2</button>
+          <button type="button" class="period-filter-pill" data-term="S" onclick="setStudyTermFilter('S')" data-th="ฤดูร้อน" data-en="Summer">ฤดูร้อน</button>
+        </div>
+      </div>
+      <div class="study-term-breakdown" id="studyTermBreakdownRow"></div>
+    </div>
+
+    <!-- Executive GPAX, Term GPA & Credit Summary Bar -->
     <div class="study-gpa-summary-bar">
+      <div class="study-gpa-stat-card accent">
+        <span class="sg-lbl" data-th="เกรดเฉลี่ยสะสม (GPAX)" data-en="Cumulative GPAX">เกรดเฉลี่ยสะสม (GPAX)</span>
+        <strong class="sg-val" id="gpaxVal" style="color: var(--accent);">0.00</strong>
+        <span class="sg-sub" id="gpaxSub" data-th="สะสมทุกเทอมที่มีหน่วยกิตและเกรด" data-en="All terms with credits & grade">สะสมทุกเทอมที่มีหน่วยกิตและเกรด</span>
+      </div>
+      <div class="study-gpa-stat-card">
+        <span class="sg-lbl" id="gpaTermLbl" data-th="เกรดเฉลี่ยเทอม (GPA)" data-en="Term GPA">เกรดเฉลี่ยเทอม (GPA)</span>
+        <strong class="sg-val" id="gpaEstVal">0.00</strong>
+        <span class="sg-sub" id="gpaTermSub" data-th="คำนวณจากเกรดหรือคะแนนที่กรอก" data-en="From entered grades or scores">คำนวณจากเกรดหรือคะแนนที่กรอก</span>
+      </div>
       <div class="study-gpa-stat-card">
         <span class="sg-lbl" data-th="หน่วยกิตรวม" data-en="Total Credits">หน่วยกิตรวม</span>
         <strong class="sg-val" id="gpaTotalCreditsVal">0</strong>
-        <span class="sg-sub" id="gpaGradedCreditsSub" data-th="สะสมจากทุกวิชาในเทอม" data-en="Across all courses">สะสมจากทุกวิชาในเทอม</span>
+        <span class="sg-sub" id="gpaGradedCreditsSub" data-th="สะสมจากวิชาที่เลือก" data-en="In selected scope">สะสมจากวิชาที่เลือก</span>
       </div>
       <div class="study-gpa-stat-card">
-        <span class="sg-lbl" data-th="คะแนนเฉลี่ยรวม" data-en="Avg Score">คะแนนเฉลี่ยรวม</span>
-        <strong class="sg-val" id="gpaAvgScoreVal">0.0%</strong>
-        <span class="sg-sub" data-th="ถ่วงน้ำหนักตามหน่วยกิต" data-en="Credit-weighted average">ถ่วงน้ำหนักตามหน่วยกิต</span>
-      </div>
-      <div class="study-gpa-stat-card accent">
-        <span class="sg-lbl" data-th="เกรดเฉลี่ยสะสม (GPA)" data-en="Estimated GPA">เกรดเฉลี่ยสะสม (GPA)</span>
-        <strong class="sg-val" id="gpaEstVal" style="color: var(--accent);">0.00</strong>
-        <span class="sg-sub" data-th="คำนวณจากเกรดแนวโน้ม" data-en="Based on projected grades">คำนวณจากเกรดแนวโน้ม</span>
-      </div>
-      <div class="study-gpa-stat-card">
-        <span class="sg-lbl" data-th="จำนวนวิชา" data-en="Enrolled Courses">จำนวนวิชา</span>
-        <strong class="sg-val" id="studyTotalCoursesVal">0</strong>
-        <span class="sg-sub" data-th="คลิกที่กล่องเพื่อดูรายละเอียด" data-en="Click any card for details">คลิกที่กล่องเพื่อดูรายละเอียด</span>
+        <span class="sg-lbl" data-th="คะแนนเฉลี่ย / จำนวนวิชา" data-en="Avg Score / Courses">คะแนนเฉลี่ย / จำนวนวิชา</span>
+        <strong class="sg-val" id="gpaAvgScoreVal">—</strong>
+        <span class="sg-sub"><span id="studyTotalCoursesVal">0</span> <span data-th="วิชา • คลิกการ์ดเพื่อกรอกเกรด/คะแนน" data-en="courses • click card to edit">วิชา • คลิกการ์ดเพื่อกรอกเกรด/คะแนน</span></span>
       </div>
     </div>
 
@@ -320,12 +338,12 @@
             <thead>
               <tr>
                 <th data-th="รายวิชา" data-en="Course">รายวิชา</th>
+                <th data-th="ปี / เทอม" data-en="Year / Term">ปี / เทอม</th>
                 <th data-th="หน่วยกิต" data-en="Credits">หน่วยกิต</th>
-                <th data-th="น้ำหนักที่ประกาศแล้ว" data-en="Graded Weight">น้ำหนักที่ประกาศแล้ว</th>
-                <th data-th="คะแนนรวมสุทธิ (100%)" data-en="Net Score (100%)">คะแนนรวมสุทธิ (100%)</th>
-                <th data-th="แต้มประจำ / เกรดปัจจุบัน" data-en="Grade Point / Current">แต้มประจำ / เกรดปัจจุบัน</th>
-                <th data-th="เกรดแนวโน้ม" data-en="Projected">เกรดแนวโน้ม</th>
-                <th data-th="ต้องทำเพิ่มเพื่อผ่าน C (≥50.00%)" data-en="Needed for C (≥50.00%)">ต้องทำเพิ่มเพื่อผ่าน C (≥50.00%)</th>
+                <th data-th="วิธีคิดเกรด / น้ำหนัก" data-en="Source / Weight">วิธีคิดเกรด / น้ำหนัก</th>
+                <th data-th="คะแนน (%)" data-en="Score (%)">คะแนน (%)</th>
+                <th data-th="เกรดที่ใช้คิด GPAX" data-en="GPAX Grade">เกรดที่ใช้คิด GPAX</th>
+                <th data-th="สถานะเกณฑ์ผ่าน" data-en="Pass Status">สถานะเกณฑ์ผ่าน</th>
               </tr>
             </thead>
             <tbody id="gpaOverviewTableBody"></tbody>
@@ -413,8 +431,9 @@
     <!-- Modal Head -->
     <div class="modal-head" style="margin-bottom: 12px; align-items: flex-start;">
       <div>
-        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;">
           <span class="ssc-code-pill" id="sdModalCodePill">RAPM 201</span>
+          <span class="ssc-term-pill" id="sdModalTermPill">2569/1</span>
           <span class="ssc-credits-pill" id="sdModalCreditsPill">3 หน่วยกิต</span>
           <div style="position: relative; display: inline-block;">
             <select class="form-input" id="gradeSubjectSelect" onchange="openSubjectDetailModal(this.value)" style="min-height: 32px; height: auto; padding: 4px 24px 4px 10px; font-size: 11px; font-weight: 600; line-height: 1.5;"></select>
@@ -453,6 +472,55 @@
       </div>
 
       <div class="grade-weight-banner" id="gradeWeightStatusBanner"></div>
+
+      <!-- Quick Year / Term / Credits / Direct Grade or Score Controls (for GPAX) -->
+      <div class="sd-meta-bar" id="sdMetaBar">
+        <div class="sd-meta-field">
+          <label for="sdMetaYear" data-th="ปีการศึกษา" data-en="Academic Year">ปีการศึกษา</label>
+          <input type="text" id="sdMetaYear" class="form-input" maxlength="10" placeholder="2569" oninput="onSubjectMetaQuickChange()" />
+        </div>
+        <div class="sd-meta-field">
+          <label for="sdMetaTerm" data-th="เทอม" data-en="Term">เทอม</label>
+          <select id="sdMetaTerm" class="form-select" onchange="onSubjectMetaQuickChange()">
+            <option value="1" data-th="เทอม 1" data-en="Term 1">เทอม 1</option>
+            <option value="2" data-th="เทอม 2" data-en="Term 2">เทอม 2</option>
+            <option value="S" data-th="ฤดูร้อน" data-en="Summer">ฤดูร้อน</option>
+          </select>
+        </div>
+        <div class="sd-meta-field">
+          <label for="sdMetaCredits" data-th="หน่วยกิต *" data-en="Credits *">หน่วยกิต *</label>
+          <input type="number" id="sdMetaCredits" class="form-input" step="0.5" min="0" max="12" value="3" oninput="onSubjectMetaQuickChange()" />
+        </div>
+        <div class="sd-meta-field">
+          <label for="sdMetaGradeMode" data-th="แหล่งเกรดสำหรับ GPAX" data-en="GPAX Grade Source">แหล่งเกรดสำหรับ GPAX</label>
+          <select id="sdMetaGradeMode" class="form-select" onchange="onSubjectMetaQuickChange()">
+            <option value="components" data-th="คำนวณจากคะแนนย่อยด้านล่าง" data-en="From score components">คำนวณจากคะแนนย่อยด้านล่าง</option>
+            <option value="letter" data-th="ระบุเกรดที่ได้โดยตรง" data-en="Enter letter grade">ระบุเกรดที่ได้โดยตรง</option>
+            <option value="score" data-th="กรอกคะแนนรวม (%) ที่ทราบ" data-en="Enter total score (%)">กรอกคะแนนรวม (%) ที่ทราบ</option>
+          </select>
+        </div>
+        <div class="sd-meta-field hidden" id="sdMetaDirectGradeWrap">
+          <label for="sdMetaDirectGrade" data-th="เกรดที่ได้" data-en="Letter Grade">เกรดที่ได้</label>
+          <select id="sdMetaDirectGrade" class="form-select" onchange="onSubjectMetaQuickChange()">
+            <option value="" data-th="ยังไม่ระบุเกรด" data-en="Not graded yet">ยังไม่ระบุเกรด</option>
+            <option value="A">A (4.00)</option>
+            <option value="B+">B+ (3.50)</option>
+            <option value="B">B (3.00)</option>
+            <option value="C+">C+ (2.50)</option>
+            <option value="C">C (2.00)</option>
+            <option value="D+">D+ (1.50)</option>
+            <option value="D">D (1.00)</option>
+            <option value="F">F (0.00)</option>
+            <option value="S">S (ไม่คิด GPAX)</option>
+            <option value="U">U (ไม่คิด GPAX)</option>
+            <option value="W">W (ถอน / ไม่คิด GPAX)</option>
+          </select>
+        </div>
+        <div class="sd-meta-field hidden" id="sdMetaDirectScoreWrap">
+          <label for="sdMetaDirectScore" data-th="คะแนนรวม (%)" data-en="Total Score (%)">คะแนนรวม (%)</label>
+          <input type="number" id="sdMetaDirectScore" class="form-input" step="0.01" min="0" max="100" placeholder="0 – 100" oninput="onSubjectMetaQuickChange()" />
+        </div>
+      </div>
 
       <!-- Hidden Credits Input (required for compatibility) -->
       <input type="hidden" id="gradeSubjectCredits" value="3" />
