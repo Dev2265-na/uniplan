@@ -160,12 +160,12 @@
   <div class="modal-content" style="max-width: 560px;">
     <div class="modal-head" style="margin-bottom: 14px;">
       <div>
-        <h2 class="card-title" id="manageSubjectsModalTitle"><i class="fi fi-rr-books"></i> จัดการรายวิชา (Subject Pool)</h2>
-        <p class="study-sub" style="margin: 2px 0 0;">เพิ่ม แก้ไข หรือลบรายวิชาสำหรับใช้ในตารางเรียนและหน้า Study</p>
+        <h2 class="card-title" id="manageSubjectsModalTitle"><i class="fi fi-rr-books"></i> <span data-th="จัดการรายวิชา" data-en="Manage Subjects">จัดการรายวิชา</span></h2>
+        <p class="study-sub" style="margin: 2px 0 0;" data-th="เพิ่ม แก้ไข หรือลบรายวิชาสำหรับใช้ในตารางเรียนและศูนย์การเรียน" data-en="Add, edit, or delete subjects for Classes and Study Hub">เพิ่ม แก้ไข หรือลบรายวิชาสำหรับใช้ในตารางเรียนและศูนย์การเรียน</p>
       </div>
       <div class="modal-head-actions">
         <button type="button" class="btn btn-sm btn-primary" onclick="openAddSubjectModal()">
-          <i class="fi fi-rr-plus"></i> เพิ่มวิชา
+          <i class="fi fi-rr-plus"></i> <span data-th="เพิ่มวิชา" data-en="Add Subject">เพิ่มวิชา</span>
         </button>
         <button type="button" class="btn btn-secondary btn-icon" onclick="closeManageSubjectsModal()" aria-label="Close">
           <i class="fi fi-rr-cross-small"></i>
@@ -190,29 +190,29 @@
 
       <div class="form-grid-2">
         <div class="form-group">
-          <label class="form-label" for="subjectCode">รหัสวิชา (Subject code) *</label>
-          <input type="text" class="form-input" id="subjectCode" placeholder="e.g. RAPM201" maxlength="20" required />
+          <label class="form-label" for="subjectCode" data-th="รหัสวิชา *" data-en="Subject Code *">รหัสวิชา *</label>
+          <input type="text" class="form-input" id="subjectCode" placeholder="เช่น RAPM201" data-ph-th="เช่น RAPM201" data-ph-en="e.g. RAPM201" maxlength="20" required />
         </div>
         <div class="form-group">
-          <label class="form-label" for="subjectRoom">ห้องเรียนเริ่มต้น (Room)</label>
-          <input type="text" class="form-input" id="subjectRoom" placeholder="e.g. 1C05" maxlength="30" />
+          <label class="form-label" for="subjectRoom" data-th="ห้องเรียนเริ่มต้น" data-en="Default Room">ห้องเรียนเริ่มต้น</label>
+          <input type="text" class="form-input" id="subjectRoom" placeholder="เช่น 1C05" data-ph-th="เช่น 1C05" data-ph-en="e.g. 1C05" maxlength="30" />
         </div>
       </div>
 
       <div class="form-group">
-        <label class="form-label" for="subjectName">ชื่อรายวิชา (Subject name) *</label>
-        <input type="text" class="form-input" id="subjectName" placeholder="ชื่อรายวิชา..." maxlength="100" required />
+        <label class="form-label" for="subjectName" data-th="ชื่อรายวิชา *" data-en="Subject Name *">ชื่อรายวิชา *</label>
+        <input type="text" class="form-input" id="subjectName" placeholder="ชื่อรายวิชา..." data-ph-th="ชื่อรายวิชา..." data-ph-en="Subject name..." maxlength="100" required />
       </div>
 
       <div class="form-group">
-        <label class="form-label">สีประจำวิชา (Block color)</label>
+        <label class="form-label" data-th="สีประจำวิชา" data-en="Subject Color">สีประจำวิชา</label>
         <div class="color-swatches" id="subjectColorSwatches"></div>
         <input type="hidden" id="subjectColor" value="#6366f1" />
       </div>
 
       <div class="modal-actions">
-        <button type="button" class="btn btn-secondary" onclick="closeSubjectModal()">ยกเลิก</button>
-        <button type="submit" class="btn btn-primary" id="subjectSubmitBtn"><i class="fi fi-rr-disk"></i> บันทึกรายวิชา</button>
+        <button type="button" class="btn btn-secondary" onclick="closeSubjectModal()" data-th="ยกเลิก" data-en="Cancel">ยกเลิก</button>
+        <button type="submit" class="btn btn-primary" id="subjectSubmitBtn"><i class="fi fi-rr-disk"></i> <span data-th="บันทึกรายวิชา" data-en="Save Subject">บันทึกรายวิชา</span></button>
       </div>
     </form>
   </div>
@@ -267,13 +267,13 @@
           <input type="text" class="form-input" id="blockSubjectName" placeholder="เช่น สอบปลายภาค, OSCE, บรรยาย..." required />
           <label class="exam-flag-toggle">
             <input type="checkbox" id="blockIsExamCheck" onchange="onBlockExamToggle(this.checked)" />
-            <span><i class="fi fi-rr-flame"></i> ทำเครื่องหมายเป็นรายการสอบ (แสดงในสัปดาห์สอบ &amp; Countdown)</span>
+            <span><i class="fi fi-rr-flame"></i> <span data-th="ทำเครื่องหมายเป็นรายการสอบ (แสดงในสัปดาห์สอบ & Countdown)" data-en="Mark as Exam (shown in Exam Week & Countdown)">ทำเครื่องหมายเป็นรายการสอบ (แสดงในสัปดาห์สอบ &amp; Countdown)</span></span>
           </label>
         </div>
 
         <!-- Quick Period Presets -->
         <div class="form-group">
-          <label class="form-label">เลือกตอนเรียนด่วน (Period)</label>
+          <label class="form-label" data-th="เลือกตอนเรียนด่วน" data-en="Quick Period Preset">เลือกตอนเรียนด่วน</label>
           <div class="period-preset-row">
             <button type="button" class="btn btn-sm btn-secondary" onclick="applyBlockPeriodPreset('09:00','12:00')"><i class="fi fi-rr-sun"></i> <span data-th="ตอนเช้า (09:00–12:00)" data-en="Morning (09:00–12:00)">ตอนเช้า (09:00–12:00)</span></button>
             <button type="button" class="btn btn-sm btn-secondary" onclick="applyBlockPeriodPreset('13:00','16:00')"><i class="fi fi-rr-cloud-sun"></i> <span data-th="ตอนบ่าย (13:00–16:00)" data-en="Afternoon (13:00–16:00)">ตอนบ่าย (13:00–16:00)</span></button>

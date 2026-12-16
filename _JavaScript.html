@@ -2328,10 +2328,10 @@ function closeTaskModal() {
 
 function submitTask() {
   var title = $('taskTitle').value.trim();
-  if (!title) { showWarning('Please enter a task title'); return; }
+  if (!title) { showWarning(t('กรุณากรอกชื่องาน', 'Please enter a task title')); return; }
 
   var startDate = $('taskStartDate').value, endDate = $('taskEndDate').value;
-  if (!startDate || !endDate) { showWarning('Please choose the start and due dates'); return; }
+  if (!startDate || !endDate) { showWarning(t('กรุณาเลือกวันเริ่มและวันครบกำหนด', 'Please choose the start and due dates')); return; }
 
   // Empty time fields default to 00:00
   var startISO = startDate + 'T' + ($('taskStartTime').value || '00:00') + ':00';
@@ -2340,7 +2340,7 @@ function submitTask() {
   // Only block when the end is strictly BEFORE the start. The same time on
   // different days is valid; identical start/end gets +1 hour.
   var startD = new Date(startISO), endD = new Date(endISO);
-  if (endD < startD) { showWarning('End time must be after start time'); return; }
+  if (endD < startD) { showWarning(t('เวลาสิ้นสุดต้องมากกว่าเวลาเริ่ม', 'End time must be after start time')); return; }
   if (endD.getTime() === startD.getTime()) endD = new Date(startD.getTime() + 3600000);
 
   var priority = document.querySelector('input[name="taskPriority"]:checked');
@@ -3183,9 +3183,9 @@ function renderMemberPool() {
 function addMember() {
   var input = $('memberNameInput');
   var name = input.value.trim();
-  if (!name) { showWarning('Please enter a member name'); return; }
+  if (!name) { showWarning(t('กรุณากรอกชื่อสมาชิก', 'Please enter a member name')); return; }
   var exists = STATE.duty.members.some(function(m) { return m.name.toLowerCase() === name.toLowerCase(); });
-  if (exists) { showWarning('That member already exists'); return; }
+  if (exists) { showWarning(t('มีชื่อสมาชิกนี้อยู่แล้ว', 'That member already exists')); return; }
 
   // Auto-assign the first palette color not used yet
   var used = STATE.duty.members.map(function(m) { return m.color; });
@@ -3835,7 +3835,7 @@ function copyDutyToClipboard() {
   function copyAsText() {
     copyDutyText().then(function(ok) {
       if (ok) Swal.fire({ icon: 'success', title: 'Copied as text', text: 'Image copy is not available here, so the rota was copied as a table.', timer: 2600, showConfirmButton: false });
-      else showError('Could not access the clipboard. Use "Export as Image" instead.');
+      else showError(t('ไม่สามารถเข้าถึงคลิปบอร์ดได้ กรุณาใช้ปุ่มบันทึกรูปภาพแทน', 'Could not access the clipboard. Use "Export as Image" instead.'));
     });
   }
 
@@ -5195,7 +5195,7 @@ function saveTimetableSilent(callback) {
     if (res && res.success !== false) {
       STATE.classDirty = false;
       refreshSyncIndicator();
-      if (!callback) showSuccess('Session & links saved!');
+      if (!callback) showSuccess(t('บันทึกคาบเรียนและลิงก์แล้ว!', 'Session & links saved!'));
     }
     if (callback) callback();
   }, function() {
@@ -5237,7 +5237,7 @@ function closeSubjectModal() {
 function submitSubject() {
   var code = $('subjectCode').value.trim();
   var name = $('subjectName').value.trim();
-  if (!code || !name) { showWarning('Please enter the subject code and name'); return; }
+  if (!code || !name) { showWarning(t('กรุณากรอกรหัสวิชาและชื่อวิชา', 'Please enter the subject code and name')); return; }
 
   var editId = $('editSubjectId').value;
   var subject = {
@@ -5402,7 +5402,7 @@ function copyClassToClipboard() {
   function copyAsText() {
     copyClassText().then(function(ok) {
       if (ok) Swal.fire({ icon: 'success', title: 'Copied as text', text: 'Image copy is not available here, so the timetable was copied as a table.', timer: 2600, showConfirmButton: false });
-      else showError('Could not access the clipboard. Use "Export as Image" instead.');
+      else showError(t('ไม่สามารถเข้าถึงคลิปบอร์ดได้ กรุณาใช้ปุ่มบันทึกรูปภาพแทน', 'Could not access the clipboard. Use "Export as Image" instead.'));
     });
   }
 
@@ -5580,81 +5580,6 @@ function syncClassesToCalendarPrompt() {
   });
 }
 
-function sendClassesDiscordClientFallback(opts, weekLabel) {
-  var weekStartStr = (opts && opts.weekStart) || formatDateISO(STATE.classWeekStart);
-  var subjectFilter = (opts && opts.subjectCode) || 'all';
-  var allClasses = getEffectiveAllClasses();
-  var filtered = allClasses.filter(function(c) {
-    if (weekStartStr && c.week_start && c.week_start !== weekStartStr) return false;
-    if (subjectFilter !== 'all' && String(c.subject_code).toLowerCase() !== String(subjectFilter).toLowerCase()) return false;
-    return true;
-  });
-
-  var fields = [];
-  CONFIG.CLASS_DAYS.forEach(function(dObj) {
-    var dayClasses = filtered.filter(function(c) { return String(c.day).toLowerCase() === dObj.key; });
-    if (dayClasses.length === 0) return;
-    dayClasses.sort(function(a, b) { return timeToMin(a.start_time) - timeToMin(b.start_time); });
-    var times = buildClientClassDates(weekStartStr, dObj.key, '08:00', '10:00');
-    var dateLabel = formatDateShort(times.classDay);
-    var lines = dayClasses.map(function(c) {
-      var extras = [];
-      if (c.room) extras.push('Room `' + c.room + '`');
-      if (c.slide_url) extras.push('[Slides](' + c.slide_url + ')');
-      if (c.meeting_url) extras.push('[Join](' + c.meeting_url + ')');
-      return '• `' + c.start_time + '–' + c.end_time + '` **' + c.subject_code + '**' +
-        (c.subject_name ? ' — ' + c.subject_name : '') +
-        (extras.length ? ' (' + extras.join(' • ') + ')' : '') +
-        (c.session_notes ? '\n  *Note: ' + c.session_notes + '*' : '');
-    });
-    fields.push({
-      name: dObj.label + ' • ' + dateLabel,
-      value: lines.join('\n').substring(0, 1020),
-      inline: false
-    });
-  });
-
-  if (fields.length === 0) {
-    fields.push({
-      name: 'No classes scheduled',
-      value: 'There are no classes matching the selected filter for this week.',
-      inline: false
-    });
-  }
-
-  var embedPayload = {
-    embeds: [{
-      author: { name: 'UniPlan • Class Timetable', icon_url: 'https://dev2265-na.github.io/uniplan/icons/discord/class.png' },
-      title: 'Class Timetable — ' + weekLabel + (subjectFilter !== 'all' ? ' (' + subjectFilter + ')' : ''),
-      description: 'Total sessions **' + filtered.length + '**',
-      color: 1096065,
-      thumbnail: { url: 'https://dev2265-na.github.io/uniplan/icons/discord/class.png' },
-      fields: fields,
-      footer: { text: 'UniPlan • Synced from Class Schedule', icon_url: 'https://dev2265-na.github.io/uniplan/icons/discord/uniplan.png' },
-      timestamp: new Date().toISOString()
-    }]
-  };
-
-  fetch('/api/gas', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ action: 'sendDiscordEmbed', args: [embedPayload] })
-  }).then(function(r) { return r.json(); }).then(function(res) {
-    hideLoading();
-    if (!isOk(res)) return;
-    Swal.fire({
-      icon: 'success',
-      title: 'Sent to Discord!',
-      text: 'Posted ' + filtered.length + ' class session(s) for ' + weekLabel + '.',
-      timer: 2200,
-      showConfirmButton: false
-    });
-  }).catch(function(e) {
-    hideLoading();
-    handleError(e);
-  });
-}
-
 function sendClassesToDiscordPrompt() {
   ensureIntegrationsLoaded(function() {
     var currentWeekKey = formatDateISO(STATE.classWeekStart);
@@ -5691,10 +5616,6 @@ function sendClassesToDiscordPrompt() {
       showLoading();
       ensureClassesSavedBeforeAction(function() {
         runServer('sendClassesToDiscord', [result.value], function(res) {
-          if (res && !res.success && String(res.error || '').indexOf('Unknown API action') !== -1) {
-            sendClassesDiscordClientFallback(result.value, weekLabel);
-            return;
-          }
           hideLoading();
           if (!isOk(res)) return;
           Swal.fire({
@@ -5704,8 +5625,9 @@ function sendClassesToDiscordPrompt() {
             timer: 2200,
             showConfirmButton: false
           });
-        }, function() {
-          sendClassesDiscordClientFallback(result.value, weekLabel);
+        }, function(err) {
+          hideLoading();
+          handleError(err);
         });
       });
     });
@@ -7479,7 +7401,11 @@ function openGradeCutoffsModal() {
 
 function resetSubjectGradeTemplate() {
   var subj = STATE.study.selectedSubject;
-  confirmDialog('Reset assessment template?', 'This will reset the score components for ' + subj + ' to the default template.', 'Reset').then(function(ok) {
+  confirmDialog(
+    t('รีเซ็ตโครงสร้างคะแนนเริ่มต้น?', 'Reset assessment template?'),
+    t('ระบบจะรีเซ็ตสัดส่วนคะแนนย่อยของวิชา ' + subj + ' กลับเป็นค่าเริ่มต้น', 'This will reset the score components for ' + subj + ' to the default template.'),
+    t('รีเซ็ต', 'Reset')
+  ).then(function(ok) {
     if (!ok) return;
     STATE.study.grades[subj] = getDefaultGradeComponents(subj);
     saveStudyDataLocal();

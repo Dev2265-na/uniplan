@@ -459,19 +459,19 @@
       <!-- Quick Summary Metric Strip -->
       <div class="grade-summary-strip" id="gradeSummaryStrip" style="margin-bottom: 14px;">
         <div class="grade-metric">
-          <span class="grade-metric-label">คะแนนรวมสุทธิ (Earned)</span>
+          <span class="grade-metric-label" data-th="คะแนนรวมสุทธิ" data-en="Earned Score">คะแนนรวมสุทธิ</span>
           <strong class="grade-metric-val" id="gradeAccumVal" style="color: var(--accent);">0.00%</strong>
         </div>
         <div class="grade-metric">
-          <span class="grade-metric-label">เกรดปัจจุบัน (Current)</span>
+          <span class="grade-metric-label" data-th="เกรดปัจจุบัน" data-en="Current Grade">เกรดปัจจุบัน</span>
           <strong class="grade-metric-val" id="sdGradeVal">F</strong>
         </div>
         <div class="grade-metric">
-          <span class="grade-metric-label">ประกาศผลแล้ว / สัดส่วนรวม</span>
+          <span class="grade-metric-label" data-th="ประกาศผลแล้ว / สัดส่วนรวม" data-en="Graded / Total Weight">ประกาศผลแล้ว / สัดส่วนรวม</span>
           <strong class="grade-metric-val" id="gradeGradedWeightVal">0% / 100%</strong>
         </div>
         <div class="grade-metric">
-          <span class="grade-metric-label">สัดส่วนที่เหลือ (Remaining)</span>
+          <span class="grade-metric-label" data-th="สัดส่วนที่เหลือ" data-en="Remaining Weight">สัดส่วนที่เหลือ</span>
           <strong class="grade-metric-val" id="gradeRemainingWeightVal">100%</strong>
         </div>
       </div>
@@ -559,18 +559,18 @@
       <div id="sdComponentsSection" style="margin-top: 14px;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
           <h3 style="font-size: 13px; font-weight: 700; margin: 0; color: var(--text-primary);">
-            <i class="fi fi-rr-list-check"></i> รายการคะแนนย่อยและน้ำหนัก (Assessment Components)
+            <i class="fi fi-rr-list-check"></i> <span data-th="รายการคะแนนย่อยและน้ำหนัก" data-en="Assessment Components">รายการคะแนนย่อยและน้ำหนัก</span>
           </h3>
-          <span style="font-size: 11px; color: var(--text-muted);">กรอกคะแนนที่ได้เพื่อคำนวณทันที</span>
+          <span style="font-size: 11px; color: var(--text-muted);" data-th="กรอกคะแนนที่ได้เพื่อคำนวณทันที" data-en="Enter scores to calculate instantly">กรอกคะแนนที่ได้เพื่อคำนวณทันที</span>
         </div>
 
         <div class="grade-items-wrap">
           <div class="grade-items-head">
-            <span>Component Name</span>
-            <span>Weight (%)</span>
-            <span>Earned</span>
-            <span>Max</span>
-            <span>Weighted</span>
+            <span data-th="รายการประเมิน" data-en="Component">รายการประเมิน</span>
+            <span data-th="น้ำหนัก (%)" data-en="Weight (%)">น้ำหนัก (%)</span>
+            <span data-th="ที่ได้" data-en="Earned">ที่ได้</span>
+            <span data-th="เต็ม" data-en="Max">เต็ม</span>
+            <span data-th="สุทธิ" data-en="Weighted">สุทธิ</span>
             <span></span>
           </div>
           <div class="grade-items-list" id="gradeItemsList"></div>
@@ -578,7 +578,7 @@
 
         <div class="grade-items-actions" style="margin-top: 8px;">
           <button type="button" class="btn btn-sm btn-secondary" onclick="addGradeComponentRow()">
-            <i class="fi fi-rr-plus"></i> เพิ่มแถว
+            <i class="fi fi-rr-plus"></i> <span data-th="เพิ่มแถว" data-en="Add Row">เพิ่มแถว</span>
           </button>
           <button type="button" class="btn btn-sm btn-secondary" onclick="addGradeComponentPreset('Quiz', 10, 10)">+ Quiz (10%)</button>
           <button type="button" class="btn btn-sm btn-secondary" onclick="addGradeComponentPreset('TBL / JC', 10, 10)">+ TBL/JC (10%)</button>
@@ -591,7 +591,7 @@
       <!-- What-if Remaining Score Simulator -->
       <div class="whatif-simulator-box" id="whatIfSimulatorBox" style="margin-top: 16px;">
         <div class="whatif-head">
-          <span><i class="fi fi-rr-sparkles"></i> What-If Simulator (ลองสมมติคะแนนสอบส่วนที่เหลือ)</span>
+          <span><i class="fi fi-rr-sparkles"></i> <span data-th="ลองสมมติคะแนนสอบส่วนที่เหลือ (What-If)" data-en="What-If Remaining Score Simulator">ลองสมมติคะแนนสอบส่วนที่เหลือ (What-If)</span></span>
           <span class="whatif-result" id="whatIfResultBadge">Projected —</span>
         </div>
         <div class="whatif-controls">
@@ -606,7 +606,7 @@
       <!-- Grade Target Cards -->
       <div class="grade-target-section" style="margin-top: 16px;">
         <div class="study-log-head">
-          <span><i class="fi fi-rr-graduation-cap"></i> คะแนนที่ต้องทำในส่วนที่เหลือเพื่อคว้าเกรดเป้าหมาย (Required Score to Reach Grade)</span>
+          <span><i class="fi fi-rr-graduation-cap"></i> <span data-th="คะแนนที่ต้องทำเพิ่มเพื่อคว้าเกรดเป้าหมาย" data-en="Required Score to Reach Target Grade">คะแนนที่ต้องทำเพิ่มเพื่อคว้าเกรดเป้าหมาย</span></span>
         </div>
         <div class="grade-target-grid" id="gradeTargetGrid"></div>
       </div>
@@ -616,19 +616,17 @@
     <div class="modal-actions split" style="margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border);">
       <div style="display:flex; gap:8px;">
         <button type="button" class="btn btn-sm btn-secondary" onclick="resetSubjectGradeTemplate()" title="รีเซ็ตคะแนนเริ่มต้น">
-          <i class="fi fi-rr-magic-wand"></i> รีเซ็ตคะแนนวิชานี้
+          <i class="fi fi-rr-magic-wand"></i> <span data-th="รีเซ็ตคะแนนวิชานี้" data-en="Reset Scores">รีเซ็ตคะแนนวิชานี้</span>
         </button>
         <button type="button" class="btn btn-sm btn-secondary" onclick="editStudySubjectPrompt(STATE.study.selectedSubject)" title="แก้ไขชื่อวิชาหรือหน่วยกิต">
-          <i class="fi fi-rr-edit"></i> แก้ไขวิชา
+          <i class="fi fi-rr-edit"></i> <span data-th="แก้ไขวิชา" data-en="Edit Course">แก้ไขวิชา</span>
         </button>
       </div>
       <div class="modal-actions-right">
         <button type="button" class="btn btn-sm btn-primary" onclick="saveStudyDataToServer(true)">
-          <i class="fi fi-rr-disk"></i> บันทึกลง Google Sheet
+          <i class="fi fi-rr-disk"></i> <span data-th="บันทึกลง Google Sheet" data-en="Save to Sheet">บันทึกลง Google Sheet</span>
         </button>
-        <button type="button" class="btn btn-sm btn-secondary" onclick="closeSubjectDetailModal()">
-          ปิด
-        </button>
+        <button type="button" class="btn btn-sm btn-secondary" onclick="closeSubjectDetailModal()" data-th="ปิด" data-en="Close">ปิด</button>
       </div>
     </div>
   </div>
