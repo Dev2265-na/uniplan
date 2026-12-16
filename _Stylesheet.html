@@ -330,29 +330,105 @@ select option, select optgroup,
   color: #0f172a !important;
 }
 .date-input:focus, .form-input:focus, .form-select:focus, .form-textarea:focus, select:focus {
-  outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-light);
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22);
 }
 .form-textarea { resize: vertical; min-height: 80px; }
-.form-group { margin-bottom: 18px; }
-.form-label { display: block; font-size: 13px; font-weight: 700; color: var(--text-secondary); margin-bottom: 8px; }
-.form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-group { margin-bottom: 16px; }
+.form-label { display: block; font-size: 12.5px; font-weight: 700; color: var(--text-secondary); margin-bottom: 7px; letter-spacing: 0.01em; }
+.form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .date-input { width: 150px; margin-left: 4px; }
 
-/* Priority picker */
-.priority-picker { display: flex; gap: 10px; flex-wrap: wrap; }
-.priority-option { cursor: pointer; }
-.priority-option input { position: absolute; opacity: 0; pointer-events: none; }
-.priority-option span {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 8px 14px; border-radius: var(--radius-sm); font-weight: 600;
-  background: var(--bg-secondary); border: 1px solid var(--border);
-  transition: all var(--transition-fast);
+/* Priority picker — clean single-row borderless segmented control */
+.priority-picker {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 5px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.045);
 }
-.priority-option.p-urgent span { color: var(--danger); }
-.priority-option.p-high span   { color: var(--warning); }
-.priority-option.p-normal span { color: var(--info); }
-.priority-option.p-low span    { color: var(--success); }
-.priority-option input:checked + span { background: var(--accent-light); border-color: currentColor; box-shadow: 0 0 0 2px var(--accent-light); }
+[data-theme="light"] .priority-picker {
+  background: rgba(15, 23, 42, 0.045);
+}
+.priority-option {
+  cursor: pointer;
+  display: block;
+  position: relative;
+  min-width: 0;
+}
+.priority-option input { position: absolute; opacity: 0; pointer-events: none; }
+.priority-option > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 9px 6px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  transition: background 0.18s ease, color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+}
+.priority-option > span i { font-size: 13px; flex-shrink: 0; }
+.priority-option:hover > span { background: rgba(255, 255, 255, 0.06); color: var(--text-primary); }
+[data-theme="light"] .priority-option:hover > span { background: rgba(15, 23, 42, 0.05); }
+
+.priority-option.p-urgent > span i { color: #f87171; }
+.priority-option.p-high > span i   { color: #fbbf24; }
+.priority-option.p-normal > span i { color: #38bdf8; }
+.priority-option.p-low > span i    { color: #34d399; }
+
+.priority-option.p-urgent input:checked + span {
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+  box-shadow: 0 2px 10px rgba(239, 68, 68, 0.18);
+}
+.priority-option.p-high input:checked + span {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fcd34d;
+  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.18);
+}
+.priority-option.p-normal input:checked + span {
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+  box-shadow: 0 2px 10px rgba(56, 189, 248, 0.18);
+}
+.priority-option.p-low input:checked + span {
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+  box-shadow: 0 2px 10px rgba(16, 185, 129, 0.18);
+}
+
+[data-theme="light"] .priority-option.p-urgent > span i { color: #dc2626; }
+[data-theme="light"] .priority-option.p-high > span i   { color: #d97706; }
+[data-theme="light"] .priority-option.p-normal > span i { color: #0284c7; }
+[data-theme="light"] .priority-option.p-low > span i    { color: #059669; }
+
+[data-theme="light"] .priority-option.p-urgent input:checked + span {
+  background: #ffffff;
+  color: #dc2626;
+  box-shadow: 0 2px 8px rgba(220, 38, 38, 0.16);
+}
+[data-theme="light"] .priority-option.p-high input:checked + span {
+  background: #ffffff;
+  color: #d97706;
+  box-shadow: 0 2px 8px rgba(217, 119, 6, 0.16);
+}
+[data-theme="light"] .priority-option.p-normal input:checked + span {
+  background: #ffffff;
+  color: #0284c7;
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.16);
+}
+[data-theme="light"] .priority-option.p-low input:checked + span {
+  background: #ffffff;
+  color: #059669;
+  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.16);
+}
 
 /* ── TOOLBAR ──────────────────────────────────────── */
 .toolbar-card { padding: 16px 20px; display: flex; flex-direction: column; gap: 14px; }
@@ -3528,7 +3604,129 @@ html.modal-open, body.modal-open {
   color: #1e293b;
   border-color: rgba(15, 23, 42, 0.14);
 }
+/* ── MODERN CARD & MODAL POLISH (COHESIVE SURFACES) ──── */
+.card, .stat-card, .task-item, .glance-card,
+.study-gpa-stat-card, .study-subject-card, .study-term-bar, .exam-card-mini {
+  border-radius: 18px;
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+[data-theme="light"] .card,
+[data-theme="light"] .stat-card,
+[data-theme="light"] .task-item,
+[data-theme="light"] .glance-card,
+[data-theme="light"] .study-gpa-stat-card,
+[data-theme="light"] .study-subject-card,
+[data-theme="light"] .study-term-bar,
+[data-theme="light"] .exam-card-mini {
+  border-color: rgba(15, 23, 42, 0.07);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.modal-content {
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+[data-theme="light"] .modal-content {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.08);
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+.modal-content .form-input,
+.modal-content .form-textarea,
+.modal-content .form-select {
+  border-radius: 12px;
+  border-color: rgba(255, 255, 255, 0.09);
+  background-color: rgba(255, 255, 255, 0.045);
+}
+[data-theme="light"] .modal-content .form-input,
+[data-theme="light"] .modal-content .form-textarea {
+  border-color: rgba(15, 23, 42, 0.11);
+  background-color: #f8fafc;
+}
+[data-theme="light"] .modal-content .form-input:focus,
+[data-theme="light"] .modal-content .form-textarea:focus {
+  background-color: #ffffff;
+}
+
+/* Remove clunky double borders inside Study Subject Cards & Glance Items */
+.study-subject-card {
+  padding: 20px;
+  gap: 14px;
+}
+.study-subject-card::before {
+  top: 0; left: 18px; right: 18px;
+  height: 3px;
+  border-radius: 0 0 999px 999px;
+}
+.study-subject-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(129, 140, 248, 0.45);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+[data-theme="light"] .study-subject-card:hover {
+  box-shadow: 0 12px 28px rgba(79, 70, 229, 0.12), 0 2px 6px rgba(15, 23, 42, 0.05);
+}
+.ssc-code-pill {
+  border: none;
+  border-radius: 8px;
+  padding: 4px 10px;
+}
+.ssc-credits-pill {
+  border: none;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 3px 9px;
+}
+[data-theme="light"] .ssc-credits-pill {
+  border: none;
+  background: #f1f5f9;
+}
+.ssc-main-metrics {
+  border: none;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  padding: 13px 15px;
+}
+[data-theme="light"] .ssc-main-metrics {
+  border: none;
+  background: #f8fafc;
+}
+.ssc-grade-badge {
+  border-radius: 12px;
+  width: 52px;
+  height: 40px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+.ssc-progress-track {
+  border: none;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+}
+[data-theme="light"] .ssc-progress-track {
+  background: rgba(15, 23, 42, 0.08);
+}
+.ssc-progress-fill { border-radius: 999px; }
+.ssc-card-footer {
+  border-top-color: rgba(255, 255, 255, 0.07);
+}
+[data-theme="light"] .ssc-card-footer {
+  border-top-color: rgba(15, 23, 42, 0.07);
+}
+.glance-item {
+  border: none;
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+}
+[data-theme="light"] .glance-item {
+  border: none;
+  border-left: 3px solid var(--accent);
+  background: #f8fafc;
+}
+
 @media (max-width: 720px) {
+  .priority-picker { gap: 4px; padding: 4px; }
+  .priority-option > span { font-size: 12px; padding: 8px 3px; gap: 4px; }
   .settings-add-grid, .settings-defaults-grid { grid-template-columns: 1fr; }
   .study-term-controls { flex-direction: column; align-items: stretch; }
   .study-year-wrap { width: 100%; }

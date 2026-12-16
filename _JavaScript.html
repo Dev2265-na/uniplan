@@ -2285,7 +2285,7 @@ function openAddTaskModal(isoDate) {
   closeDayTasksModal();
   var date = isoDate ? parseDateISO(isoDate) : (STATE.viewMode === 'list' ? new Date() : STATE.currentDate);
   var iso = formatDateISO(date);
-  $('taskModalTitle').textContent = 'New task';
+  $('taskModalTitle').textContent = t('เพิ่มงานใหม่', 'New Task');
   $('editEventId').value = '';
   $('editEventDone').value = '';
   $('taskTitle').value = '';
@@ -2304,7 +2304,7 @@ function openEditTaskModal(eventId) {
   var task = STATE.tasks.find(function(t) { return t.id === eventId; });
   if (!task || task.priority === 'holiday') return;
   closeDayTasksModal();
-  $('taskModalTitle').textContent = 'Edit task';
+  $('taskModalTitle').textContent = t('แก้ไขงาน', 'Edit Task');
   $('editEventId').value = eventId;
   $('editEventDone').value = task.isDone ? 'true' : '';
   $('taskTitle').value = task.title;
