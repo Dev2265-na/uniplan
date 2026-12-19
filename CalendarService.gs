@@ -846,17 +846,8 @@ var CalendarService = (function() {
         return { success: false, error: isTh ? 'ยังไม่ได้ตั้งค่าช่องทาง Discord (เปิดเมนูตั้งค่าเพื่อเพิ่ม Webhook)' : 'No Discord webhook configured. Open Settings to add a channel.' };
       }
 
-      var response = UrlFetchApp.fetch(webhookUrl, {
-        method: 'post',
-        contentType: 'application/json',
-        payload: JSON.stringify(payload),
-        muteHttpExceptions: true
-      });
-
-      var code = response.getResponseCode();
-      if (code < 200 || code >= 300) {
-        return { success: false, error: 'Discord returned HTTP ' + code };
-      }
+      var sendRes = postDiscordWebhook_(webhookUrl, payload, isTh);
+      if (!sendRes.success) return sendRes;
 
       return { success: true, count: filtered.length };
     } catch (e) {
@@ -1066,17 +1057,8 @@ var CalendarService = (function() {
         return { success: false, error: isTh ? 'ยังไม่ได้ตั้งค่าช่องทาง Discord (เปิดเมนูตั้งค่าเพื่อเพิ่ม Webhook)' : 'No Discord webhook configured. Open Settings to add a channel.' };
       }
 
-      var response = UrlFetchApp.fetch(webhookUrl, {
-        method: 'post',
-        contentType: 'application/json',
-        payload: JSON.stringify(payload),
-        muteHttpExceptions: true
-      });
-
-      var code = response.getResponseCode();
-      if (code < 200 || code >= 300) {
-        return { success: false, error: 'Discord returned HTTP ' + code };
-      }
+      var sendRes = postDiscordWebhook_(webhookUrl, payload, isTh);
+      if (!sendRes.success) return sendRes;
 
       return { success: true, count: filtered.length };
     } catch (e) {
@@ -1243,6 +1225,220 @@ var CalendarService = (function() {
     }
   }
 
+  function postDiscordWebhook_(url, payload, isTh) {
+    var reqOpts = {
+      method: 'post',
+      contentType: 'application/json',
+      payload: JSON.stringify(payload),
+      muteHttpExceptions: true
+    };
+    var res = UrlFetchApp.fetch(url, reqOpts);
+    var code = res.getResponseCode();
+    if (code === 429) {
+      var waitMs = 2000;
+      try {
+        var body = JSON.parse(res.getContentText() || '{}');
+        if (body && body.retry_after) waitMs = Math.min(4000, Math.ceil(Number(body.retry_after) * 1000) + 200);
+      } catch (e) {}
+      Utilities.sleep(waitMs);
+      res = UrlFetchApp.fetch(url, reqOpts);
+      code = res.getResponseCode();
+    }
+    if (code === 429) {
+      return {
+        success: false,
+        error: isTh
+          ? 'Discord จำกัดความถี่จากเซิร์ฟเวอร์ Google ชั่วคราว (HTTP 429) กรุณารอ 10–30 วินาทีแล้วลองใหม่'
+          : 'Discord temporarily rate-limited the Google server (HTTP 429). Please retry in 10–30 seconds.'
+      };
+    }
+    if (code < 200 || code >= 300) {
+      return { success: false, error: 'Discord returned HTTP ' + code };
+    }
+    return { success: true };
+  }
+
+  /**
+   * Send Weekly or Monthly tasks summary to Discord via Webhook
+   * @param {Object} options { mode: 'week'|'month', anchorDate: 'YYYY-MM-DD', status: 'active'|'all'|'done', priority: 'all'|string, channelId: string, lang: 'th'|'en' }
+   */
+  function sendTasksToDiscord(options) {
+    try {
+      options = options || {};
+      var mode = options.mode === 'month' ? 'month' : 'week';
+      var statusFilter = options.status || 'active';
+      var priorityFilter = options.priority || 'all';
+      var isTh = options.lang !== 'en';
+      var tz = 'Asia/Bangkok';
+
+      var anchor;
+      if (options.anchorDate && /^\d{4}-\d{2}-\d{2}$/.test(options.anchorDate)) {
+        var ap = options.anchorDate.split('-');
+        anchor = new Date(parseInt(ap[0], 10), parseInt(ap[1], 10) - 1, parseInt(ap[2], 10));
+      } else {
+        anchor = new Date();
+      }
+
+      var rangeStart, rangeEnd, titleRange;
+      var TH_MONTHS_FULL = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+      var EN_MONTHS_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+      if (mode === 'month') {
+        rangeStart = new Date(anchor.getFullYear(), anchor.getMonth(), 1, 0, 0, 0);
+        rangeEnd = new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0, 23, 59, 59, 999);
+        titleRange = isTh
+          ? TH_MONTHS_FULL[anchor.getMonth()] + ' ' + (anchor.getFullYear() + 543)
+          : EN_MONTHS_FULL[anchor.getMonth()] + ' ' + anchor.getFullYear();
+      } else {
+        var dow = anchor.getDay();
+        var diffMon = (dow === 0) ? -6 : 1 - dow;
+        rangeStart = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate() + diffMon, 0, 0, 0);
+        rangeEnd = new Date(rangeStart.getFullYear(), rangeStart.getMonth(), rangeStart.getDate() + 6, 23, 59, 59, 999);
+        titleRange = dcRange(rangeStart, rangeEnd, isTh);
+      }
+
+      var taskRes = getTasksByDateRange(rangeStart.toISOString(), rangeEnd.toISOString());
+      if (!taskRes || !taskRes.success) {
+        return { success: false, error: (taskRes && taskRes.error) || 'Could not read tasks' };
+      }
+
+      var allTasks = (taskRes.data || []).filter(function(tk) { return !tk.isHoliday; });
+      var filtered = allTasks.filter(function(tk) {
+        if (statusFilter === 'active' && tk.isDone) return false;
+        if (statusFilter === 'done' && !tk.isDone) return false;
+        if (priorityFilter !== 'all' && tk.priority !== priorityFilter) return false;
+        return true;
+      });
+
+      var priMeta = {
+        urgent: { th: 'ด่วนมาก', en: 'Urgent', c: 31 },
+        high:   { th: 'สำคัญ',   en: 'High',   c: 33 },
+        normal: { th: 'ปกติ',    en: 'Normal', c: 36 },
+        low:    { th: 'ต่ำ',     en: 'Low',    c: 32 },
+        done:   { th: 'เสร็จแล้ว', en: 'Done', c: 30 }
+      };
+      var dayKeys = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      var urgentActive = 0, activeCount = 0, doneCount = 0;
+
+      filtered.forEach(function(tk) {
+        if (tk.isDone) doneCount++;
+        else {
+          activeCount++;
+          if (tk.priority === 'urgent') urgentActive++;
+        }
+      });
+
+      function formatTaskLine(tk, includeShortDate) {
+        var p = priMeta[tk.isDone ? 'done' : (tk.priority || 'normal')] || priMeta.normal;
+        var st = new Date(tk.startTime);
+        var en = new Date(tk.endTime);
+        var timeStr = tk.allDay
+          ? (isTh ? 'ทั้งวัน      ' : 'All day     ')
+          : Utilities.formatDate(st, tz, 'HH:mm') + ' – ' + Utilities.formatDate(en, tz, 'HH:mm');
+        var prefix = includeShortDate ? dcPad(dcDate(st, isTh, false), 8) : '';
+        var pLabel = dcPad(isTh ? p.th : p.en, 8);
+        var titleTxt = tk.isDone ? ((isTh ? '[เสร็จแล้ว] ' : '[Done] ') + tk.title) : ('\u001b[1;37m' + tk.title + ANSI_RESET);
+        return dcDot(p.c) + ' ' + prefix + pLabel + timeStr + '   ' + titleTxt;
+      }
+
+      // Group tasks by day (YYYY-MM-DD in Bangkok time)
+      var dayMap = {};
+      var dayOrder = [];
+      filtered.forEach(function(tk) {
+        var st = new Date(tk.startTime);
+        var dk = Utilities.formatDate(st, tz, 'yyyy-MM-dd');
+        if (!dayMap[dk]) {
+          dayMap[dk] = { date: st, items: [] };
+          dayOrder.push(dk);
+        }
+        dayMap[dk].items.push(tk);
+      });
+
+      var fields = [];
+      if (mode === 'month' && dayOrder.length > 18) {
+        // Group by week chunks so Discord never hits the 25-field limit
+        var wkMap = {};
+        var wkOrder = [];
+        filtered.forEach(function(tk) {
+          var st = new Date(tk.startTime);
+          var d = st.getDay();
+          var diff = (d === 0) ? -6 : 1 - d;
+          var wkMon = new Date(st.getFullYear(), st.getMonth(), st.getDate() + diff);
+          var wkKey = Utilities.formatDate(wkMon, tz, 'yyyy-MM-dd');
+          if (!wkMap[wkKey]) {
+            wkMap[wkKey] = { mon: wkMon, sun: new Date(wkMon.getFullYear(), wkMon.getMonth(), wkMon.getDate() + 6), items: [] };
+            wkOrder.push(wkKey);
+          }
+          wkMap[wkKey].items.push(tk);
+        });
+        wkOrder.forEach(function(wkKey) {
+          var w = wkMap[wkKey];
+          var lines = w.items.map(function(tk) { return formatTaskLine(tk, true); });
+          fields.push({
+            name: (isTh ? 'สัปดาห์ ' : 'Week ') + dcDate(w.mon, isTh, false) + ' – ' + dcDate(w.sun, isTh, false),
+            value: ('```ansi\n' + lines.join('\n')).substring(0, 1016) + '\n```',
+            inline: false
+          });
+        });
+      } else {
+        dayOrder.forEach(function(dk) {
+          var g = dayMap[dk];
+          var dCode = dayKeys[g.date.getDay()];
+          var lines = g.items.map(function(tk) { return formatTaskLine(tk, false); });
+          fields.push({
+            name: (isTh ? DC_TH_DAYS : DC_EN_DAYS)[dCode] + ' ' + dcDate(g.date, isTh, false),
+            value: ('```ansi\n' + lines.join('\n')).substring(0, 1016) + '\n```',
+            inline: false
+          });
+        });
+      }
+
+      if (fields.length === 0) {
+        fields.push({
+          name: isTh ? 'ไม่มีงานในช่วงเวลาที่เลือก' : 'No tasks in selected range',
+          value: isTh ? 'ไม่พบรายการงานที่ตรงกับตัวกรอง' : 'No tasks match the selected filters.',
+          inline: false
+        });
+      }
+
+      var descParts = [
+        isTh ? ('รวม **' + filtered.length + '** งาน') : ('**' + filtered.length + '** tasks'),
+        isTh ? ('คงเหลือ **' + activeCount + '**') : ('Active **' + activeCount + '**')
+      ];
+      if (urgentActive > 0) descParts.push(isTh ? ('ด่วนมาก **' + urgentActive + '**') : ('Urgent **' + urgentActive + '**'));
+      if (doneCount > 0) descParts.push(isTh ? ('เสร็จแล้ว **' + doneCount + '**') : ('Done **' + doneCount + '**'));
+
+      var scopeTitle = mode === 'month'
+        ? (isTh ? 'งานประจำเดือน ' : 'Monthly Tasks ')
+        : (isTh ? 'งานประจำสัปดาห์ ' : 'Weekly Tasks ');
+
+      var payload = {
+        embeds: [{
+          author: { name: isTh ? 'UniPlan • รายการงาน' : 'UniPlan • Tasks', icon_url: DISCORD_ICON_BASE + 'task.png' },
+          title: scopeTitle + titleRange,
+          description: descParts.join(' • '),
+          color: urgentActive > 0 ? 14427686 : 16098851, // #dc2626 if urgent tasks, else #f59e0b
+          thumbnail: { url: DISCORD_ICON_BASE + 'task.png' },
+          fields: fields.slice(0, 24),
+          footer: { text: isTh ? 'UniPlan • อัปเดตล่าสุด' : 'UniPlan • Last updated', icon_url: DISCORD_ICON_BASE + 'uniplan.png' },
+          timestamp: new Date().toISOString()
+        }]
+      };
+
+      var webhookUrl = resolveDiscordWebhookUrl(options.channelId, 'task');
+      if (!webhookUrl) {
+        return { success: false, error: isTh ? 'ยังไม่ได้ตั้งค่าช่องทาง Discord (เปิดเมนูตั้งค่าเพื่อเพิ่ม Webhook)' : 'No Discord webhook configured. Open Settings to add a channel.' };
+      }
+
+      var sendRes = postDiscordWebhook_(webhookUrl, payload, isTh);
+      if (!sendRes.success) return sendRes;
+
+      return { success: true, count: filtered.length, range: titleRange };
+    } catch (e) {
+      return { success: false, error: e.message };
+    }
+  }
+
   /**
    * Send a test notification to a Discord Webhook (resolves stored URL by channelId on server!)
    */
@@ -1268,25 +1464,15 @@ var CalendarService = (function() {
           author: { name: 'UniPlan • ' + chName, icon_url: DISCORD_ICON_BASE + 'uniplan.png' },
           title: isTh ? 'ทดสอบการเชื่อมต่อสำเร็จ' : 'Connection test successful',
           description: isTh
-            ? 'ช่องทาง **' + chName + '** พร้อมรับการแจ้งเตือนตารางเวรและตารางเรียนจาก UniPlan แล้ว'
-            : 'Channel **' + chName + '** is ready to receive Duty Rota and Class Timetable updates from UniPlan.',
+            ? 'ช่องทาง **' + chName + '** พร้อมรับการแจ้งเตือนงาน ตารางเวร และตารางเรียนจาก UniPlan แล้ว'
+            : 'Channel **' + chName + '** is ready to receive Tasks, Duty Rota, and Class Timetable updates from UniPlan.',
           color: 5195493,
           thumbnail: { url: DISCORD_ICON_BASE + 'uniplan.png' },
           footer: { text: isTh ? 'UniPlan • ทดสอบระบบแจ้งเตือน' : 'UniPlan • Notification test', icon_url: DISCORD_ICON_BASE + 'uniplan.png' },
           timestamp: new Date().toISOString()
         }]
       };
-      var res = UrlFetchApp.fetch(url, {
-        method: 'post',
-        contentType: 'application/json',
-        payload: JSON.stringify(body),
-        muteHttpExceptions: true
-      });
-      var code = res.getResponseCode();
-      if (code < 200 || code >= 300) {
-        return { success: false, error: 'Discord returned HTTP ' + code };
-      }
-      return { success: true };
+      return postDiscordWebhook_(url, body, isTh);
     } catch (e) {
       return { success: false, error: e.message };
     }
@@ -1302,6 +1488,7 @@ var CalendarService = (function() {
     deleteTask: deleteTask,
     moveTask: moveTask,
     getWeeklyStats: getWeeklyStats,
+    sendTasksToDiscord: sendTasksToDiscord,
     syncDutyToCalendar: syncDutyToCalendar,
     sendDutyToDiscord: sendDutyToDiscord,
     syncClassesToCalendar: syncClassesToCalendar,

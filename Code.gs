@@ -125,6 +125,7 @@ function handleApiRequest(action, args, providedPin) {
     markTaskUndone:          markTaskUndone,
     deleteTask:              deleteTask,
     getWeeklyStats:          getWeeklyStats,
+    sendTasksToDiscord:      sendTasksToDiscord,
     getDutyData:             getDutyData,
     saveDutyData:            saveDutyData,
     syncDutyToCalendar:      syncDutyToCalendar,
@@ -238,6 +239,14 @@ function deleteTask(eventId) {
  */
 function getWeeklyStats(weekStartStr) {
   return CalendarService.getWeeklyStats(weekStartStr);
+}
+
+/**
+ * Send weekly or monthly tasks summary to Discord
+ * @param {Object} options {mode: 'week'|'month', anchorDate, status, priority, channelId, lang}
+ */
+function sendTasksToDiscord(options) {
+  return CalendarService.sendTasksToDiscord(options);
 }
 
 // ============================================================

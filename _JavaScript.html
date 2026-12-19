@@ -2435,6 +2435,90 @@ function confirmDeleteTask(eventId) {
   });
 }
 
+function sendTasksToDiscordPrompt() {
+  ensureIntegrationsLoaded(function() {
+    var defaultMode = STATE.view === 'month' ? 'month' : 'week';
+    var anchorISO = formatDateISO(STATE.currentDate || new Date());
+    var chOpts = getDiscordChannelOptionsHtml('task');
+
+    Swal.fire({
+      title: t('ส่งรายการงานเข้า Discord', 'Send Tasks to Discord'),
+      html:
+        '<p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">' +
+          escapeHtml(t('เลือกรูปแบบสรุปงานรายสัปดาห์หรือรายเดือนเพื่อส่งไปยังห้อง Discord', 'Choose a weekly or monthly task summary to send to Discord')) +
+        '</p>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">' +
+          '<div class="swal-form-group">' +
+            '<label for="swalTaskDiscordMode">' + escapeHtml(t('ช่วงเวลา', 'Summary Period')) + '</label>' +
+            '<select id="swalTaskDiscordMode" class="swal-form-select">' +
+              '<option value="week"' + (defaultMode === 'week' ? ' selected' : '') + '>' + escapeHtml(t('รายสัปดาห์ (Weekly)', 'Weekly')) + '</option>' +
+              '<option value="month"' + (defaultMode === 'month' ? ' selected' : '') + '>' + escapeHtml(t('รายเดือน (Monthly)', 'Monthly')) + '</option>' +
+            '</select>' +
+          '</div>' +
+          '<div class="swal-form-group">' +
+            '<label for="swalTaskDiscordDate">' + escapeHtml(t('อ้างอิงวันที่ / เดือน', 'Reference Date')) + '</label>' +
+            '<input id="swalTaskDiscordDate" type="date" class="form-input" value="' + escapeHtml(anchorISO) + '" />' +
+          '</div>' +
+        '</div>' +
+        '<div class="swal-form-group">' +
+          '<label for="swalTaskDiscordChannel">' + escapeHtml(t('ช่องทาง Discord', 'Discord Channel')) + '</label>' +
+          '<select id="swalTaskDiscordChannel" class="swal-form-select">' + chOpts + '</select>' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">' +
+          '<div class="swal-form-group">' +
+            '<label for="swalTaskDiscordStatus">' + escapeHtml(t('สถานะงาน', 'Task Status')) + '</label>' +
+            '<select id="swalTaskDiscordStatus" class="swal-form-select">' +
+              '<option value="active" selected>' + escapeHtml(t('เฉพาะที่ยังไม่เสร็จ', 'Active Only')) + '</option>' +
+              '<option value="all">' + escapeHtml(t('งานทั้งหมด', 'All Tasks')) + '</option>' +
+              '<option value="done">' + escapeHtml(t('เฉพาะที่เสร็จแล้ว', 'Done Only')) + '</option>' +
+            '</select>' +
+          '</div>' +
+          '<div class="swal-form-group">' +
+            '<label for="swalTaskDiscordPriority">' + escapeHtml(t('ระดับความสำคัญ', 'Priority')) + '</label>' +
+            '<select id="swalTaskDiscordPriority" class="swal-form-select">' +
+              '<option value="all" selected>' + escapeHtml(t('ทุกระดับ', 'All Priorities')) + '</option>' +
+              '<option value="urgent">' + escapeHtml(t('ด่วนมาก', 'Urgent')) + '</option>' +
+              '<option value="high">' + escapeHtml(t('สำคัญ', 'High')) + '</option>' +
+              '<option value="normal">' + escapeHtml(t('ปกติ', 'Normal')) + '</option>' +
+              '<option value="low">' + escapeHtml(t('ต่ำ', 'Low')) + '</option>' +
+            '</select>' +
+          '</div>' +
+        '</div>',
+      showCancelButton: true,
+      confirmButtonText: t('ส่งเข้า Discord', 'Send to Discord'),
+      cancelButtonText: t('ยกเลิก', 'Cancel'),
+      confirmButtonColor: '#f59e0b',
+      preConfirm: function() {
+        return {
+          mode: $('swalTaskDiscordMode').value,
+          anchorDate: $('swalTaskDiscordDate').value || anchorISO,
+          status: $('swalTaskDiscordStatus').value,
+          priority: $('swalTaskDiscordPriority').value,
+          channelId: $('swalTaskDiscordChannel') ? $('swalTaskDiscordChannel').value : '',
+          lang: STATE.lang || 'th'
+        };
+      }
+    }).then(function(result) {
+      if (!result.isConfirmed || !result.value) return;
+      showLoading();
+      runServer('sendTasksToDiscord', [result.value], function(res) {
+        hideLoading();
+        if (!isOk(res)) return;
+        Swal.fire({
+          icon: 'success',
+          title: t('ส่งรายการงานเข้า Discord แล้ว!', 'Tasks sent to Discord!'),
+          text: t('ส่งสรุปงานจำนวน ' + (res.count || 0) + ' รายการ (' + (res.range || '') + ')', 'Posted ' + (res.count || 0) + ' task(s) for ' + (res.range || '')),
+          timer: 2400,
+          showConfirmButton: false
+        });
+      }, function(err) {
+        hideLoading();
+        handleError(err);
+      });
+    });
+  });
+}
+
 // ═══════════════════════════════════════════════════════════
 // SECTION 2: DUTY / ROTA (Google Sheets)
 // ═══════════════════════════════════════════════════════════
