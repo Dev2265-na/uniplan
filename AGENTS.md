@@ -32,6 +32,6 @@
   1. `node build.js` เพื่ออัปเดตทั้ง `public/index.html` และ `docs/index.html`
   2. ตรวจสอบ syntax, ID ซ้ำ, inline handlers, Flaticon UIcons, อีโมจิ และเครื่องหมาย `:` นอกส่วนเวลา
   3. อัปโหลดขึ้น Google Apps Script ด้วย `npx @google/clasp push -f` — หาก GAS ติดลิมิต 200 เวอร์ชันเมื่อต้องสร้างเวอร์ชันใหม่ ให้ **ลบเวอร์ชันเก่าสุดเสมอ** ก่อนสร้างเวอร์ชันใหม่
-  4. Commit และ **push ไปยังทั้ง branch `master` และ `main`** (`git push origin master` และ sync `main` แล้ว `git push origin main`) เพื่อให้ GitHub Pages (`https://dev2265-na.github.io/uniplan/`) อัปเดตทันที
+  4. Commit และ **push ไปยังทั้ง branch `master` และ `main`** (`git push origin master` และ sync `main` แล้ว `git push origin main`) เพื่อให้ GitHub Pages (`https://bxnk06.github.io/uniplan/`) อัปเดตทันที
 - ห้าม commit Discord Webhook URL หรือความลับใด ๆ ลง Git
 - ใช้ PowerShell syntax (`;` แทน `&&`)

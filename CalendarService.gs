@@ -36,7 +36,7 @@ var THAI_HOLIDAY_CALENDAR_ID = 'th.thai#holiday@group.v.calendar.google.com';
 var DISCORD_WEBHOOK_URL = '';
 
 // Flaticon UIcons rendered as PNG badges (hosted on GitHub Pages) for Discord embed icons
-var DISCORD_ICON_BASE = 'https://dev2265-na.github.io/uniplan/icons/discord/';
+var DISCORD_ICON_BASE = 'https://bxnk06.github.io/uniplan/icons/discord/';
 
 var CalendarService = (function() {
 
